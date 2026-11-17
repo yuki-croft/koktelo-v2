@@ -1,0 +1,3462 @@
+[
+  {
+    "viewport": "360",
+    "variant": "A",
+    "height": 1820,
+    "pageOverflowX": false,
+    "measures": [
+      {
+        "name": "라벨",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "display-small 제목",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "600",
+        "size": "36px",
+        "lineHeight": "44px"
+      },
+      {
+        "name": "body-large 소개",
+        "lines": 3,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "카드 제목 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 4",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "계량 화이트 럼",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 라임즙",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 심플 시럽 1:1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 민트 잎",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 탄산수",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "본문 body-large",
+        "lines": 7,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "본문 body-medium",
+        "lines": 4,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      }
+    ],
+    "fontFiles": 15,
+    "fontKB": 383,
+    "family": "\"Pretendard Variable\""
+  },
+  {
+    "viewport": "360",
+    "variant": "4B",
+    "height": 2004,
+    "pageOverflowX": false,
+    "measures": [
+      {
+        "name": "라벨",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "display-small 제목",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "600",
+        "size": "36px",
+        "lineHeight": "44px"
+      },
+      {
+        "name": "body-large 소개",
+        "lines": 4,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "카드 제목 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 2",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 3",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 3",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 4",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "계량 화이트 럼",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 라임즙",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 심플 시럽 1:1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 민트 잎",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 탄산수",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "본문 body-large",
+        "lines": 8,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "본문 body-medium",
+        "lines": 5,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      }
+    ],
+    "fontFiles": 15,
+    "fontKB": 383,
+    "family": "-apple-system"
+  },
+  {
+    "viewport": "360",
+    "variant": "5B",
+    "height": 1778,
+    "pageOverflowX": false,
+    "measures": [
+      {
+        "name": "라벨",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "display-small 제목",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "36px",
+        "lineHeight": "44px"
+      },
+      {
+        "name": "body-large 소개",
+        "lines": 3,
+        "midWordBreaks": 1,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 제목 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "16px"
+      },
+      {
+        "name": "카드 제목 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "16px"
+      },
+      {
+        "name": "카드 제목 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "16px"
+      },
+      {
+        "name": "카드 제목 4",
+        "lines": 2,
+        "midWordBreaks": 1,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "16px"
+      },
+      {
+        "name": "계량 화이트 럼",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "계량 라임즙",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "계량 심플 시럽 1:1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "계량 민트 잎",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "계량 탄산수",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "본문 body-large",
+        "lines": 7,
+        "midWordBreaks": 3,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "본문 body-medium",
+        "lines": 4,
+        "midWordBreaks": 1,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "20px"
+      }
+    ],
+    "fontFiles": 15,
+    "fontKB": 383,
+    "family": "\"Pretendard Variable\""
+  },
+  {
+    "viewport": "360",
+    "variant": "6B",
+    "height": 1820,
+    "pageOverflowX": false,
+    "measures": [
+      {
+        "name": "라벨",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "display-small 제목",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "600",
+        "size": "36px",
+        "lineHeight": "44px"
+      },
+      {
+        "name": "body-large 소개",
+        "lines": 3,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "카드 제목 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 4",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "계량 화이트 럼",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 라임즙",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 심플 시럽 1:1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 민트 잎",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 탄산수",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "본문 body-large",
+        "lines": 7,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "본문 body-medium",
+        "lines": 4,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      }
+    ],
+    "fontFiles": 15,
+    "fontKB": 383,
+    "family": "\"Pretendard Variable\""
+  },
+  {
+    "viewport": "360",
+    "variant": "6C",
+    "height": 1820,
+    "pageOverflowX": false,
+    "measures": [
+      {
+        "name": "라벨",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "display-small 제목",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "600",
+        "size": "36px",
+        "lineHeight": "44px"
+      },
+      {
+        "name": "body-large 소개",
+        "lines": 3,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "카드 제목 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 4",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "계량 화이트 럼",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 라임즙",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 심플 시럽 1:1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 민트 잎",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 탄산수",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "본문 body-large",
+        "lines": 7,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "본문 body-medium",
+        "lines": 4,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      }
+    ],
+    "fontFiles": 15,
+    "fontKB": 383,
+    "family": "\"Pretendard Variable\""
+  },
+  {
+    "viewport": "768",
+    "variant": "A",
+    "height": 1530,
+    "pageOverflowX": false,
+    "measures": [
+      {
+        "name": "라벨",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "display-small 제목",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "600",
+        "size": "36px",
+        "lineHeight": "44px"
+      },
+      {
+        "name": "body-large 소개",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "카드 제목 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "계량 화이트 럼",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 라임즙",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 심플 시럽 1:1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 민트 잎",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 탄산수",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "본문 body-large",
+        "lines": 3,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "본문 body-medium",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      }
+    ],
+    "fontFiles": 15,
+    "fontKB": 383,
+    "family": "\"Pretendard Variable\""
+  },
+  {
+    "viewport": "768",
+    "variant": "4B",
+    "height": 1556,
+    "pageOverflowX": false,
+    "measures": [
+      {
+        "name": "라벨",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "display-small 제목",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "600",
+        "size": "36px",
+        "lineHeight": "44px"
+      },
+      {
+        "name": "body-large 소개",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "카드 제목 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 4",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "계량 화이트 럼",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 라임즙",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 심플 시럽 1:1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 민트 잎",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 탄산수",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "본문 body-large",
+        "lines": 4,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "본문 body-medium",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      }
+    ],
+    "fontFiles": 15,
+    "fontKB": 383,
+    "family": "-apple-system"
+  },
+  {
+    "viewport": "768",
+    "variant": "5B",
+    "height": 1504,
+    "pageOverflowX": false,
+    "measures": [
+      {
+        "name": "라벨",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "display-small 제목",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "36px",
+        "lineHeight": "44px"
+      },
+      {
+        "name": "body-large 소개",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 제목 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "16px"
+      },
+      {
+        "name": "카드 제목 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "16px"
+      },
+      {
+        "name": "카드 제목 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "16px"
+      },
+      {
+        "name": "카드 제목 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "16px"
+      },
+      {
+        "name": "계량 화이트 럼",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "계량 라임즙",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "계량 심플 시럽 1:1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "계량 민트 잎",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "계량 탄산수",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "본문 body-large",
+        "lines": 3,
+        "midWordBreaks": 1,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "본문 body-medium",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "20px"
+      }
+    ],
+    "fontFiles": 15,
+    "fontKB": 383,
+    "family": "\"Pretendard Variable\""
+  },
+  {
+    "viewport": "768",
+    "variant": "6B",
+    "height": 1530,
+    "pageOverflowX": false,
+    "measures": [
+      {
+        "name": "라벨",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "display-small 제목",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "600",
+        "size": "36px",
+        "lineHeight": "44px"
+      },
+      {
+        "name": "body-large 소개",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "카드 제목 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "계량 화이트 럼",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 라임즙",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 심플 시럽 1:1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 민트 잎",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 탄산수",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "본문 body-large",
+        "lines": 3,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "본문 body-medium",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      }
+    ],
+    "fontFiles": 15,
+    "fontKB": 383,
+    "family": "\"Pretendard Variable\""
+  },
+  {
+    "viewport": "768",
+    "variant": "6C",
+    "height": 1530,
+    "pageOverflowX": false,
+    "measures": [
+      {
+        "name": "라벨",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "display-small 제목",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "600",
+        "size": "36px",
+        "lineHeight": "44px"
+      },
+      {
+        "name": "body-large 소개",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "카드 제목 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "계량 화이트 럼",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 라임즙",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 심플 시럽 1:1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 민트 잎",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 탄산수",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "본문 body-large",
+        "lines": 3,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "본문 body-medium",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      }
+    ],
+    "fontFiles": 15,
+    "fontKB": 383,
+    "family": "\"Pretendard Variable\""
+  },
+  {
+    "viewport": "1280",
+    "variant": "A",
+    "height": 889,
+    "pageOverflowX": false,
+    "measures": [
+      {
+        "name": "라벨",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "display-small 제목",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "600",
+        "size": "36px",
+        "lineHeight": "44px"
+      },
+      {
+        "name": "body-large 소개",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "카드 제목 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 4",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "계량 화이트 럼",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 라임즙",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 심플 시럽 1:1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 민트 잎",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 탄산수",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "본문 body-large",
+        "lines": 5,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "본문 body-medium",
+        "lines": 3,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      }
+    ],
+    "fontFiles": 15,
+    "fontKB": 383,
+    "family": "\"Pretendard Variable\""
+  },
+  {
+    "viewport": "1280",
+    "variant": "4B",
+    "height": 889,
+    "pageOverflowX": false,
+    "measures": [
+      {
+        "name": "라벨",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "display-small 제목",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "600",
+        "size": "36px",
+        "lineHeight": "44px"
+      },
+      {
+        "name": "body-large 소개",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "카드 제목 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 2",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 4",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "계량 화이트 럼",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 라임즙",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 심플 시럽 1:1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 민트 잎",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 탄산수",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "본문 body-large",
+        "lines": 6,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "본문 body-medium",
+        "lines": 3,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      }
+    ],
+    "fontFiles": 15,
+    "fontKB": 383,
+    "family": "-apple-system"
+  },
+  {
+    "viewport": "1280",
+    "variant": "5B",
+    "height": 883,
+    "pageOverflowX": false,
+    "measures": [
+      {
+        "name": "라벨",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "display-small 제목",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "36px",
+        "lineHeight": "44px"
+      },
+      {
+        "name": "body-large 소개",
+        "lines": 2,
+        "midWordBreaks": 1,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 제목 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "16px"
+      },
+      {
+        "name": "카드 제목 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "16px"
+      },
+      {
+        "name": "카드 제목 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "16px"
+      },
+      {
+        "name": "카드 제목 4",
+        "lines": 2,
+        "midWordBreaks": 1,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "16px"
+      },
+      {
+        "name": "계량 화이트 럼",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "계량 라임즙",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "계량 심플 시럽 1:1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "계량 민트 잎",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "계량 탄산수",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "본문 body-large",
+        "lines": 5,
+        "midWordBreaks": 3,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "본문 body-medium",
+        "lines": 3,
+        "midWordBreaks": 1,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "20px"
+      }
+    ],
+    "fontFiles": 15,
+    "fontKB": 383,
+    "family": "\"Pretendard Variable\""
+  },
+  {
+    "viewport": "1280",
+    "variant": "6B",
+    "height": 889,
+    "pageOverflowX": false,
+    "measures": [
+      {
+        "name": "라벨",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "display-small 제목",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "600",
+        "size": "36px",
+        "lineHeight": "44px"
+      },
+      {
+        "name": "body-large 소개",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "카드 제목 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 4",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "계량 화이트 럼",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 라임즙",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 심플 시럽 1:1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 민트 잎",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 탄산수",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "본문 body-large",
+        "lines": 5,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "본문 body-medium",
+        "lines": 3,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      }
+    ],
+    "fontFiles": 15,
+    "fontKB": 383,
+    "family": "\"Pretendard Variable\""
+  },
+  {
+    "viewport": "1280",
+    "variant": "6C",
+    "height": 889,
+    "pageOverflowX": false,
+    "measures": [
+      {
+        "name": "라벨",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "display-small 제목",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "600",
+        "size": "36px",
+        "lineHeight": "44px"
+      },
+      {
+        "name": "body-large 소개",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "카드 제목 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 4",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "계량 화이트 럼",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 라임즙",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 심플 시럽 1:1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 민트 잎",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 탄산수",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "본문 body-large",
+        "lines": 5,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "본문 body-medium",
+        "lines": 3,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      }
+    ],
+    "fontFiles": 15,
+    "fontKB": 383,
+    "family": "\"Pretendard Variable\""
+  },
+  {
+    "viewport": "1280z200",
+    "variant": "A",
+    "height": 1774,
+    "pageOverflowX": false,
+    "measures": [
+      {
+        "name": "라벨",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "display-small 제목",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "600",
+        "size": "36px",
+        "lineHeight": "44px"
+      },
+      {
+        "name": "body-large 소개",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "카드 제목 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "계량 화이트 럼",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 라임즙",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 심플 시럽 1:1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 민트 잎",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 탄산수",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "본문 body-large",
+        "lines": 4,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "본문 body-medium",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      }
+    ],
+    "fontFiles": 15,
+    "fontKB": 383,
+    "family": "\"Pretendard Variable\""
+  },
+  {
+    "viewport": "1280z200",
+    "variant": "4B",
+    "height": 1796,
+    "pageOverflowX": false,
+    "measures": [
+      {
+        "name": "라벨",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "display-small 제목",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "600",
+        "size": "36px",
+        "lineHeight": "44px"
+      },
+      {
+        "name": "body-large 소개",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "카드 제목 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "계량 화이트 럼",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 라임즙",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 심플 시럽 1:1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 민트 잎",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 탄산수",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "본문 body-large",
+        "lines": 4,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "본문 body-medium",
+        "lines": 3,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      }
+    ],
+    "fontFiles": 15,
+    "fontKB": 383,
+    "family": "-apple-system"
+  },
+  {
+    "viewport": "1280z200",
+    "variant": "5B",
+    "height": 1744,
+    "pageOverflowX": false,
+    "measures": [
+      {
+        "name": "라벨",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "display-small 제목",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "36px",
+        "lineHeight": "44px"
+      },
+      {
+        "name": "body-large 소개",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 제목 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "16px"
+      },
+      {
+        "name": "카드 제목 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "16px"
+      },
+      {
+        "name": "카드 제목 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "16px"
+      },
+      {
+        "name": "카드 제목 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "16px"
+      },
+      {
+        "name": "계량 화이트 럼",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "계량 라임즙",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "계량 심플 시럽 1:1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "계량 민트 잎",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "계량 탄산수",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "본문 body-large",
+        "lines": 4,
+        "midWordBreaks": 3,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "본문 body-medium",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "20px"
+      }
+    ],
+    "fontFiles": 15,
+    "fontKB": 383,
+    "family": "\"Pretendard Variable\""
+  },
+  {
+    "viewport": "1280z200",
+    "variant": "6B",
+    "height": 1774,
+    "pageOverflowX": false,
+    "measures": [
+      {
+        "name": "라벨",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "display-small 제목",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "600",
+        "size": "36px",
+        "lineHeight": "44px"
+      },
+      {
+        "name": "body-large 소개",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "카드 제목 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "계량 화이트 럼",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 라임즙",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 심플 시럽 1:1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 민트 잎",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 탄산수",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "본문 body-large",
+        "lines": 4,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "본문 body-medium",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      }
+    ],
+    "fontFiles": 15,
+    "fontKB": 383,
+    "family": "\"Pretendard Variable\""
+  },
+  {
+    "viewport": "1280z200",
+    "variant": "6C",
+    "height": 1774,
+    "pageOverflowX": false,
+    "measures": [
+      {
+        "name": "라벨",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "14px",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "display-small 제목",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "600",
+        "size": "36px",
+        "lineHeight": "44px"
+      },
+      {
+        "name": "body-large 소개",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "카드 제목 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 2",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 3",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "카드 제목 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "500",
+        "size": "16px",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "카드 메타 4",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "12px",
+        "lineHeight": "18px"
+      },
+      {
+        "name": "계량 화이트 럼",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 라임즙",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 심플 시럽 1:1",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 민트 잎",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "계량 탄산수",
+        "lines": 1,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      },
+      {
+        "name": "본문 body-large",
+        "lines": 4,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "16px",
+        "lineHeight": "26px"
+      },
+      {
+        "name": "본문 body-medium",
+        "lines": 2,
+        "midWordBreaks": 0,
+        "overflow": false,
+        "weight": "400",
+        "size": "14px",
+        "lineHeight": "22px"
+      }
+    ],
+    "fontFiles": 15,
+    "fontKB": 383,
+    "family": "\"Pretendard Variable\""
+  }
+]

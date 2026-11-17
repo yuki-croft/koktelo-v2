@@ -1,0 +1,58 @@
+{
+  "A": {
+    "kt-type-display-large": {
+      "text": "오늘의 칵테일",
+      "frameInner": 326,
+      "textWidth": 326,
+      "overflow": false,
+      "lines": 1,
+      "size": "57px",
+      "letterSpacing": "-0.25px",
+      "hangulAdvance": 51.5,
+      "hangulPerLine": 6,
+      "weight": "600",
+      "wordBreak": "keep-all"
+    },
+    "kt-type-display-small": {
+      "text": "오늘의 칵테일",
+      "frameInner": 326,
+      "textWidth": 326,
+      "overflow": false,
+      "lines": 1,
+      "size": "36px",
+      "letterSpacing": "normal",
+      "hangulAdvance": 32.7,
+      "hangulPerLine": 9,
+      "weight": "600",
+      "wordBreak": "keep-all"
+    }
+  },
+  "m3": {
+    "kt-type-display-large": {
+      "text": "오늘의 칵테일",
+      "frameInner": 326,
+      "textWidth": 326,
+      "overflow": false,
+      "lines": 1,
+      "size": "57px",
+      "letterSpacing": "-0.25px",
+      "hangulAdvance": 51.5,
+      "hangulPerLine": 6,
+      "weight": "400",
+      "wordBreak": "normal"
+    },
+    "kt-type-display-small": {
+      "text": "오늘의 칵테일",
+      "frameInner": 326,
+      "textWidth": 326,
+      "overflow": false,
+      "lines": 1,
+      "size": "36px",
+      "letterSpacing": "normal",
+      "hangulAdvance": 32.7,
+      "hangulPerLine": 9,
+      "weight": "400",
+      "wordBreak": "normal"
+    }
+  }
+}
