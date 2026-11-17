@@ -5,6 +5,9 @@ export interface FrameResult {
   avgMs: number
   p95Ms: number
   fps: number
+  /** 측정 환경 — 작은 창 · 초점 없는 창은 브라우저가 프레임을 묶어 결과가 왜곡된다 (D-001 M-3) */
+  viewport: string
+  focused: boolean
 }
 
 /**
@@ -38,6 +41,8 @@ export function useFrameMeter(durationMs = 5000) {
         avgMs: avg,
         p95Ms: sorted[Math.floor(sorted.length * 0.95)] ?? avg,
         fps: 1000 / avg,
+        viewport: `${innerWidth}×${innerHeight} ×${devicePixelRatio}`,
+        focused: document.hasFocus(),
       })
       setRunning(false)
     }

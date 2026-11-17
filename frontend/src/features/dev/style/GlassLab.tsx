@@ -209,7 +209,9 @@ export function GlassLab() {
           <output className={styles.meterResult}>
             E12 · {quality} · {theme} · {scheme} · 장면 {scene} · 평균{' '}
             {meter.result.avgMs.toFixed(1)}ms · p95 {meter.result.p95Ms.toFixed(1)}ms ·{' '}
-            {meter.result.fps.toFixed(0)}fps · {meter.result.frames}프레임 · {ua}
+            {meter.result.fps.toFixed(0)}fps · {meter.result.frames}프레임 · 창{' '}
+            {meter.result.viewport} ·{' '}
+            {meter.result.focused ? '초점 O' : '초점 X(스로틀링 가능 — 무효)'} · {ua}
           </output>
         )}
       </div>
