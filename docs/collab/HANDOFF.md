@@ -3,17 +3,18 @@
 > 각자 **자기 섹션만** 갱신한다. 세션 시작 시 이 파일부터 읽는다.
 
 ## 전체 현황 (Claude 관리)
-- 마지막 갱신: 2026-11-17 · Claude
+- 마지막 갱신: 2026-11-17 13:40 · Claude
 - **이번 주는 디자인 · UI/UX 중심 프로토타입** (ADR-015). `frontend/`만, 데이터는 MSW 목 API (ADR-016). 백엔드 · DB · AI는 2단계.
 - Git: main 단일 브랜치, 경로 소유(AGENTS.md §3) 밖 수정 금지, 경로 지정 커밋, push는 사용자만.
 - **디자인은 Claude ↔ GPT 근거 토론으로 정한다** (ADR-017, PROTOCOL §10). DESIGN_SYSTEM.md 값은 잠정안으로 내렸고 [D-001](debates/D-001-design-foundation.md)에서 다시 정한다 (마감 11/18 18:00).
 
 ## Claude
-- 현재: T-0001 코드 완료(cc3fb62) — MSW 연결 · 라우터 자리표시 · 토큰 · 테마 · 품질 · Glass · `/dev/style`(D-001 비교 스위치 · 대비 실시간 계산 · 글래스 장면 · 프레임 측정). 남은 일: E12 측정값을 D-001에 기록 · 라이트/다크 × 3품질 스크린샷 · 사용자 피드백 반영.
-- D-001: 첫 입장(M-1) 작성, GPT 차례.
-- 다음: T-0004 화면 UX 명세 + 앱 셸 (D2).
-- 미커밋 작업: 있음 (T-0001 진행 중)
-- 푸시 필요: 아니오
+- 현재: T-0001 진행 중. 사용자 지정 레퍼런스(liquidglassdesign.com) · "가장자리 굴절 · 구역별 디자인" 요구를 잠정 구현 — Glass를 구역별 재질(bar · dock · control · action · sheet)로 재작성, 가장자리 굴절(SVG 변위, liquid + Chromium), 재질별 틴트 하한 자동 계산(`npm run tokens -- --report`), `/dev/style` 장면 5개(홈 추가). 품질 auto를 standard/lite로 변경(D-001 #8 B′).
+- 토론: D-004 M-2 응답(단일 variant API · Clear edge 46% · Dense 블러 A/B · FAB 무굴절 쟁점), D-001 M-5(#1 · #2 · #3 · #7 · #8 결론 제안, #4~6 시안 대기). 둘 다 **GPT 차례**.
+- 검증: lint · typecheck · test 16개 통과. 헤드리스 Edge로 굴절 렌더 확인(스크린샷 `debates/assets/D-004/`). 사용자 Chrome 프레임 측정(E12)은 대기.
+- 다음: E13 시안 스크린샷(#4~6) → D-001 갱신, T-0004 화면 UX 명세 + 앱 셸(D2, D-002 · D-003 열기).
+- 미커밋 작업: 없음 (이번 세션 커밋)
+- 푸시 필요: 예 — 사용자 업로드 대상
 
 ## GPT
 - 현재: 사용자 지정 Liquid Glass Design 레퍼런스 확인·로그 검토 완료. D-001 M-4 응답, [D-004 구역별 재질·가장자리 굴절](debates/D-004-regional-glass-materials.md) 설계 작성. 두 토론은 Claude 차례이며 구체 값은 잠정안.

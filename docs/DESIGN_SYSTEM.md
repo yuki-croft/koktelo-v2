@@ -2,14 +2,14 @@
 
 > 소유: Claude (`tokens/` · `theme/` · `quality/` · `glass/`) / GPT (`components/` 및 화면)
 > **상태: 잠정안.** 이 문서의 값은 Claude가 혼자 정한 것이라 ADR-017에 따라 [D-001 토론](collab/debates/D-001-design-foundation.md) 결론 전까지 잠정안이다. 각 절의 `[D-001 #n]`이 해당 쟁점이다. 결론이 나면 표시를 `[합의 D-001 #n]`으로 바꾼다.
-> 프로토타입 주간: 가장자리 굴절(SVG)과 FPS 자동 강등은 후순위 — 시간이 남으면 D5~D6에 추가
+> 글래스 재질 · 가장자리 굴절: [D-004 토론](collab/debates/D-004-regional-glass-materials.md) 잠정 구현(사용자 요구 2026-11-17). FPS 자동 강등은 후순위(FEATURES §0).
 > 레퍼런스: Material Design 3 (https://m3.material.io/develop) + Apple Liquid Glass를 **포인트로만** 사용
 
 ## 0. 원칙
 
 1. **토큰 외 값 금지**: 색 · 글꼴 크기 · 모서리 · 그림자 · 모션 시간은 반드시 `--md-sys-*` 또는 `--kt-*` 변수로 쓴다. 컴포넌트 CSS에 `#hex`, `rgb()`, 임의 그림자 값을 직접 쓰지 않는다 (린트로 검사 예정).
 2. **M3 구조, 자체 구현**: Material Web(`@material/web`) 웹 컴포넌트는 쓰지 않고, M3 사양(색 역할 · 상태 레이어 · 타이포 · 모양 · 모션)을 따르는 **React 컴포넌트를 직접 만든다** (ADR-005).
-3. **리퀴드 글래스는 양념**: 떠 있는 레이어(내비게이션 · FAB · 시트 · 이미지 위 칩)에만 쓴다. 본문 · 목록 · 폼에는 쓰지 않는다.
+3. **리퀴드 글래스는 양념**: 떠 있는 내비게이션 · 컨트롤 계층에만, **구역마다 다른 재질**로 쓴다(§9). 본문 · 목록 · 폼 · 읽는 정보에는 쓰지 않는다.
 4. **품질 모드가 모든 효과를 지배**: 블러 · 굴절 · 애니메이션은 `data-quality`에 따라 단계적으로 꺼진다.
 5. 접근성: WCAG 2.2 AA (본문 대비 4.5:1, 큰 글자 · 아이콘 3:1), 키보드 조작, 포커스 링 필수.
 
@@ -102,17 +102,17 @@ hover 8% · focus 10% · pressed 10% · dragged 16% · 비활성 콘텐츠 38% /
 
 ## 8. 품질 모드 (리퀴드 / 보통 / 저성능) — 자동 감지 [D-001 #8]
 
-`<html data-quality="liquid|standard|lite">`. 사용자 설정이 `auto`이면 다음 순서로 결정한다.
+`<html data-quality="liquid|standard|lite">`. 사용자 설정이 `auto`이면 다음 순서로 결정한다 (D-001 #8 결론 제안 B′ — 코어 · 메모리는 GPU 합성 비용을 보여 주지 못한다).
 
 1. `prefers-reduced-transparency: reduce` → `lite`
 2. `navigator.deviceMemory ≤ 4` 또는 `hardwareConcurrency ≤ 4` → `lite`
-3. `prefers-reduced-motion: reduce` → `standard` (모션 추가 축소)
-4. Chromium 계열 데스크톱 → `liquid`, 그 외 → `standard`
-5. (선택) 첫 3초 동안 프레임 측정 결과 평균 < 45fps면 한 단계 낮춤
+3. 그 외 → `standard`. **`liquid`는 사용자가 직접 켠다** (선택은 `kt.quality`에 저장)
+- `prefers-reduced-motion: reduce`는 품질과 별개로 모션만 줄인다 (눌림 · 전환 제거).
+- FPS 자동 강등은 넣지 않는다 (FEATURES §0 후순위).
 
 | 항목 | liquid | standard | lite |
 |---|---|---|---|
-| 글래스 표면 | 블러 + 채도 + **가장자리 굴절**(SVG 변위 필터) + 하이라이트 | 블러 + 채도 | **불투명** `surface-container-high` + 1px `outline-variant` |
+| 글래스 표면 | 블러 + 채도 + 재질별 베벨 · 그림자 + **가장자리 굴절**(Chromium 데스크톱, `dock` · `control`만) | 블러 + 채도 + 틴트 +10%p (베벨 · 굴절 없음) | 재질의 **틴트를 불투명하게** + 1px `outline-variant` |
 | 포인터 반사광 | O (rAF 1회/프레임) | X | X |
 | 페이지 전환 | View Transitions + 강조 이징 | 페이드 | 즉시 |
 | 스켈레톤 | 쉬머 애니메이션 | 쉬머 | 정적 회색 |
@@ -122,25 +122,43 @@ hover 8% · focus 10% · pressed 10% · dragged 16% · 비활성 콘텐츠 38% /
 - 설정 위치: 내 정보 > 설정 (세그먼트 버튼: 자동 / 리퀴드 / 보통 / 저성능). 로그인 사용자는 서버(`users.quality_pref`)에 저장.
 - 테마와 품질은 독립적이다 (라이트 × 저성능 가능).
 
-## 9. 리퀴드 글래스 규칙 [D-001 #7]
+## 9. 리퀴드 글래스 규칙 [D-001 #7 · D-004]
 
-### 9.1 사용 위치 (이 목록 외 사용 금지 — 추가 · 삭제는 디자인 토론으로)
-1. 상단 앱 바 (스크롤해서 콘텐츠 위에 떠 있을 때만)
-2. compact 하단 내비게이션 바 (떠 있는 캡슐형)
-3. FAB / 확장 FAB (글쓰기, 추천받기)
-4. 바텀 시트 · 다이얼로그 표면
-5. 이미지 위 오버레이 칩 · 아이콘 버튼 (상세 히어로의 즐겨찾기, 평점 배지)
-6. ~~홈 히어로의 "오늘의 칵테일" 카드 프레임~~ — 잠정 제외 (D-001 #7 A′: 콘텐츠 계층이라 HIG 원칙과 어긋남)
+> 범위(#7)는 결론 제안 상태, 재질 · 굴절(D-004)은 토론 중 잠정 구현이다. 값은 `/dev/style` "리퀴드 글래스" 장면에서 비교한다.
 
-**금지**: 목록 카드, 게시글 본문, 폼 입력 필드, 표, 긴 텍스트 영역.
+### 9.1 구역별 재질 (이 표 외 사용 금지 — 추가 · 삭제는 디자인 토론으로)
 
-### 9.2 구현
-- 프리미티브 컴포넌트 `<Glass as="nav|div|button" variant="bar|fab|sheet|chip|hero">` 하나로만 구현한다. 개별 컴포넌트가 `backdrop-filter`를 직접 쓰지 않는다.
-- 레이어 구성: ① 배경 굴절/블러(`backdrop-filter`) ② 틴트(표면 색 55~72% 불투명도) ③ 안쪽 하이라이트(`inset` 1px 밝은 테두리) ④ 반사광(`::after` 방사형 그라데이션, liquid만).
-- 가장자리 굴절(`backdrop-filter: url(#kt-refract)`)은 **Chromium에서만** 동작하므로, 미지원 브라우저는 자동으로 블러 단계로 떨어진다.
-- `@supports not (backdrop-filter: blur(1px))` → lite 스타일로 폴백.
-- 텍스트 대비: 글래스 위 텍스트는 틴트 불투명도를 높여 4.5:1 이상을 보장한다 (밝은 이미지 위에서 테스트 필수).
-- 성능: 한 화면에 동시에 보이는 글래스 표면 최대 **4개**.
+| `variant` | 재질 (D-004 어휘) | 위치 | 틴트 · 블러 | 굴절 | 글자 대비 기준 |
+|---|---|---|---|---|---|
+| — | Solid | 콘텐츠 전부 · 사진 위 **글자** 칩(별점 · 출처) · 홈 히어로 카드 | 불투명 M3 표면 | 없음 | 4.5:1 |
+| `bar` | Frosted | 상단 앱 바 — 스크롤 전 Solid, 콘텐츠 위로 뜰 때만 글래스 | 탐색 틴트 57%(라이트) · 73%(다크) · 24px | 없음 | 4.5:1 |
+| `dock` | Frosted + 약한 가장자리 | compact 하단 내비 캡슐. 선택 표시는 불투명 컨테이너 + `--kt-glass-bevel` | 탐색 틴트 · 24px · 베벨 · 뜬 그림자 | 약함 | 4.5:1 |
+| `control` | Clear edge | 사진 위 **아이콘 전용** 버튼 (뒤로 · 즐겨찾기 · 공유) | 고정 밝은 틴트 46% · 6px · 베벨 (테마 무관) | 강함 · 누르면 눌림 | 3:1 (아이콘) |
+| `sheet` | Dense | 짧은 액션 시트 · 메뉴형 다이얼로그 (긴 폼은 Solid) | 80% · 32px | 없음 | 4.5:1 |
+| `action` | 브랜드 Solid + 베벨 | FAB · 확장 FAB | primary-container 84~100% · 두꺼운 베벨 | 없음 (틴트가 진해 안 보임) | 4.5:1 |
+| `hero` | — | D-001 #7 비교 전용, 화면 사용 금지 | | | |
+
+**금지**: 목록 카드, 게시글 본문, 폼 입력 필드, 표, 긴 텍스트, 데이터 시각화, **글래스 위 글래스**(글래스 안의 선택 표시는 베벨 box-shadow로).
+
+### 9.2 화면별 배치 (D-003 화면 명세의 기준)
+| 화면 | 글래스 |
+|---|---|
+| 홈 | bar · dock · action. 히어로 사진 위 보조 아이콘만 control |
+| 도감 목록 · 검색 | bar · dock. 카드 · 검색 · 필터 칩은 Solid, 필터 시트는 sheet |
+| 칵테일 상세 | 사진 위 control(뒤로 · 즐겨찾기) · action. 별점 · 출처는 Solid 배지. 레시피 · 맛 · 리뷰는 Solid |
+| 추천 | 입력 · 진행 · 결과는 Solid. 업로드 · 결과 사진 위 아이콘만 control |
+| 커뮤니티 | bar · dock · 글쓰기 action. 글 · 댓글은 Solid |
+| 글쓰기 · 로그인 · 가입 · 전문가 신청 | 공통 내비만. 폼 전체 Solid, 입력 중 반사광 · 굴절 없음 |
+| 내 정보 · 관리자 | 공통 내비만 |
+
+### 9.3 구현
+- 프리미티브 `<Glass as="…" variant="bar|dock|control|action|sheet">` 하나로만 구현한다. 개별 컴포넌트가 `backdrop-filter`를 직접 쓰지 않는다. `--kt-glass-bevel`(box-shadow)은 컴포넌트가 써도 된다.
+- 레이어: ① `backdrop-filter: blur() [url(#굴절)] saturate()` — 블러 다음에 굴절(반대 순서는 블러가 사라진다) ② 틴트 ③ 베벨(안쪽 위 하이라이트 · 아래 그늘) ④ 뜬 그림자 ⑤ 반사광(`::after`, liquid · 포인터 입력 때만).
+- 틴트 불투명도 `--kt-glass-alpha-*`는 `npm run tokens`가 계산한다: 검정 · 흰 배경 둘 다에서 글자 4.5:1(아이콘 전용 3:1)을 넘는 최소값 + 4%p, 재질 하한과 비교해 큰 값. **손으로 낮추지 않는다.**
+- 가장자리 굴절: 요소 크기 · 모서리로 거리장(SDF) 변위 맵을 캔버스에 만들어 SVG `feDisplacementMap`(body에 포털)으로 건다. 가장자리일수록 **안쪽** 픽셀을 끌어오고 베벨 폭 안쪽은 변위 0. 크기가 바뀔 때만 다시 만든다(ResizeObserver).
+- 굴절은 **liquid + Chromium 데스크톱**에서만 켠다. 다른 엔진은 `url()` 때문에 블러까지 무효가 될 수 있다.
+- 미지원(`@supports not (backdrop-filter: blur(1px))`) · lite → 같은 틴트의 불투명 표면.
+- 예산: 한 화면에 동시에 보이는 글래스 **4개**, 그중 굴절 **2개** (개발 모드 콘솔 경고).
 
 ## 10. 컴포넌트 목록 (구현 대상)
 
@@ -161,8 +179,8 @@ hover 8% · focus 10% · pressed 10% · dragged 16% · 비활성 콘텐츠 38% /
 ```
 frontend/src/design-system/
 ├─ tokens/        color.css(생성) · typescale.css · shape.css · elevation.css · motion.css · state.css
-├─ quality/       QualityProvider.tsx · detect.ts · refract-filter.svg
+├─ quality/       QualityProvider.tsx · detect.ts
 ├─ theme/         ThemeProvider.tsx
-├─ glass/         Glass.tsx · Glass.module.css
+├─ glass/         Glass.tsx · Glass.module.css · refraction.ts(변위 맵)
 └─ components/    <Name>/<Name>.tsx · <Name>.module.css · index.ts
 ```
