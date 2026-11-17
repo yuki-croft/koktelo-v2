@@ -1,28 +1,52 @@
 /*
- * 리퀴드 글래스 토큰 — 소유: Claude · D-001 #7 잠정안 A′ (틴트 55~72%)
- * 쓰는 곳은 design-system/glass/Glass.module.css 하나뿐이다 (backdrop-filter 규칙).
+ * 리퀴드 글래스 토큰 — 소유: Claude · D-001 #7 · D-004 잠정 (구역별 재질)
+ * 쓰는 곳: design-system/glass/Glass.module.css (backdrop-filter는 그 파일만).
+ * 예외: --kt-glass-bevel 은 box-shadow라서 컴포넌트가 "글래스 안의 선택 표시" 등에 써도 된다 (글래스 위 글래스 금지 대신).
+ * 재질별 틴트 불투명도(--kt-glass-alpha-*)는 color.css에 생성된다 — 글자 4.5:1 보장값 (npm run tokens -- --report).
  */
 :root {
-  --kt-glass-tint: var(--md-sys-color-surface-bright);
-  --kt-glass-on: var(--md-sys-color-on-surface);
+  /* 탐색 · 시트 재질의 틴트 (generate.mjs GLASS와 같은 역할이어야 한다) */
+  --kt-glass-surface: var(--md-sys-color-surface-bright);
+  --kt-glass-surface-sheet: var(--md-sys-color-surface-bright);
+
+  --kt-glass-edge: color-mix(in srgb, var(--md-sys-color-outline-variant) 70%, transparent);
   --kt-glass-highlight: color-mix(
     in srgb,
     var(--md-sys-color-surface-container-lowest) 85%,
     transparent
   );
-  --kt-glass-edge: color-mix(in srgb, var(--md-sys-color-outline-variant) 70%, transparent);
+  --kt-glass-shade: color-mix(in srgb, var(--md-sys-color-shadow) 10%, transparent);
   --kt-glass-specular: color-mix(
     in srgb,
     var(--md-sys-color-surface-container-lowest) 55%,
     transparent
   );
   --kt-glass-saturate: 180%;
+  /* 떠 있는 글래스의 그림자: 넓고 부드럽게, 음수 퍼짐으로 바닥에 붙지 않게 */
+  --kt-glass-float: 0 10px 28px -12px
+    color-mix(in srgb, var(--md-sys-color-shadow) 40%, transparent);
+  /* 작은 컨트롤용: 가깝고 짙게 */
+  --kt-glass-float-near: 0 6px 14px -8px
+    color-mix(in srgb, var(--md-sys-color-shadow) 45%, transparent);
+
+  /* 글래스 안 선택 표시 · 눌린 상태용 입체 테두리 (backdrop-filter 없이 유리 느낌) */
+  --kt-glass-bevel:
+    inset 0 1px 0 0 var(--kt-glass-highlight), inset 0 -1px 0 0 var(--kt-glass-shade);
+  /* 주 행동(FAB)용 두꺼운 베벨 — 손에 잡히는 두께감 */
+  --kt-glass-bevel-thick:
+    inset 0 1.5px 0 0 var(--kt-glass-highlight), inset 0 -2px 0 0 var(--kt-glass-shade);
 }
 
 :root[data-theme='dark'] {
-  --kt-glass-tint: var(--md-sys-color-surface-container);
-  --kt-glass-highlight: color-mix(in srgb, var(--md-sys-color-on-surface) 22%, transparent);
+  --kt-glass-surface: var(--md-sys-color-surface-container);
+  --kt-glass-surface-sheet: var(--md-sys-color-surface-container-high);
   --kt-glass-edge: color-mix(in srgb, var(--md-sys-color-on-surface) 14%, transparent);
+  --kt-glass-highlight: color-mix(in srgb, var(--md-sys-color-on-surface) 24%, transparent);
+  --kt-glass-shade: color-mix(in srgb, var(--md-sys-color-shadow) 40%, transparent);
   --kt-glass-specular: color-mix(in srgb, var(--md-sys-color-on-surface) 16%, transparent);
   --kt-glass-saturate: 150%;
+  --kt-glass-float: 0 12px 32px -12px
+    color-mix(in srgb, var(--md-sys-color-shadow) 70%, transparent);
+  --kt-glass-float-near: 0 6px 14px -8px
+    color-mix(in srgb, var(--md-sys-color-shadow) 70%, transparent);
 }

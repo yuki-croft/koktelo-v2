@@ -1,7 +1,9 @@
 import type { QualityPref } from '../../shared/api'
 
 /**
- * 품질 모드 자동 감지 — DESIGN_SYSTEM §8, D-001 #8 잠정안 A.
+ * 품질 모드 자동 감지 — DESIGN_SYSTEM §8, D-001 #8 (GPT 제안 B′ · 합의 확인 대기).
+ * auto는 standard 또는 lite만 고른다. liquid는 사용자가 직접 켠다 —
+ * 코어 수 · 메모리는 GPU 합성 비용을 보여 주지 못하기 때문이다 (12스레드 · Iris Xe 노트북도 통과한다).
  * index.html 부트 스크립트와 규칙이 같아야 한다 (바꾸면 둘 다 고친다).
  */
 export type Quality = Exclude<QualityPref, 'auto'>
@@ -12,7 +14,6 @@ export interface QualitySignals {
   /** Chromium 전용 (GB, 최대 8) */
   deviceMemory?: number
   hardwareConcurrency?: number
-  chromiumDesktop: boolean
 }
 
 export function detectAutoQuality(s: QualitySignals): Quality {
@@ -23,8 +24,6 @@ export function detectAutoQuality(s: QualitySignals): Quality {
   ) {
     return 'lite'
   }
-  if (s.reducedMotion) return 'standard'
-  if (s.chromiumDesktop) return 'liquid'
   return 'standard'
 }
 
@@ -44,14 +43,18 @@ function matches(query: string): boolean {
   return typeof window !== 'undefined' && !!window.matchMedia?.(query).matches
 }
 
+/** Chromium 데스크톱 — 가장자리 굴절(backdrop-filter url())의 조건 */
+export function isChromiumDesktop(): boolean {
+  const uad = (navigator as Navigator & NavigatorHints).userAgentData
+  return !!uad && !uad.mobile && uad.brands.some((b) => b.brand === 'Chromium')
+}
+
 export function readQualitySignals(): QualitySignals {
   const nav = navigator as Navigator & NavigatorHints
-  const uad = nav.userAgentData
   return {
     reducedTransparency: matches(REDUCED_TRANSPARENCY),
     reducedMotion: matches(REDUCED_MOTION),
     deviceMemory: nav.deviceMemory,
     hardwareConcurrency: nav.hardwareConcurrency,
-    chromiumDesktop: !!uad && !uad.mobile && uad.brands.some((b) => b.brand === 'Chromium'),
   }
 }

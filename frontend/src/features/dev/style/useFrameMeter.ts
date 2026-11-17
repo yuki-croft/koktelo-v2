@@ -7,6 +7,7 @@ export interface FrameResult {
   fps: number
   /** 측정 환경 — 작은 창 · 초점 없는 창은 브라우저가 프레임을 묶어 결과가 왜곡된다 (D-001 M-3) */
   viewport: string
+  /** 측정 내내 초점 · 표시 상태가 유지됐는가 (중간 이탈도 무효) */
   focused: boolean
 }
 
@@ -26,6 +27,12 @@ export function useFrameMeter(durationMs = 5000) {
     const deltas: number[] = []
     let last = 0
     let begin = 0
+    let clean = document.hasFocus() && !document.hidden
+    const spoil = () => {
+      clean = false
+    }
+    window.addEventListener('blur', spoil)
+    document.addEventListener('visibilitychange', spoil)
     const tick = (now: number) => {
       if (!begin) begin = now
       else deltas.push(now - last)
@@ -34,6 +41,8 @@ export function useFrameMeter(durationMs = 5000) {
         raf.current = requestAnimationFrame(tick)
         return
       }
+      window.removeEventListener('blur', spoil)
+      document.removeEventListener('visibilitychange', spoil)
       const sorted = [...deltas].sort((a, b) => a - b)
       const avg = deltas.reduce((s, d) => s + d, 0) / Math.max(deltas.length, 1)
       setResult({
@@ -42,7 +51,7 @@ export function useFrameMeter(durationMs = 5000) {
         p95Ms: sorted[Math.floor(sorted.length * 0.95)] ?? avg,
         fps: 1000 / avg,
         viewport: `${innerWidth}×${innerHeight} ×${devicePixelRatio}`,
-        focused: document.hasFocus(),
+        focused: clean && document.hasFocus(),
       })
       setRunning(false)
     }

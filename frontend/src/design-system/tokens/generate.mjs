@@ -122,6 +122,84 @@ function extendedColors(mode) {
   return out
 }
 
+// ---- 글래스 재질별 틴트 불투명도 (D-004) ----
+// 글래스 위 글자가 '가장 나쁜 배경'(검정 · 흰색 둘 다) 위에서도 4.5:1을 넘는 최소 틴트를 계산하고,
+// 재질마다 정한 하한(보이는 느낌)과 비교해 큰 값을 쓴다. 브라우저 합성처럼 감마 sRGB에서 섞는다.
+const GLASS_MARGIN = 0.04
+const GLASS = {
+  nav: {
+    label: '탐색(bar · dock)',
+    tint: (c, dark) => (dark ? c.surfaceContainer : c.surfaceBright),
+    text: (c) => c.onSurface,
+    floor: 0.5,
+  },
+  sheet: {
+    label: '시트',
+    tint: (c, dark) => (dark ? c.surfaceContainerHigh : c.surfaceBright),
+    text: (c) => c.onSurface,
+    floor: 0.8,
+  },
+  // 아이콘 전용 — 비텍스트 대비 3:1 (WCAG 1.4.11). 글자가 든 칩은 글래스가 아니라 불투명 배지 (D-004)
+  control: {
+    label: '사진 위 아이콘 컨트롤(3:1)',
+    tint: (c, d, f) => f.light,
+    text: (c, d, f) => f.onLight,
+    target: 3,
+    floor: 0.4,
+  },
+  action: {
+    label: '주 행동(FAB)',
+    tint: (c) => c.primaryContainer,
+    text: (c) => c.onPrimaryContainer,
+    floor: 0.55,
+  },
+}
+
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+const wcag = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+const over = (tint, bg, a) => tint.map((t, i) => a * t + (1 - a) * bg[i])
+
+function minGlassAlpha(tintHex, textHex, target = 4.5) {
+  const tint = rgb(tintHex)
+  const text = lum(rgb(textHex))
+  for (let step = 0; step <= 100; step += 1) {
+    const a = step / 100
+    const worst = Math.min(
+      wcag(lum(over(tint, [0, 0, 0], a)), text),
+      wcag(lum(over(tint, [255, 255, 255], a)), text),
+    )
+    if (worst >= target) return a
+  }
+  return 1
+}
+
+function fixedColors(name) {
+  const neutral = scheme(name, false).neutralPalette
+  return { light: hexFromArgb(neutral.tone(98)), onLight: hexFromArgb(neutral.tone(10)) }
+}
+
+function glassAlphas(name, isDark) {
+  const c = roleColors(scheme(name, isDark))
+  const f = fixedColors(name)
+  const out = {}
+  for (const [key, m] of Object.entries(GLASS)) {
+    const min = minGlassAlpha(m.tint(c, isDark, f), m.text(c, isDark, f), m.target)
+    out[key] = { min, applied: Math.min(1, Math.max(min + GLASS_MARGIN, m.floor)) }
+  }
+  return out
+}
+
+function glassVars(name, isDark) {
+  const f = fixedColors(name)
+  const vars = { '--kt-fixed-light': f.light, '--kt-fixed-on-light': f.onLight }
+  for (const [key, { applied }] of Object.entries(glassAlphas(name, isDark))) {
+    vars[`--kt-glass-alpha-${key}`] = `${Math.round(applied * 100)}%`
+  }
+  return vars
+}
+
 function block(selector, vars) {
   const lines = Object.entries(vars).map(([k, v]) => `  ${k}: ${v};`)
   return `${selector} {\n${lines.join('\n')}\n}\n`
@@ -141,19 +219,28 @@ function buildCss() {
     block(':root', {
       'color-scheme': 'light',
       ...cssVars(PROVISIONAL, false),
+      ...glassVars(PROVISIONAL, false),
       ...extendedColors('light'),
     }),
     block(':root[data-theme="dark"]', {
       'color-scheme': 'dark',
       ...cssVars(PROVISIONAL, true),
+      ...glassVars(PROVISIONAL, true),
       ...extendedColors('dark'),
     }),
   ]
   for (const name of Object.keys(CANDIDATES)) {
     if (name === PROVISIONAL) continue
     parts.push(`/* 비교 후보: ${name} (D-001 결론 후 삭제) */`)
-    parts.push(block(`:root[data-scheme="${name}"]`, cssVars(name, false)))
-    parts.push(block(`:root[data-scheme="${name}"][data-theme="dark"]`, cssVars(name, true)))
+    parts.push(
+      block(`:root[data-scheme="${name}"]`, { ...cssVars(name, false), ...glassVars(name, false) }),
+    )
+    parts.push(
+      block(`:root[data-scheme="${name}"][data-theme="dark"]`, {
+        ...cssVars(name, true),
+        ...glassVars(name, true),
+      }),
+    )
   }
   return parts.join('\n')
 }
@@ -194,6 +281,21 @@ function report() {
     rows.push(
       `| ${key} | ${extL[key]} | ${ratio(extL[key], surfL)} | ${extD[key]} | ${ratio(extD[key], surfD)} |`,
     )
+  }
+  rows.push(
+    '\n글래스 재질별 틴트 — 최소 = 검정 · 흰 배경 둘 다에서 글자 4.5:1(아이콘 전용은 3:1)을 넘는 불투명도, 적용 = max(최소 + 4%p, 재질 하한)\n',
+  )
+  const names = Object.keys(CANDIDATES)
+  rows.push(`| 재질 | 하한 | ${names.flatMap((n) => [`${n} light`, `${n} dark`]).join(' | ')} |`)
+  rows.push(`|---|---|${names.flatMap(() => ['---', '---']).join('|')}|`)
+  for (const [key, m] of Object.entries(GLASS)) {
+    const cells = names.flatMap((n) =>
+      [false, true].map((d) => {
+        const g = glassAlphas(n, d)[key]
+        return `${Math.round(g.min * 100)} → ${Math.round(g.applied * 100)}%`
+      }),
+    )
+    rows.push(`| ${m.label} | ${Math.round(m.floor * 100)}% | ${cells.join(' | ')} |`)
   }
   return rows.join('\n')
 }

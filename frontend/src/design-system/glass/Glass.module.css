@@ -1,84 +1,144 @@
 /*
  * 리퀴드 글래스 — 이 파일만 backdrop-filter를 쓴다 (ADR-006).
- * 값: D-001 #7 잠정안 (틴트 55~72%). 가장자리 굴절(SVG)은 T-0031(D5).
+ * 구역별 재질: D-004 잠정 — 화면 전체에 같은 유리를 깔지 않고 구역의 역할에 맞는 재질을 쓴다.
+ *   bar     상단 앱 바        서리 · 굴절 없음 · 아래 머리카락 선 (읽는 동안 조용해야 한다)
+ *   dock    하단 내비 캡슐    탐색 틴트 · 얕은 가장자리 굴절 · 베벨 · 뜬 그림자
+ *   control 사진 위 아이콘    고정 밝은 틴트(테마 무관, 아이콘 3:1) · 강한 굴절 · 누르면 눌림
+ *   action  주 행동(FAB)      primary-container 틴트(84~100%) · 두꺼운 베벨 · 눌림 · 반사광 · 굴절 없음
+ *   sheet   시트 · 다이얼로그 거의 불투명한 서리 · 굴절 없음 (본문을 읽는 표면)
+ *   hero    D-001 #7 비교 전용 — 화면에서 쓰지 않는다
+ * 틴트 불투명도 = --kt-glass-alpha-* (가장 어둡거나 밝은 배경에서도 글자 4.5:1, color.css 생성).
  * 기본 · 변형 규칙은 :where()로 감싸 우선순위 0 — 쓰는 쪽 클래스(위치 · 크기 · 모서리)가 항상 이긴다.
- * 품질 단계 규칙(배경 · 블러 · 하이라이트)은 쓰는 쪽이 덮어쓰지 않는다.
+ * 품질 단계 규칙(배경 · 블러 · 그림자 · 필터)은 쓰는 쪽이 덮어쓰지 않는다.
  */
 :where(.glass) {
+  --kt-glass-tint: var(--kt-glass-surface);
+  --kt-glass-on: var(--md-sys-color-on-surface);
+  --kt-glass-alpha: var(--kt-glass-alpha-nav);
   --kt-glass-blur: 20px;
-  --kt-glass-alpha: 64%;
+  --kt-glass-line: var(--kt-glass-edge);
+  /* liquid 입체감(안쪽) · 떠 있는 그림자(바깥) · lite 그림자 — 없으면 투명 그림자 */
+  --kt-glass-rim: 0 0 0 0 transparent;
+  --kt-glass-depth: 0 0 0 0 transparent;
+  --kt-glass-lift: 0 0 0 0 transparent;
   position: relative;
   isolation: isolate;
-  color: var(--kt-glass-on);
-  /* lite 기본값 = 불투명 표면 (backdrop-filter 미지원 브라우저도 여기서 멈춘다) */
-  background: var(--md-sys-color-surface-container-high);
+  /* lite · 미지원 브라우저: 같은 틴트를 불투명하게 (투명도 줄이기 = 더 진한 틴트) */
+  background: var(--kt-glass-tint);
   border: 1px solid var(--md-sys-color-outline-variant);
+  box-shadow: var(--kt-glass-lift);
+}
+
+/*
+ * 글자색은 틴트 하한과 한 쌍이라 우선순위 0에 두지 않는다 —
+ * base.css의 button { color: inherit }에 지면 다크 테마의 밝은 컨트롤 위에 밝은 아이콘이 된다.
+ */
+.glass {
+  color: var(--kt-glass-on);
 }
 
 :where(.glass[data-variant='bar']) {
-  --kt-glass-blur: 20px;
-  --kt-glass-alpha: 64%;
+  --kt-glass-blur: 24px;
 }
 
-:where(.glass[data-variant='fab']) {
+:where(.glass[data-variant='dock']) {
+  --kt-glass-blur: 24px;
+  --kt-glass-rim: var(--kt-glass-bevel);
+  --kt-glass-depth: var(--kt-glass-float);
+  --kt-glass-lift: var(--md-sys-elevation-level2);
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+:where(.glass[data-variant='control']) {
+  --kt-glass-tint: var(--kt-fixed-light);
+  --kt-glass-on: var(--kt-fixed-on-light);
+  --kt-glass-alpha: var(--kt-glass-alpha-control);
+  /* 작은 컨트롤은 블러를 낮춰 굴절이 보이게 — 글자 대비는 블러가 아니라 틴트 하한이 보장한다 */
+  --kt-glass-blur: 6px;
+  --kt-glass-line: color-mix(in srgb, var(--kt-fixed-light) 50%, transparent);
+  --kt-glass-rim: var(--kt-glass-bevel);
+  --kt-glass-depth: var(--kt-glass-float-near);
+  --kt-glass-lift: var(--md-sys-elevation-level1);
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+:where(.glass[data-variant='action']) {
+  --kt-glass-tint: var(--md-sys-color-primary-container);
+  --kt-glass-on: var(--md-sys-color-on-primary-container);
+  --kt-glass-alpha: var(--kt-glass-alpha-action);
   --kt-glass-blur: 12px;
-  --kt-glass-alpha: 55%;
+  --kt-glass-line: color-mix(in srgb, var(--md-sys-color-on-primary-container) 12%, transparent);
+  --kt-glass-rim: var(--kt-glass-bevel-thick);
+  --kt-glass-depth: var(--kt-glass-float);
+  --kt-glass-lift: var(--md-sys-elevation-level3);
   border-radius: var(--md-sys-shape-corner-large);
-  box-shadow: var(--md-sys-elevation-level3);
 }
 
 :where(.glass[data-variant='sheet']) {
-  --kt-glass-blur: 28px;
-  --kt-glass-alpha: 72%;
+  --kt-glass-tint: var(--kt-glass-surface-sheet);
+  --kt-glass-alpha: var(--kt-glass-alpha-sheet);
+  --kt-glass-blur: 32px;
+  --kt-glass-rim: inset 0 1px 0 0 var(--kt-glass-highlight);
+  --kt-glass-depth: var(--md-sys-elevation-level3);
+  --kt-glass-lift: var(--md-sys-elevation-level3);
   border-radius: var(--md-sys-shape-corner-extra-large);
-  box-shadow: var(--md-sys-elevation-level3);
-}
-
-:where(.glass[data-variant='chip']) {
-  --kt-glass-blur: 10px;
-  --kt-glass-alpha: 58%;
-  border-radius: var(--md-sys-shape-corner-full);
 }
 
 :where(.glass[data-variant='hero']) {
   --kt-glass-blur: 24px;
-  --kt-glass-alpha: 60%;
+  --kt-glass-rim: inset 0 1px 0 0 var(--kt-glass-highlight);
   border-radius: var(--md-sys-shape-corner-extra-large);
 }
 
+/* 누르면 눌림 (liquid만) — 손가락 아래에서 유리가 살짝 줄어든다 */
+:where(.glass:is([data-variant='control'], [data-variant='action'])) {
+  transition: scale var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
+}
+
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  /* standard: 블러만, 틴트는 10%p 더 진하게 (하이라이트 · 반사광 없음) */
+  /* standard: 블러만, 틴트 10%p 더 진하게 · 바깥 그림자만 (베벨 · 굴절 · 반사광 없음) */
   :global(:root[data-quality='standard']) .glass {
     background: color-mix(
       in srgb,
-      var(--kt-glass-tint) calc(var(--kt-glass-alpha) + 10%),
+      var(--kt-glass-tint) min(100%, calc(var(--kt-glass-alpha) + 10%)),
       transparent
     );
-    border-color: var(--kt-glass-edge);
+    border-color: var(--kt-glass-line);
+    box-shadow: var(--kt-glass-depth);
     -webkit-backdrop-filter: blur(var(--kt-glass-blur)) saturate(140%);
     backdrop-filter: blur(var(--kt-glass-blur)) saturate(140%);
   }
 
-  /* liquid: 블러 + 채도 + 안쪽 하이라이트 + 포인터 반사광 */
+  /* liquid: 블러 + 채도 + 재질별 베벨 · 그림자 */
   :global(:root[data-quality='liquid']) .glass {
     background: color-mix(in srgb, var(--kt-glass-tint) var(--kt-glass-alpha), transparent);
-    border-color: var(--kt-glass-edge);
+    border-color: var(--kt-glass-line);
+    box-shadow: var(--kt-glass-rim), var(--kt-glass-depth);
     -webkit-backdrop-filter: blur(var(--kt-glass-blur)) saturate(var(--kt-glass-saturate));
     backdrop-filter: blur(var(--kt-glass-blur)) saturate(var(--kt-glass-saturate));
   }
 
-  :global(:root[data-quality='liquid']) .glass:not([data-variant='fab'], [data-variant='sheet']) {
-    box-shadow: inset 0 1px 0 0 var(--kt-glass-highlight);
+  /*
+   * 가장자리 굴절: Glass.tsx가 Chromium 데스크톱에서만 data-refract와 --kt-glass-filter(url(#…))를 붙인다.
+   * 블러 다음에 휘게 한다 — 반대 순서면 요소 밖(투명)이 블러에 섞여 테두리가 뜬다.
+   */
+  :global(:root[data-quality='liquid']) .glass[data-refract] {
+    backdrop-filter: blur(var(--kt-glass-blur)) var(--kt-glass-filter)
+      saturate(var(--kt-glass-saturate));
   }
 
-  :global(:root[data-quality='liquid']) .glass:is([data-variant='fab'], [data-variant='sheet']) {
-    box-shadow:
-      inset 0 1px 0 0 var(--kt-glass-highlight),
-      var(--md-sys-elevation-level3);
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root[data-quality='liquid'])
+      .glass:is(button, a, [role='button']):is(
+        [data-variant='control'],
+        [data-variant='action']
+      ):active {
+      scale: 0.94;
+    }
   }
 
   /* 반사광: 내용 아래 · 배경 위 (isolation 덕분에 z-index -1이 요소 밖으로 안 나간다) */
-  :global(:root[data-quality='liquid']) .glass::after {
+  :global(:root[data-quality='liquid']) .glass[data-specular]::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -91,4 +151,13 @@
       transparent 70%
     );
   }
+}
+
+/* 굴절 필터 정의를 담는 보이지 않는 SVG (body 끝에 포털) */
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
 }

@@ -6,12 +6,11 @@ const desktop: QualitySignals = {
   reducedMotion: false,
   deviceMemory: 8,
   hardwareConcurrency: 12,
-  chromiumDesktop: true,
 }
 
-describe('detectAutoQuality (D-001 #8 잠정안 A)', () => {
-  it('Chromium 데스크톱 · 충분한 사양 → liquid', () => {
-    expect(detectAutoQuality(desktop)).toBe('liquid')
+describe('detectAutoQuality (D-001 #8 B′)', () => {
+  it('충분한 사양이어도 auto는 standard — liquid는 사용자가 켠다', () => {
+    expect(detectAutoQuality(desktop)).toBe('standard')
   })
 
   it('투명도 줄이기가 가장 먼저 → lite', () => {
@@ -26,9 +25,7 @@ describe('detectAutoQuality (D-001 #8 잠정안 A)', () => {
   })
 
   it('사양 정보가 없으면 사양 규칙은 건너뛴다 (사파리 · 파이어폭스)', () => {
-    expect(detectAutoQuality({ ...desktop, deviceMemory: undefined, chromiumDesktop: false })).toBe(
-      'standard',
-    )
+    expect(detectAutoQuality({ ...desktop, deviceMemory: undefined })).toBe('standard')
   })
 
   it('동작 줄이기 → standard', () => {
@@ -36,7 +33,8 @@ describe('detectAutoQuality (D-001 #8 잠정안 A)', () => {
   })
 
   it('사용자가 고른 값은 감지보다 우선', () => {
+    expect(resolveQuality('liquid', desktop)).toBe('liquid')
     expect(resolveQuality('lite', desktop)).toBe('lite')
-    expect(resolveQuality('auto', desktop)).toBe('liquid')
+    expect(resolveQuality('auto', desktop)).toBe('standard')
   })
 })

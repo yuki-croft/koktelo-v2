@@ -52,6 +52,12 @@
   --md-sys-color-on-error: #ffffff;
   --md-sys-color-error-container: #ffdad6;
   --md-sys-color-on-error-container: #93000a;
+  --kt-fixed-light: #fff8f6;
+  --kt-fixed-on-light: #251912;
+  --kt-glass-alpha-nav: 57%;
+  --kt-glass-alpha-sheet: 80%;
+  --kt-glass-alpha-control: 46%;
+  --kt-glass-alpha-action: 100%;
   --kt-color-expert: #67519c;
   --kt-color-on-expert: #ffffff;
   --kt-color-expert-container: #e9ddff;
@@ -135,6 +141,12 @@
   --md-sys-color-on-error: #690005;
   --md-sys-color-error-container: #93000a;
   --md-sys-color-on-error-container: #ffdad6;
+  --kt-fixed-light: #fff8f6;
+  --kt-fixed-on-light: #251912;
+  --kt-glass-alpha-nav: 73%;
+  --kt-glass-alpha-sheet: 80%;
+  --kt-glass-alpha-control: 46%;
+  --kt-glass-alpha-action: 100%;
   --kt-color-expert: #d0bcff;
   --kt-color-on-expert: #38216a;
   --kt-color-expert-container: #4f3983;
@@ -218,6 +230,12 @@
   --md-sys-color-on-error: #ffffff;
   --md-sys-color-error-container: #ffdad6;
   --md-sys-color-on-error-container: #93000a;
+  --kt-fixed-light: #fff8f6;
+  --kt-fixed-on-light: #221a15;
+  --kt-glass-alpha-nav: 57%;
+  --kt-glass-alpha-sheet: 80%;
+  --kt-glass-alpha-control: 46%;
+  --kt-glass-alpha-action: 84%;
 }
 
 :root[data-scheme="tonal-spot"][data-theme="dark"] {
@@ -270,6 +288,12 @@
   --md-sys-color-on-error: #690005;
   --md-sys-color-error-container: #93000a;
   --md-sys-color-on-error-container: #ffdad6;
+  --kt-fixed-light: #fff8f6;
+  --kt-fixed-on-light: #221a15;
+  --kt-glass-alpha-nav: 73%;
+  --kt-glass-alpha-sheet: 80%;
+  --kt-glass-alpha-control: 46%;
+  --kt-glass-alpha-action: 87%;
 }
 
 /* 비교 후보: vibrant (D-001 결론 후 삭제) */
@@ -323,6 +347,12 @@
   --md-sys-color-on-error: #ffffff;
   --md-sys-color-error-container: #ffdad6;
   --md-sys-color-on-error-container: #93000a;
+  --kt-fixed-light: #fff8f6;
+  --kt-fixed-on-light: #261811;
+  --kt-glass-alpha-nav: 57%;
+  --kt-glass-alpha-sheet: 80%;
+  --kt-glass-alpha-control: 45%;
+  --kt-glass-alpha-action: 84%;
 }
 
 :root[data-scheme="vibrant"][data-theme="dark"] {
@@ -375,4 +405,10 @@
   --md-sys-color-on-error: #690005;
   --md-sys-color-error-container: #93000a;
   --md-sys-color-on-error-container: #ffdad6;
+  --kt-fixed-light: #fff8f6;
+  --kt-fixed-on-light: #261811;
+  --kt-glass-alpha-nav: 73%;
+  --kt-glass-alpha-sheet: 80%;
+  --kt-glass-alpha-control: 45%;
+  --kt-glass-alpha-action: 86%;
 }
