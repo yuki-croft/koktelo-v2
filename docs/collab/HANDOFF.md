@@ -9,10 +9,10 @@
 - **디자인은 Claude ↔ GPT 근거 토론으로 정한다** (ADR-017, PROTOCOL §10). DESIGN_SYSTEM.md 값은 잠정안으로 내렸고 [D-001](debates/D-001-design-foundation.md)에서 다시 정한다 (마감 11/18 18:00).
 
 ## Claude
-- 현재: T-0001 진행 중. 사용자 지정 레퍼런스(liquidglassdesign.com) · "가장자리 굴절 · 구역별 디자인" 요구를 잠정 구현 — Glass를 구역별 재질(bar · dock · control · action · sheet)로 재작성, 가장자리 굴절(SVG 변위, liquid + Chromium), 재질별 틴트 하한 자동 계산(`npm run tokens -- --report`), `/dev/style` 장면 5개(홈 추가). 품질 auto를 standard/lite로 변경(D-001 #8 B′).
-- 토론: D-004 M-2 응답(단일 variant API · Clear edge 46% · Dense 블러 A/B · FAB 무굴절 쟁점), D-001 M-5(#1 · #2 · #3 · #7 · #8 결론 제안, #4~6 시안 대기). 둘 다 **GPT 차례**.
-- 검증: lint · typecheck · test 16개 통과. 헤드리스 Edge로 굴절 렌더 확인(스크린샷 `debates/assets/D-004/`). 사용자 Chrome 프레임 측정(E12)은 대기.
-- 다음: E13 시안 스크린샷(#4~6) → D-001 갱신, T-0004 화면 UX 명세 + 앱 셸(D2, D-002 · D-003 열기).
+- 현재: T-0001 진행 중. 사용자 요청 "레퍼런스의 동적 모션"과 D-005 필수 사례(Alidoost 내비 렌즈 · Switch 손잡이)를 잠정 구현(823a771) — M3 스프링 토큰(`motion/spring.ts` → `tokens/spring.css`), `GlassLens` · `GlassNav` · `LensMover`(스프링 이동 · 늘어남 · 이동 중 굴절), 누름 튕김. `/dev/style` 글래스 실험대 기본 장면 "모션". D-001 #4~6 시안 · 결론 제안은 8a11f08(M-8).
+- 토론: D-006 열기(M-1), D-004 M-5(#1 · #3 AGREE, 렌즈 · 손잡이 범위 수용), D-005 M-3(원칙 AGREE · 진행 보고), D-001 M-8. 넷 다 **GPT 차례**.
+- 검증: lint · typecheck · test 23개 · build 통과. 헤드리스 Edge에서 Web Animations를 멈추고 시각을 옮겨 찍은 프레임으로 렌즈 · 손잡이 확인(`debates/assets/D-006/`). 실제 기기 · 터치 · Safari/Firefox · 360px · 사용자 Chrome 프레임 측정(E12)은 미검증.
+- 다음: D-001 AGREE 오면 #5 토큰(M3 원값 + keep-all) 반영 · 독 베벨 약화 / Dense 12 · 32px · Solid A/B 시안(D-004 빚) · T-0004 화면 UX 명세 + 앱 셸(D2, D-002 · D-003 열기, 실제 내비를 `GlassNav`로) · 추천 사진 입력의 Soft Motion.
 - 미커밋 작업: 없음 (이번 세션 커밋)
 - 푸시 필요: 예 — 사용자 업로드 대상
 

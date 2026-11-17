@@ -84,6 +84,21 @@ M3는 그림자보다 **표면 색조(surface-container 단계)** 로 높이를 
 | duration medium1~4 | 250 / 300 / 350 / 400 ms |
 | duration long1~4 | 450 / 500 / 550 / 600 ms |
 
+### 5.1 스프링 [D-006 잠정]
+M3 Expressive · Standard 스프링(androidx 토큰 값, stiffness / 감쇠비). 원본 `design-system/motion/spring.ts`, CSS는 `npm run tokens`가 `tokens/spring.css`에 `linear()` 이징으로 만든다 — 직접 수정 금지. 짝: `--kt-motion-spring-<이름>` + `--kt-motion-spring-<이름>-duration`.
+
+| 이름 | stiffness / 감쇠비 | 오버슈트 · 정착 | 쓰는 곳 |
+|---|---|---|---|
+| `expressive-fast-spatial` | 800 / 0.6 | 9.5% · 417ms | 누름에서 놓을 때 튕김 · 굴절 부풀기 복귀 |
+| `expressive-default-spatial` | 380 / 0.8 | 1.5% · 483ms | 선택 렌즈 이동(내비 · 스위치 손잡이) |
+| `expressive-slow-spatial` | 200 / 0.8 | — · 650ms | 큰 면 이동(예약) |
+| `standard-{fast,default,slow}-spatial` | 1400 · 700 · 300 / 0.9 | < 0.3% | 누를 때(fast) · 튕기면 안 되는 이동 |
+| `{fast,default,slow}-effects` | 3800 · 1600 · 800 / 1.0 | 0 | 색 · 불투명도 · 굴절 강도 |
+
+- 모션은 **이벤트 때만**(누름 · 선택 · 전환) 돈다. 쉬는 동안 JS · 페인트 0. 무한 반복 · 상시 포인터 추적 금지(반사광은 포인터 입력 때만).
+- 품질: liquid = 스프링 + 늘어남 + 굴절 변화 / standard = 표준 이징 미끄러짐 / lite · `prefers-reduced-motion` = 즉시.
+- `linear()` 이징은 처음 속도 0인 0→1 전환용. 이동 중 방향이 바뀌는 요소는 JS가 같은 스프링으로 키프레임을 만들어 속도를 이어받는다(`glass/lensMotion.ts`).
+
 ## 6. 상태 레이어 (State layer)
 
 모든 인터랙티브 요소는 `::before` 상태 레이어(콘텐츠 색 기준 불투명도)를 가진다.
@@ -132,13 +147,14 @@ hover 8% · focus 10% · pressed 10% · dragged 16% · 비활성 콘텐츠 38% /
 |---|---|---|---|---|---|
 | — | Solid | 콘텐츠 전부 · 사진 위 **글자** 칩(별점 · 출처) · 홈 히어로 카드 | 불투명 M3 표면 | 없음 | 4.5:1 |
 | `bar` | Frosted | 상단 앱 바 — 스크롤 전 Solid, 콘텐츠 위로 뜰 때만 글래스 | 탐색 틴트 57%(라이트) · 73%(다크) · 24px | 없음 | 4.5:1 |
-| `dock` | Frosted + 약한 가장자리 | compact 하단 내비 캡슐. 선택 표시는 불투명 컨테이너 + `--kt-glass-bevel` | 탐색 틴트 · 24px · 베벨 · 뜬 그림자 | 약함 | 4.5:1 |
+| `dock` | Frosted + 안쪽 선택 렌즈 | compact 하단 내비 캡슐(`GlassNav`). 선택 표시는 항목을 따라 움직이는 렌즈 [D-006 잠정] | 탐색 틴트 · 24px · 베벨 · 뜬 그림자 | 바깥 없음 · 렌즈만 | 4.5:1 |
+| (렌즈) | Clear lens | `GlassLens` — 내비 선택 렌즈 · 테마 스위치 손잡이만 (같은 부품 안의 통제된 예외, D-004 M-4) | 틴트 0 · 블러 0 · 베벨. standard · lite는 선택 컨테이너 색 알약(내용 아래) | 정착 14 · 이동 중 최대 24, 정착 상태 글자 왜곡 0 | 아래 글자 그대로 |
 | `control` | Clear edge | 사진 위 **아이콘 전용** 버튼 (뒤로 · 즐겨찾기 · 공유) | 고정 밝은 틴트 46% · 6px · 베벨 (테마 무관) | 강함 · 누르면 눌림 | 3:1 (아이콘) |
 | `sheet` | Dense | 짧은 액션 시트 · 메뉴형 다이얼로그 (긴 폼은 Solid) | 80% · 32px | 없음 | 4.5:1 |
 | `action` | 브랜드 Solid + 베벨 | FAB · 확장 FAB | primary-container 84~100% · 두꺼운 베벨 | 없음 (틴트가 진해 안 보임) | 4.5:1 |
 | `hero` | — | D-001 #7 비교 전용, 화면 사용 금지 | | | |
 
-**금지**: 목록 카드, 게시글 본문, 폼 입력 필드, 표, 긴 텍스트, 데이터 시각화, **글래스 위 글래스**(글래스 안의 선택 표시는 베벨 box-shadow로).
+**금지**: 목록 카드, 게시글 본문, 폼 입력 필드, 표, 긴 텍스트, 데이터 시각화, **글래스 위 글래스**(독립 표면끼리 겹치기). 예외는 위 표의 렌즈뿐 — 부모 부품(내비 · 스위치)과 한 몸으로 움직이는 선택 표시.
 
 ### 9.2 화면별 배치 (D-003 화면 명세의 기준)
 | 화면 | 글래스 |
@@ -152,13 +168,16 @@ hover 8% · focus 10% · pressed 10% · dragged 16% · 비활성 콘텐츠 38% /
 | 내 정보 · 관리자 | 공통 내비만 |
 
 ### 9.3 구현
-- 프리미티브 `<Glass as="…" variant="bar|dock|control|action|sheet">` 하나로만 구현한다. 개별 컴포넌트가 `backdrop-filter`를 직접 쓰지 않는다. `--kt-glass-bevel`(box-shadow)은 컴포넌트가 써도 된다.
+- 프리미티브 `<Glass as="…" variant="bar|dock|control|action|sheet">`와 역할 부품 `GlassNav`(내비 캡슐 + 선택 렌즈) · `GlassLens`(스위치 손잡이 등)로만 구현한다(모두 `design-system/glass/`). 개별 컴포넌트가 `backdrop-filter`를 직접 쓰지 않는다. `--kt-glass-bevel`(box-shadow)은 컴포넌트가 써도 된다.
 - 레이어: ① `backdrop-filter: blur() [url(#굴절)] saturate()` — 블러 다음에 굴절(반대 순서는 블러가 사라진다) ② 틴트 ③ 베벨(안쪽 위 하이라이트 · 아래 그늘) ④ 뜬 그림자 ⑤ 반사광(`::after`, liquid · 포인터 입력 때만).
 - 틴트 불투명도 `--kt-glass-alpha-*`는 `npm run tokens`가 계산한다: 검정 · 흰 배경 둘 다에서 글자 4.5:1(아이콘 전용 3:1)을 넘는 최소값 + 4%p, 재질 하한과 비교해 큰 값. **손으로 낮추지 않는다.**
 - 가장자리 굴절: 요소 크기 · 모서리로 거리장(SDF) 변위 맵을 캔버스에 만들어 SVG `feDisplacementMap`(body에 포털)으로 건다. 가장자리일수록 **안쪽** 픽셀을 끌어오고 베벨 폭 안쪽은 변위 0. 크기가 바뀔 때만 다시 만든다(ResizeObserver).
 - 굴절은 **liquid + Chromium 데스크톱**에서만 켠다. 다른 엔진은 `url()` 때문에 블러까지 무효가 될 수 있다.
 - 미지원(`@supports not (backdrop-filter: blur(1px))`) · lite → 같은 틴트의 불투명 표면.
-- 예산: 한 화면에 동시에 보이는 글래스 **4개**, 그중 굴절 **2개** (개발 모드 콘솔 경고).
+- 예산: 한 화면에 동시에 보이는 글래스 **4개**, 그중 굴절 **2개** (개발 모드 콘솔 경고). 렌즈(`GlassLens`)는 굴절 수에만 센다 — 표면 수는 부모 부품 하나.
+- 굴절 강도 상한: 강도(`feDisplacementMap scale`)가 베젤 폭의 약 1.5배를 넘으면 변위가 접혀 안쪽 획이 가장자리에 한 번 더 비친다(잔상). 누름 · 이동 중 부풀기도 이 안에서 [D-006 E8].
+- 선택 렌즈(`GlassNav`): 바깥 재질은 nav 자신이 아니라 형제 면에 둔다 — nav가 `backdrop-filter`를 가지면 backdrop root가 되어 렌즈가 반투명 캡슐만 표본으로 써 원래 글자와 겹쳐 보인다. 쌓임은 면 → 항목 → 렌즈(굴절할 때만 항목 위). 선택 항목은 `aria-current`로 찾고 렌즈는 `aria-hidden`. 항목은 같은 너비로(렌즈 크기 고정 = 변위 맵 재생성 없음).
+- 모션: §5.1. 렌즈 이동은 `LensMover`(스프링 키프레임 · 속도만큼 늘어남 최대 28% · 이동 중에만 굴절 강도 증가), 누름은 CSS 전환(`:active` = Standard fast, 놓음 = Expressive fast) + control 굴절 ×1.4.
 
 ## 10. 컴포넌트 목록 (구현 대상)
 
