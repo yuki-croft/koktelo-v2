@@ -1,0 +1,12 @@
+# 줄바꿈을 LF로 통일 (Windows 두 대 + 에이전트 간 diff 노이즈 방지)
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.woff2 binary
