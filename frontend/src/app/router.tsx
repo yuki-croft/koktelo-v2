@@ -20,6 +20,8 @@ export const router = createBrowserRouter([
     path: '/',
     element: <RootLayout />,
     errorElement: <RouteErrorPage />,
+    // 첫 진입 화면이 lazy 라우트일 때 코드를 받는 동안 비워 둔다 (전역 로딩 표시는 앱 셸 T-0004)
+    hydrateFallbackElement: null,
     children: [
       { index: true, element: <PlaceholderPage title="홈" ticket="T-0010" owner="Claude" /> },
       { path: 'cocktails', element: <PlaceholderPage title="도감" ticket="T-0012" owner="GPT" /> },
@@ -27,8 +29,14 @@ export const router = createBrowserRouter([
         path: 'cocktails/:slug',
         element: <PlaceholderPage title="칵테일 상세" ticket="T-0011" owner="Claude" />,
       },
-      { path: 'recommend', element: <PlaceholderPage title="추천" ticket="T-0020" owner="Claude" /> },
-      { path: 'community', element: <PlaceholderPage title="커뮤니티" ticket="T-0021" owner="GPT" /> },
+      {
+        path: 'recommend',
+        element: <PlaceholderPage title="추천" ticket="T-0020" owner="Claude" />,
+      },
+      {
+        path: 'community',
+        element: <PlaceholderPage title="커뮤니티" ticket="T-0021" owner="GPT" />,
+      },
       {
         path: 'community/write',
         element: <PlaceholderPage title="글쓰기" ticket="T-0030" owner="Claude" />,
@@ -51,7 +59,10 @@ export const router = createBrowserRouter([
         path: 'me/favorites',
         element: <PlaceholderPage title="즐겨찾기" ticket="T-0022" owner="GPT" />,
       },
-      { path: 'me/settings', element: <PlaceholderPage title="설정" ticket="T-0022" owner="GPT" /> },
+      {
+        path: 'me/settings',
+        element: <PlaceholderPage title="설정" ticket="T-0022" owner="GPT" />,
+      },
       { path: 'admin', element: <PlaceholderPage title="관리자" ticket="T-0032" owner="GPT" /> },
       { path: 'login', element: <PlaceholderPage title="로그인" ticket="T-0013" owner="GPT" /> },
       { path: 'signup', element: <PlaceholderPage title="회원가입" ticket="T-0013" owner="GPT" /> },

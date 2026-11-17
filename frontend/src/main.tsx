@@ -1,5 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+// D-001 #4 잠정안 A: Pretendard Variable, 화면에 쓰인 글자 묶음만 받는 dynamic subset
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css'
+import './design-system/tokens/index.css'
 import { App } from './app/App'
 
 async function enableMocks() {

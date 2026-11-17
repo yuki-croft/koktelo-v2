@@ -1,0 +1,10 @@
+/* 디자인 토큰 진입점 — main.tsx에서 한 번만 import */
+@import './color.css';
+@import './typescale.css';
+@import './shape.css';
+@import './elevation.css';
+@import './motion.css';
+@import './state.css';
+@import './glass.css';
+@import './quality.css';
+@import './base.css';

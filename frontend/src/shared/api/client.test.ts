@@ -4,7 +4,13 @@ import { toSearchParams } from './client'
 describe('toSearchParams', () => {
   it('빈 값은 빼고 배열은 쉼표로 잇는다', () => {
     expect(
-      toSearchParams({ q: '모히토', page: 0, empty: '', none: undefined, tags: ['summer', 'party'] }),
+      toSearchParams({
+        q: '모히토',
+        page: 0,
+        empty: '',
+        none: undefined,
+        tags: ['summer', 'party'],
+      }),
     ).toBe('?q=%EB%AA%A8%ED%9E%88%ED%86%A0&page=0&tags=summer%2Cparty')
   })
 

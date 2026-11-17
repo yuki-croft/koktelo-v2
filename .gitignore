@@ -39,3 +39,4 @@ Thumbs.db
 
 # agent local settings
 .claude/settings.local.json
+.claude/launch.json

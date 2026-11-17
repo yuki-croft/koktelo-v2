@@ -1,0 +1,28 @@
+/*
+ * 리퀴드 글래스 토큰 — 소유: Claude · D-001 #7 잠정안 A′ (틴트 55~72%)
+ * 쓰는 곳은 design-system/glass/Glass.module.css 하나뿐이다 (backdrop-filter 규칙).
+ */
+:root {
+  --kt-glass-tint: var(--md-sys-color-surface-bright);
+  --kt-glass-on: var(--md-sys-color-on-surface);
+  --kt-glass-highlight: color-mix(
+    in srgb,
+    var(--md-sys-color-surface-container-lowest) 85%,
+    transparent
+  );
+  --kt-glass-edge: color-mix(in srgb, var(--md-sys-color-outline-variant) 70%, transparent);
+  --kt-glass-specular: color-mix(
+    in srgb,
+    var(--md-sys-color-surface-container-lowest) 55%,
+    transparent
+  );
+  --kt-glass-saturate: 180%;
+}
+
+:root[data-theme='dark'] {
+  --kt-glass-tint: var(--md-sys-color-surface-container);
+  --kt-glass-highlight: color-mix(in srgb, var(--md-sys-color-on-surface) 22%, transparent);
+  --kt-glass-edge: color-mix(in srgb, var(--md-sys-color-on-surface) 14%, transparent);
+  --kt-glass-specular: color-mix(in srgb, var(--md-sys-color-on-surface) 16%, transparent);
+  --kt-glass-saturate: 150%;
+}

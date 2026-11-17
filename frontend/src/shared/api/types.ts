@@ -107,14 +107,7 @@ export type Verification = 'none' | 'community' | 'expert_verified'
 export type Alcoholic = 'alcoholic' | 'non_alcoholic' | 'optional'
 
 export type FlavorKey =
-  | 'sweet'
-  | 'sour'
-  | 'bitter'
-  | 'strength'
-  | 'fizz'
-  | 'creamy'
-  | 'fruity'
-  | 'herbal'
+  'sweet' | 'sour' | 'bitter' | 'strength' | 'fizz' | 'creamy' | 'fruity' | 'herbal'
 /** 각 0 ~ 5 정수 */
 export type FlavorProfile = Record<FlavorKey, number>
 

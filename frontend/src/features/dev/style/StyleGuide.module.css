@@ -1,0 +1,499 @@
+.page {
+  display: grid;
+  gap: 40px;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: 24px 16px 64px;
+}
+
+.pageHeader {
+  display: grid;
+  gap: 8px;
+}
+
+.lead {
+  font: var(--kt-font-body-large);
+  color: var(--md-sys-color-on-surface-variant);
+  max-width: 64ch;
+}
+
+.hint {
+  font: var(--kt-font-label-medium);
+  color: var(--md-sys-color-on-surface-variant);
+  font-weight: 400;
+}
+
+/* ---- 설정 ---- */
+.controls {
+  display: grid;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container-low);
+  box-shadow: var(--md-sys-elevation-level1);
+}
+
+/* 넓은 화면에서만 고정 — 좁은 화면에서는 글래스 장면을 가린다 */
+@media (width >= 840px) {
+  .controls {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+}
+
+.controlsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+.controlsTitle {
+  font: var(--kt-font-title-small);
+}
+
+.segmented {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.segmentedLegend {
+  padding: 0 0 4px;
+  font: var(--kt-font-label-medium);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.segmentedTrack {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: var(--md-sys-shape-corner-full);
+  overflow: hidden;
+}
+
+.segment {
+  position: relative;
+}
+
+.segment + .segment {
+  border-inline-start: 1px solid var(--md-sys-color-outline);
+}
+
+.segment input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segment span {
+  display: block;
+  padding: 6px 14px;
+  font: var(--kt-font-label-large);
+  color: var(--md-sys-color-on-surface);
+}
+
+.segment input:hover + span {
+  background: color-mix(
+    in srgb,
+    var(--md-sys-color-on-surface) calc(var(--md-sys-state-hover-state-layer-opacity) * 100%),
+    transparent
+  );
+}
+
+.segment input:checked + span {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.segment input:focus-visible + span {
+  outline: var(--kt-focus-ring-width) solid var(--kt-focus-ring-color);
+  outline-offset: calc(var(--kt-focus-ring-width) * -1);
+}
+
+/* ---- 섹션 ---- */
+.section {
+  display: grid;
+  gap: 16px;
+}
+
+.sectionTitle {
+  font: var(--kt-font-headline-small);
+}
+
+.subTitle {
+  font: var(--kt-font-title-medium);
+  margin-top: 8px;
+}
+
+/* ---- 색 ---- */
+.swatchGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px;
+}
+
+.swatch {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-height: 96px;
+  padding: 12px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  outline: 1px solid var(--md-sys-color-outline-variant);
+  outline-offset: -1px;
+}
+
+.swatchName {
+  font: var(--kt-font-label-large);
+}
+
+.swatchHex {
+  font: var(--kt-font-body-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.ratio {
+  justify-self: start;
+  padding: 2px 8px;
+  border-radius: var(--md-sys-shape-corner-full);
+  font: var(--kt-font-label-small);
+  font-variant-numeric: tabular-nums;
+  background: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface);
+}
+
+.ratio[data-pass='false'] {
+  background: var(--md-sys-color-error-container);
+  color: var(--md-sys-color-on-error-container);
+}
+
+.graphicList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.graphicItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.graphicChip {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--md-sys-shape-corner-small);
+}
+
+.graphicName {
+  flex: 1;
+  font: var(--kt-font-body-medium);
+}
+
+/* ---- 타입 · 모양 ---- */
+.typeList {
+  display: grid;
+  gap: 12px;
+}
+
+.typeRow {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 16px;
+  align-items: baseline;
+}
+
+.typeName {
+  font: var(--kt-font-label-medium);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+@media (width < 600px) {
+  .typeRow {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
+.compactFrame {
+  width: 360px;
+  max-width: 100%;
+  padding: 16px;
+  border: 1px dashed var(--md-sys-color-outline);
+  border-radius: var(--md-sys-shape-corner-medium);
+  display: grid;
+  gap: 12px;
+}
+
+.shapeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.shapeBox,
+.elevationBox {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 72px;
+  font: var(--kt-font-label-medium);
+}
+
+.shapeBox {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.elevationBox {
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container-low);
+}
+
+/* ---- 글래스 실험대 ---- */
+.scene {
+  position: relative;
+  height: 460px;
+  overflow: hidden;
+  border-radius: var(--md-sys-shape-corner-large);
+  /* 사진을 못 불러올 때의 대체 배경 (토큰 그라데이션) */
+  background: linear-gradient(
+    135deg,
+    var(--kt-color-flavor-fruity),
+    var(--kt-color-flavor-sweet) 45%,
+    var(--kt-color-flavor-fizz)
+  );
+}
+
+.scene[data-scene='list'] {
+  background: var(--md-sys-color-surface);
+}
+
+.sceneImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scene[data-animate='true'] .sceneImage {
+  animation: kt-pan 1.6s var(--md-sys-motion-easing-standard) infinite alternate;
+}
+
+.scene[data-animate='true'] .scrollContent {
+  animation: kt-scroll 2.4s var(--md-sys-motion-easing-linear) infinite alternate;
+}
+
+@keyframes kt-pan {
+  from {
+    transform: scale(1.1) translate(-3%, -3%);
+  }
+  to {
+    transform: scale(1.1) translate(3%, 3%);
+  }
+}
+
+@keyframes kt-scroll {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-40%);
+  }
+}
+
+.sceneTopRow {
+  position: absolute;
+  inset: 12px 12px auto;
+  display: flex;
+  justify-content: space-between;
+}
+
+.iconChip {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.ratingChip {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  font: var(--kt-font-label-large);
+}
+
+.ratingStar {
+  color: var(--kt-color-rating);
+  fill: currentColor;
+}
+
+.chipDivider {
+  width: 1px;
+  height: 14px;
+  background: var(--md-sys-color-outline-variant);
+}
+
+.extendedFab {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 20px;
+  font: var(--kt-font-label-large);
+  cursor: pointer;
+}
+
+.scrollContent {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  padding: 76px 12px 100px;
+}
+
+.listCard {
+  overflow: hidden;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.listCardImage {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.listCardTitle {
+  display: block;
+  padding: 8px 12px;
+  font: var(--kt-font-title-small);
+}
+
+.topBar {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding: 0 16px;
+  border-width: 0 0 1px;
+}
+
+.bottomNav {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  translate: -50% 0;
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+.navItem {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 56px;
+  padding: 6px 10px;
+  border-radius: var(--md-sys-shape-corner-full);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.navItem[data-active='true'] {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
+}
+
+.sheet {
+  position: absolute;
+  inset: auto 8px 8px;
+  display: grid;
+  gap: 8px;
+  padding: 12px 24px 24px;
+}
+
+.sheetHandle {
+  justify-self: center;
+  width: 32px;
+  height: 4px;
+  margin-bottom: 8px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: color-mix(in srgb, var(--md-sys-color-on-surface-variant) 40%, transparent);
+}
+
+.heroCard {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  display: grid;
+  gap: 4px;
+  max-width: 320px;
+  padding: 20px 24px;
+}
+
+.meterRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.meterButton {
+  padding: 10px 24px;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font: var(--kt-font-label-large);
+  cursor: pointer;
+}
+
+.meterButton:disabled {
+  background: color-mix(
+    in srgb,
+    var(--md-sys-color-on-surface) calc(var(--kt-state-disabled-container-opacity) * 100%),
+    transparent
+  );
+  color: color-mix(
+    in srgb,
+    var(--md-sys-color-on-surface) calc(var(--kt-state-disabled-content-opacity) * 100%),
+    transparent
+  );
+  cursor: progress;
+}
+
+.meterResult {
+  padding: 8px 12px;
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-surface-container);
+  font: var(--kt-font-body-small);
+  font-variant-numeric: tabular-nums;
+}
