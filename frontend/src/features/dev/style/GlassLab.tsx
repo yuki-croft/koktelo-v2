@@ -13,6 +13,7 @@ import { useId, useRef, useState } from 'react'
 import { Glass } from '../../../design-system/glass/Glass'
 import { useQuality } from '../../../design-system/quality/QualityContext'
 import { useTheme } from '../../../design-system/theme/ThemeContext'
+import { photo } from './photos'
 import styles from './StyleGuide.module.css'
 import { useFrameMeter } from './useFrameMeter'
 
@@ -20,14 +21,6 @@ import { useFrameMeter } from './useFrameMeter'
  * 글래스 실험대 — 실제 쓰일 조합을 장면별로 띄운다 (한 장면에 글래스 4개 이하, DESIGN_SYSTEM §9.3).
  * 사진: TheCocktailDB 공개 이미지 (/dev 전용, 실제 화면은 MSW 목 데이터 경유). 실패하면 토큰 그라데이션이 보인다.
  */
-const PHOTOS = [
-  'https://www.thecocktaildb.com/images/media/drink/metwgh1606770327.jpg',
-  'https://www.thecocktaildb.com/images/media/drink/5noda61589575158.jpg',
-  'https://www.thecocktaildb.com/images/media/drink/qgdu971561574065.jpg',
-  'https://www.thecocktaildb.com/images/media/drink/vrwquq1478252802.jpg',
-  'https://www.thecocktaildb.com/images/media/drink/upgsue1668419912.jpg',
-  'https://www.thecocktaildb.com/images/media/drink/xxyywq1454511117.jpg',
-]
 
 type Scene = 'detail' | 'home' | 'list' | 'sheet' | 'hero'
 
@@ -43,7 +36,7 @@ function Photo({ index, className }: { index: number; className?: string }) {
   return (
     <img
       className={className}
-      src={PHOTOS[index % PHOTOS.length]}
+      src={photo(index)}
       alt=""
       loading="lazy"
       onError={(e) => {

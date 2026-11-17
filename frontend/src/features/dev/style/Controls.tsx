@@ -72,7 +72,8 @@ const QUALITY_OPTIONS = [
 type Scheme = 'fidelity' | 'tonal-spot' | 'vibrant'
 type Font = 'pretendard' | 'system'
 type Typeset = 'adjusted' | 'm3'
-type Shape = 'm3' | 'round'
+/** C = GPT 대안(D-001 M-4): 토큰은 M3 그대로, 큰 사진 카드만 large */
+type Shape = 'm3' | 'round' | 'photo-large'
 
 export function Controls() {
   const theme = useTheme()
@@ -139,6 +140,7 @@ export function Controls() {
           options={[
             { value: 'm3', label: 'A M3' },
             { value: 'round', label: 'B 키움' },
+            { value: 'photo-large', label: 'C 큰 사진 카드만 large' },
           ]}
           value={shape}
           onChange={setShape}

@@ -536,3 +536,154 @@
   font: var(--kt-font-body-small);
   font-variant-numeric: tabular-nums;
 }
+
+/* ---- D-001 #4 · #5 · #6 실제 화면 표본 ---- */
+.specimenLayout {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (min-width: 840px) {
+  .specimenLayout {
+    grid-template-columns: 3fr 2fr;
+  }
+}
+
+.specimenMain,
+.specimenSide {
+  display: grid;
+  gap: 16px;
+}
+
+/* 큰 사진 카드: A · B는 카드 공통 토큰(medium), C(GPT 대안)는 큰 사진 카드만 large */
+.specimenFeature {
+  overflow: hidden;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container-low);
+}
+
+:global(:root[data-shape='photo-large']) .specimenFeature {
+  border-radius: var(--md-sys-shape-corner-large);
+}
+
+.specimenFeatureImage {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.specimenFeatureBody {
+  display: grid;
+  gap: 6px;
+  padding: 16px 20px 20px;
+}
+
+.specimenCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 12px;
+}
+
+.specimenCard {
+  overflow: hidden;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.specimenCardImage {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.specimenCardBody {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px 12px;
+}
+
+.specimenMeta {
+  font: var(--kt-font-body-small);
+  color: var(--md-sys-color-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+.specimenRating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font: var(--kt-font-label-large);
+  font-variant-numeric: tabular-nums;
+}
+
+.specimenBadge {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font: var(--kt-font-label-small);
+}
+
+.specimenPanel {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.specimenIngredients {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.specimenIngredients li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.specimenAmount {
+  font: var(--kt-font-body-medium);
+  color: var(--md-sys-color-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.specimenActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.specimenButton,
+.specimenButtonTonal {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 24px 0 16px;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  font: var(--kt-font-label-large);
+  cursor: pointer;
+}
+
+.specimenButton {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.specimenButtonTonal {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}

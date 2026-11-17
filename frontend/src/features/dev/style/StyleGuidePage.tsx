@@ -1,15 +1,20 @@
 import { useEffect } from 'react'
+import { useSearchParams } from 'react-router'
 import { ColorSection } from './ColorSection'
 import { Controls } from './Controls'
 import { GlassLab } from './GlassLab'
 import styles from './StyleGuide.module.css'
+import { SpecimenSection } from './SpecimenSection'
 import { ShapeElevationSection, TypeSection } from './TypeShapeSection'
 
 /**
  * /dev/style — 디자인 토큰 확인 + D-001 토론의 시안 비교(근거4 E13) · 측정(근거2 E12) 도구.
  * 글꼴 · 한글 보정 · 모서리 비교는 이 화면을 떠나면 원래대로 돌린다 (스킴만 저장).
+ * `?only=specimen`: 표본만 — 화면 하나 분량의 글꼴 전송량 측정 · 촬영용 (D-001 #4 조건).
  */
 export default function StyleGuidePage() {
+  const [params] = useSearchParams()
+  const only = params.get('only')
   useEffect(
     () => () => {
       for (const attr of ['data-font', 'data-typeset', 'data-shape']) {
@@ -18,6 +23,14 @@ export default function StyleGuidePage() {
     },
     [],
   )
+
+  if (only === 'specimen') {
+    return (
+      <div className={styles.page}>
+        <SpecimenSection />
+      </div>
+    )
+  }
 
   return (
     <div className={styles.page}>
@@ -31,6 +44,7 @@ export default function StyleGuidePage() {
       <Controls />
       <GlassLab />
       <ColorSection />
+      <SpecimenSection />
       <TypeSection />
       <ShapeElevationSection />
     </div>

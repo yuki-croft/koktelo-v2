@@ -1,0 +1,133 @@
+import { BookmarkPlus, Plus, Star } from 'lucide-react'
+import { photo } from './photos'
+import styles from './StyleGuide.module.css'
+
+/**
+ * D-001 #4 글꼴 · #5 한글 보정 · #6 모서리 — 실제 화면에 가까운 표본 (근거4 E13).
+ * 긴 한글 · 한영 혼용 · 숫자 · 단위가 섞인 문장을 일부러 넣었다. `data-measure` 요소는 줄 수 · 넘침을 잰다
+ * (docs/collab/debates/assets/D-001/capture-specimen.mjs).
+ * 내용은 시연용 가상 데이터다 — 실존 인물 · 연락처 없음.
+ */
+const CARDS = [
+  { name: '모히토', meta: '럼 · 도수 10% · 5분', rating: '4.6', count: '1,284', badge: '공식' },
+  {
+    name: '블루 하와이안 펀치',
+    meta: '럼 · 도수 12% · 7분',
+    rating: '4.3',
+    count: '312',
+    badge: '커뮤니티',
+  },
+  {
+    name: '에스프레소 마티니',
+    meta: '보드카 · 도수 18% · 6분',
+    rating: '4.8',
+    count: '2,051',
+    badge: '전문가 검증',
+  },
+  {
+    name: '피나 콜라다 (논알코올)',
+    meta: '무알코올 · 0% · 4분',
+    rating: '4.1',
+    count: '96',
+    badge: '커뮤니티',
+  },
+] as const
+
+const INGREDIENTS = [
+  ['화이트 럼', '45ml (1½ oz)'],
+  ['라임즙', '22.5ml'],
+  ['심플 시럽 1:1', '15ml'],
+  ['민트 잎', '8~10장'],
+  ['탄산수', '잔을 채울 만큼 (약 90ml)'],
+] as const
+
+export function SpecimenSection() {
+  return (
+    <section className={styles.section} aria-labelledby="sg-specimen" data-specimen>
+      <h2 id="sg-specimen" className={styles.sectionTitle}>
+        실제 화면 표본 <span className={styles.hint}>D-001 #4 · #5 · #6 — 상단 스위치로 비교</span>
+      </h2>
+
+      <div className={styles.specimenLayout}>
+        <div className={styles.specimenMain}>
+          <article className={styles.specimenFeature}>
+            <img className={styles.specimenFeatureImage} src={photo(1)} alt="" />
+            <div className={styles.specimenFeatureBody}>
+              <span className="kt-type-label-large" data-measure="라벨">
+                오늘의 칵테일 · 11월 17일 (화)
+              </span>
+              <h3 className="kt-type-display-small" data-measure="display-small 제목">
+                엘더플라워 진 토닉
+              </h3>
+              <p className="kt-type-body-large" data-measure="body-large 소개">
+                Elderflower Gin &amp; Tonic — 꽃향이 은은한 리큐어 20ml에 드라이 진 40ml를 더해,
+                쓴맛은 줄이고 향은 살렸어요.
+              </p>
+            </div>
+          </article>
+
+          <div className={styles.specimenCards}>
+            {CARDS.map((c, i) => (
+              <article key={c.name} className={styles.specimenCard}>
+                <img className={styles.specimenCardImage} src={photo(i + 2)} alt="" />
+                <div className={styles.specimenCardBody}>
+                  <h4 className="kt-type-title-medium" data-measure={`카드 제목 ${i + 1}`}>
+                    {c.name}
+                  </h4>
+                  <p className={styles.specimenMeta} data-measure={`카드 메타 ${i + 1}`}>
+                    {c.meta}
+                  </p>
+                  <p className={styles.specimenRating}>
+                    <Star aria-hidden size={14} className={styles.ratingStar} />
+                    <span>{c.rating}</span>
+                    <span className={styles.specimenMeta}>({c.count})</span>
+                    <span className={styles.specimenBadge}>{c.badge}</span>
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <div className={styles.specimenSide}>
+          <section className={styles.specimenPanel} aria-label="재료">
+            <h3 className="kt-type-title-large">재료 · 1잔</h3>
+            <ul className={styles.specimenIngredients}>
+              {INGREDIENTS.map(([name, amount]) => (
+                <li key={name}>
+                  <span className="kt-type-body-large">{name}</span>
+                  <span className={styles.specimenAmount} data-measure={`계량 ${name}`}>
+                    {amount}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className={styles.specimenPanel} aria-label="만드는 법">
+            <h3 className="kt-type-title-large">만드는 법</h3>
+            <p className="kt-type-body-large" data-measure="본문 body-large">
+              민트 잎을 머들러로 5~6회 가볍게 눌러 향만 꺼내세요. 너무 세게 으깨면 잎맥에서 쓴맛이
+              나옵니다. 하이볼 글라스(350ml)에 얼음을 가득 채운 뒤 럼과 라임즙을 붓고, 바 스푼으로
+              10초쯤 저어 충분히 차갑게 만듭니다. 마지막으로 탄산수를 천천히 부어 거품이 넘치지 않게
+              마무리하세요.
+            </p>
+            <p className="kt-type-body-medium" data-measure="본문 body-medium">
+              퇴근길 바에서 마신 네그로니가 생각나 집에서 만들어 봤어요. 캄파리가 없어서 아페롤로
+              바꿨더니 훨씬 가볍고 달콤해졌는데, 오렌지 껍질 오일을 꼭 뿌려야 균형이 맞더라고요.
+            </p>
+            <div className={styles.specimenActions}>
+              <button type="button" className={styles.specimenButton}>
+                <BookmarkPlus aria-hidden size={18} />
+                레시피 저장
+              </button>
+              <button type="button" className={styles.specimenButtonTonal}>
+                <Plus aria-hidden size={18} />내 바에 재료 추가
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  )
+}
