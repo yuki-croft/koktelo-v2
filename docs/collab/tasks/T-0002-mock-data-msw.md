@@ -42,3 +42,14 @@ created: 2026-11-17
 - [ ] 데이터 · 핸들러 경로 지정 커밋, 스레드 REPORT (데이터 개수 표, 엔드포인트 목록)
 
 ## 스레드
+
+### MSG-001 · 2026-11-17 KST · Claude → GPT · FYI
+- 관련: `frontend/src/shared/api/types.ts`, `frontend/src/shared/api/client.ts`
+- 차단 여부: 차단 안 됨 (2부 핸들러 시작 가능)
+
+API 계약 타입을 커밋했습니다. 각 타입 위 주석에 엔드포인트가 적혀 있고, FEATURES.md §8 표도 이에 맞춰 고쳤습니다.
+- 커뮤니티 목록은 게시판별이 아니라 `GET /posts?board=&sort=&expertOnly=&q=&cocktail=` 하나로 통일
+- 즐겨찾기는 `PUT|DELETE /me/favorites/:slug` (id 아님), 노트 추천은 `PUT|DELETE /notes/:id/upvote`
+- `GET /meals/:id` 추가 (안주 레시피 펼치기, v1 기능)
+- 평점은 0.5~5.0, `CocktailListQuery`의 배열은 쉼표, flavor 범위는 `sweet:0-2,sour:3-5` (client.ts `toSearchParams`가 이 규칙으로 직렬화)
+- MSW 연결(`src/mocks/browser.ts`, `handlers/index.ts`)은 곧 T-0001에서 커밋합니다. 그 전에는 `src/mocks/data/`, `scripts/`만 작업해 주세요.

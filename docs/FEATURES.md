@@ -172,22 +172,22 @@
 | 메타 | `GET /meta/filters` (카테고리 · 잔 · 태그 · 재료 종류) |
 | 칵테일 | `GET /cocktails` · `GET /cocktails/today` · `GET /cocktails/random` · `GET /cocktails/:slug` · `GET /cocktails/:slug/variants` · `GET /cocktails/:slug/related-posts` |
 | 리뷰 | `GET /cocktails/:slug/reviews?role=expert\|member` · `PUT /cocktails/:slug/reviews/me` · `DELETE /cocktails/:slug/reviews/me` |
-| 전문가 노트 | `GET /cocktails/:slug/notes` · `POST /cocktails/:slug/notes` · `PATCH/DELETE /notes/:id` · `POST /notes/:id/upvote` |
-| 안주 | `GET /cocktails/:slug/pairings` · `POST /cocktails/:slug/pairings` (사람 추천) · `POST /cocktails/:slug/pairings/generate` (AI job) · `POST /pairings/:id/vote` |
+| 전문가 노트 | `GET /cocktails/:slug/notes` · `POST /cocktails/:slug/notes` · `DELETE /notes/:id` · `PUT/DELETE /notes/:id/upvote` |
+| 안주 | `GET /cocktails/:slug/pairings` · `POST /cocktails/:slug/pairings/generate` (AI job) · `GET /meals/:id` · ~~`POST /cocktails/:slug/pairings`~~ · ~~`POST /pairings/:id/vote`~~ |
 | 번역 제안 | `POST /cocktails/:slug/translation-suggestions` |
-| 재료 | `GET /ingredients` · `GET /ingredients/:slug` |
+| 재료 | `GET /ingredients` · ~~`GET /ingredients/:slug`~~ |
 | 추천 | `POST /recommend/ingredients` · `POST /recommend/text` · `POST /recommend/image` (multipart → job) |
 | AI 작업 | `GET /ai/jobs/:id` (폴링) · ~~`GET /ai/jobs/:id/events` (SSE)~~ |
-| 내 정보 | `GET/PUT /me/bar` · `GET /me/favorites` · `PUT/DELETE /me/favorites/:cocktailId` · `GET/PATCH /me/settings` |
-| 커뮤니티 | `GET /boards` · `GET /boards/:slug/posts` · `POST /boards/:slug/posts` · `GET/PATCH/DELETE /posts/:id` · `PUT/DELETE /posts/:id/like` · `PUT/DELETE /posts/:id/bookmark` · `POST /posts/:id/accept/:commentId` |
+| 내 정보 | `GET/PUT /me/bar` · `GET /me/favorites` · `PUT/DELETE /me/favorites/:slug` · `GET/PATCH /me/settings` |
+| 커뮤니티 | `GET /boards` · `GET /posts?board=&sort=&expertOnly=&q=&cocktail=` · `POST /posts` · `GET/PATCH/DELETE /posts/:id` · `PUT/DELETE /posts/:id/like` · ~~`PUT/DELETE /posts/:id/bookmark`~~ · ~~`POST /posts/:id/accept/:commentId`~~ |
 | 댓글 | `GET/POST /posts/:id/comments` · `PATCH/DELETE /comments/:id` · `PUT/DELETE /comments/:id/like` |
 | 레시피 | `POST /recipes` (구조화 레시피 + 게시글 생성) · `POST /recipes/:cocktailId/verify` (전문가) |
 | 전문가 | `GET /experts` · `POST /expert-applications` · `GET /expert-applications/me` |
 | 사용자 | `GET /users/:handle` · `GET /users/:handle/posts` · `GET /users/:handle/reviews` |
 | 신고 · 알림 | `POST /reports` · `GET /notifications` · `POST /notifications/read` |
 | 업로드 | `POST /uploads` (이미지) |
-| 관리 | `GET /admin/expert-applications` · `POST /admin/expert-applications/:id/{approve\|reject}` · `GET /admin/reports` · `PATCH /admin/reports/:id` · `GET /admin/translation-suggestions` · `PATCH /admin/translation-suggestions/:id` · `PATCH /admin/users/:id/role` |
+| 관리 | `GET /admin/expert-applications` · `POST /admin/expert-applications/:id/{approve\|reject}` · `PATCH /admin/posts/:id` (숨김) · ~~`GET /admin/reports`~~ · ~~`PATCH /admin/reports/:id`~~ · ~~`/admin/translation-suggestions`~~ · ~~`PATCH /admin/users/:id/role`~~ |
 
-OpenAPI 문서는 springdoc이 `GET /v3/api-docs`(JSON), `/swagger-ui.html`(화면)로 자동 제공한다. 프론트는 `npm run gen:api`로 이 문서에서 TypeScript 타입을 생성한다. **백엔드 DTO가 곧 계약**이다.
+**정확한 요청 · 응답 타입은 `frontend/src/shared/api/types.ts`가 기준이다 (ADR-016).** OpenAPI 문서는 2단계에서 springdoc이 `GET /v3/api-docs`(JSON), `/swagger-ui.html`(화면)로 자동 제공한다. 프론트는 `npm run gen:api`로 이 문서에서 TypeScript 타입을 생성한다. **백엔드 DTO가 곧 계약**이다.
 
 후순위 API(§0): `/pairings/:id/vote`, `POST /cocktails/:slug/pairings`(사람 추천), `/translation-suggestions`, `/posts/:id/bookmark`, `/posts/:id/accept/:commentId`, `/comments/:id/like`, `/reports`, `/notifications`, `/experts`, `/users/:handle/*`, `/cocktails/:slug/variants`, `/admin/translation-suggestions`, `/admin/reports`.
