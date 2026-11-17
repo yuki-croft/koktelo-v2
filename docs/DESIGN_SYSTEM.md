@@ -1,7 +1,8 @@
 # 디자인 시스템
 
 > 소유: Claude (`tokens/` · `theme/` · `quality/` · `glass/`) / GPT (`components/` 및 화면)
-> 1주 MVP: 가장자리 굴절(SVG)과 FPS 자동 강등은 후순위 — 시간이 남으면 Day 6에 추가
+> **상태: 잠정안.** 이 문서의 값은 Claude가 혼자 정한 것이라 ADR-017에 따라 [D-001 토론](collab/debates/D-001-design-foundation.md) 결론 전까지 잠정안이다. 각 절의 `[D-001 #n]`이 해당 쟁점이다. 결론이 나면 표시를 `[합의 D-001 #n]`으로 바꾼다.
+> 프로토타입 주간: 가장자리 굴절(SVG)과 FPS 자동 강등은 후순위 — 시간이 남으면 D5~D6에 추가
 > 레퍼런스: Material Design 3 (https://m3.material.io/develop) + Apple Liquid Glass를 **포인트로만** 사용
 
 ## 0. 원칙
@@ -12,11 +13,11 @@
 4. **품질 모드가 모든 효과를 지배**: 블러 · 굴절 · 애니메이션은 `data-quality`에 따라 단계적으로 꺼진다.
 5. 접근성: WCAG 2.2 AA (본문 대비 4.5:1, 큰 글자 · 아이콘 3:1), 키보드 조작, 포커스 링 필수.
 
-## 1. 테마 (화이트 / 다크)
+## 1. 테마 (화이트 / 다크) — 색 스킴 [D-001 #1]
 
 - `<html data-theme="light|dark">`. 사용자 설정이 `system`이면 `prefers-color-scheme`를 따른다.
 - 화면 깜빡임 방지: `index.html`의 인라인 스크립트가 React 로드 전에 `data-theme`, `data-quality`를 설정한다.
-- **시드 색**: v1 브랜드 오렌지 `#FF791B`.
+- **시드 색**: v1 브랜드 오렌지 `#FF791B` (`legacy/koktelo-v1/src/index.css:12`). 스킴 잠정안: **Fidelity** (비교 후보 Tonal Spot · Vibrant는 `<html data-scheme>`로 전환).
 - 팔레트는 `@material/material-color-utilities`로 시드에서 생성하는 스크립트(`npm run tokens`)가 `design-system/tokens/color.css`를 만든다. **생성 파일은 직접 수정 금지**.
 
 ### 색 역할 (M3)
@@ -27,7 +28,7 @@
 
 변수명: `--md-sys-color-<role>` (예: `--md-sys-color-surface-container-high`).
 
-### 프로젝트 확장 색 (`--kt-*`)
+### 프로젝트 확장 색 (`--kt-*`) [D-001 #2 · #3]
 | 토큰 | 용도 |
 |---|---|
 | `--kt-color-expert` / `--kt-color-on-expert` | 전문가 배지 · 전문가 평점 (tertiary 계열에서 파생) |
@@ -36,7 +37,7 @@
 | `--kt-color-rating` | 별점 |
 | `--kt-flavor-<sweet\|sour\|bitter\|strength\|fizz…>` | 맛 프로필 차트 (색각 이상 대비 검증 필수) |
 
-## 2. 타이포그래피
+## 2. 타이포그래피 [D-001 #4 · #5]
 
 - 글꼴: **Pretendard Variable** (한글 · 라틴 통합, OFL). v1의 Inter를 대체한다. 숫자 정렬이 필요한 곳은 `font-variant-numeric: tabular-nums`.
 - M3 타입 스케일 (크기/행간/굵기, px):
@@ -52,7 +53,7 @@
 - **한글 보정**: display/headline 굵기 600, body 행간 +2px, `word-break: keep-all`.
 - 변수: `--md-sys-typescale-<role>-<size>-{font|size|line-height|weight|tracking}`. 유틸 클래스 `.kt-type-body-large` 제공.
 
-## 3. 모양 (Shape)
+## 3. 모양 (Shape) [D-001 #6]
 
 | 토큰 | 값 | 주 용도 |
 |---|---|---|
@@ -99,7 +100,7 @@ hover 8% · focus 10% · pressed 10% · dragged 16% · 비활성 콘텐츠 38% /
 
 주요 목적지(5개 이하): 홈 · 도감 · 추천 · 커뮤니티 · 내 정보.
 
-## 8. 품질 모드 (리퀴드 / 보통 / 저성능)
+## 8. 품질 모드 (리퀴드 / 보통 / 저성능) — 자동 감지 [D-001 #8]
 
 `<html data-quality="liquid|standard|lite">`. 사용자 설정이 `auto`이면 다음 순서로 결정한다.
 
@@ -121,15 +122,15 @@ hover 8% · focus 10% · pressed 10% · dragged 16% · 비활성 콘텐츠 38% /
 - 설정 위치: 내 정보 > 설정 (세그먼트 버튼: 자동 / 리퀴드 / 보통 / 저성능). 로그인 사용자는 서버(`users.quality_pref`)에 저장.
 - 테마와 품질은 독립적이다 (라이트 × 저성능 가능).
 
-## 9. 리퀴드 글래스 규칙
+## 9. 리퀴드 글래스 규칙 [D-001 #7]
 
-### 9.1 사용 위치 (이 목록 외 사용 금지 — 추가는 Claude 승인)
+### 9.1 사용 위치 (이 목록 외 사용 금지 — 추가 · 삭제는 디자인 토론으로)
 1. 상단 앱 바 (스크롤해서 콘텐츠 위에 떠 있을 때만)
 2. compact 하단 내비게이션 바 (떠 있는 캡슐형)
 3. FAB / 확장 FAB (글쓰기, 추천받기)
 4. 바텀 시트 · 다이얼로그 표면
 5. 이미지 위 오버레이 칩 · 아이콘 버튼 (상세 히어로의 즐겨찾기, 평점 배지)
-6. 홈 히어로의 "오늘의 칵테일" 카드 프레임
+6. ~~홈 히어로의 "오늘의 칵테일" 카드 프레임~~ — 잠정 제외 (D-001 #7 A′: 콘텐츠 계층이라 HIG 원칙과 어긋남)
 
 **금지**: 목록 카드, 게시글 본문, 폼 입력 필드, 표, 긴 텍스트 영역.
 
