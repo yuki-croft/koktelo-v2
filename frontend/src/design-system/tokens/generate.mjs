@@ -306,4 +306,29 @@ if (process.argv.includes('--report')) {
   const out = join(dirname(fileURLToPath(import.meta.url)), 'color.css')
   writeFileSync(out, buildCss())
   console.log(`color.css 생성: ${out}`)
+  const springOut = join(dirname(fileURLToPath(import.meta.url)), 'spring.css')
+  writeFileSync(springOut, await buildSpringCss())
+  console.log(`spring.css 생성: ${springOut}`)
+}
+
+/**
+ * 스프링 이징 — motion/spring.ts의 M3 스프링을 CSS linear()로 (D-006 잠정).
+ * 이 이징은 거리와 무관한 0→1 전환용이다. 위치를 이어받아야 하는 이동(렌즈)은 JS가 같은 스프링으로 키프레임을 만든다.
+ */
+async function buildSpringCss() {
+  const { SPRINGS, springEasing } = await import('../motion/spring.ts')
+  const kebab = (name) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
+  const lines = [
+    '/* 생성 파일 — 직접 수정 금지. npm run tokens (src/design-system/tokens/generate.mjs ← motion/spring.ts) */',
+    '/* M3 Expressive · Standard 스프링을 CSS linear()로. 짝: --kt-motion-spring-<이름> + -duration */',
+    ':root {',
+  ]
+  for (const [name, spring] of Object.entries(SPRINGS)) {
+    const { easing, duration } = springEasing(spring)
+    lines.push(`  /* stiffness ${spring.stiffness} · damping ${spring.damping} */`)
+    lines.push(`  --kt-motion-spring-${kebab(name)}: ${easing};`)
+    lines.push(`  --kt-motion-spring-${kebab(name)}-duration: ${duration}ms;`)
+  }
+  lines.push('}', '')
+  return lines.join('\n')
 }

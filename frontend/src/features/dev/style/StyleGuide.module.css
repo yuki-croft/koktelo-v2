@@ -403,12 +403,15 @@
   border-width: 0 0 1px;
 }
 
+/* 같은 너비 칸 — 렌즈 크기가 그대로라 변위 맵을 다시 만들지 않는다 (GlassNav) */
 .dock {
   position: absolute;
   inset: auto 0 12px;
   width: max-content;
   margin-inline: auto;
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 4px;
   padding: 6px;
 }
@@ -420,16 +423,58 @@
   gap: 2px;
   min-width: 56px;
   padding: 6px 10px;
+  border: 0;
   border-radius: var(--md-sys-shape-corner-full);
-  color: inherit;
+  background: none;
+  color: var(--md-sys-color-on-surface);
   white-space: nowrap;
+  cursor: pointer;
 }
 
-/* 선택 표시: 두 번째 글래스 대신 불투명 컨테이너 + 베벨 */
-.navItem[data-active='true'] {
-  background: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-on-secondary-container);
-  box-shadow: var(--kt-glass-bevel);
+/* 선택 표시는 렌즈(GlassNav)가 맡고, 글자는 굵기로 한 번 더 — 색에만 기대지 않는다 */
+.navItem[aria-current] > span {
+  font-weight: 700;
+}
+
+/* ---- 모션 장면: 테마 스위치 손잡이 (D-005 Switch) ---- */
+.switchStage {
+  position: absolute;
+  inset: 0 0 96px;
+  display: grid;
+  place-items: center;
+}
+
+.switchTrack {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 168px;
+  height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface);
+  box-shadow: var(--md-sys-elevation-level2);
+  font: var(--kt-font-label-large);
+  cursor: pointer;
+  transition:
+    background-color var(--kt-motion-spring-default-effects-duration)
+      var(--kt-motion-spring-default-effects),
+    color var(--kt-motion-spring-default-effects-duration) var(--kt-motion-spring-default-effects);
+}
+
+.switchTrack[aria-checked='true'] {
+  background: var(--md-sys-color-inverse-surface);
+  color: var(--md-sys-color-inverse-on-surface);
+}
+
+.switchIcon,
+.switchLabel {
+  position: relative;
+  z-index: 1;
 }
 
 .fabAboveDock {

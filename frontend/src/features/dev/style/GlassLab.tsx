@@ -8,10 +8,18 @@ import {
   Star,
   ChevronLeft,
   Share2,
+  Sun,
+  Moon,
 } from 'lucide-react'
-import { useId, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { Glass } from '../../../design-system/glass/Glass'
+import { GlassLens } from '../../../design-system/glass/GlassLens'
+import { GlassNav } from '../../../design-system/glass/GlassNav'
+import { LensMover, type LensMotionMode } from '../../../design-system/glass/lensMotion'
+import { LENS_OPTICS } from '../../../design-system/glass/refraction'
+import { REDUCED_MOTION } from '../../../design-system/quality/detect'
 import { useQuality } from '../../../design-system/quality/QualityContext'
+import { useMediaQuery } from '../../../design-system/theme/useMediaQuery'
 import { useTheme } from '../../../design-system/theme/ThemeContext'
 import { photo } from './photos'
 import styles from './StyleGuide.module.css'
@@ -22,9 +30,10 @@ import { useFrameMeter } from './useFrameMeter'
  * 사진: TheCocktailDB 공개 이미지 (/dev 전용, 실제 화면은 MSW 목 데이터 경유). 실패하면 토큰 그라데이션이 보인다.
  */
 
-type Scene = 'detail' | 'home' | 'list' | 'sheet' | 'hero'
+type Scene = 'motion' | 'detail' | 'home' | 'list' | 'sheet' | 'hero'
 
 const SCENES: { value: Scene; label: string }[] = [
+  { value: 'motion', label: '모션 · 내비 렌즈 + 스위치 손잡이' },
   { value: 'detail', label: '상세 · 사진 위 아이콘 + 주 행동' },
   { value: 'home', label: '홈 · 앱 바 + 독 + 주 행동' },
   { value: 'list', label: '도감 목록 · 앱 바 + 독' },
@@ -54,17 +63,93 @@ const NAV_ITEMS = [
   [User, '내 정보'],
 ] as const
 
-/** 독(하단 내비 캡슐) — 선택 표시는 글래스를 겹치지 않고 베벨(box-shadow)로만 (DESIGN_SYSTEM §9.1 글래스 위 글래스 금지) */
-function Dock({ active }: { active: number }) {
+/**
+ * 독(하단 내비 캡슐) — GlassNav: 선택 항목을 따라 움직이는 렌즈 (D-005 Alidoost 필수 사례 · D-006 잠정).
+ * 눌러서 렌즈 이동을 본다. 실제 앱 셸에서는 NavLink가 aria-current를 붙인다.
+ */
+function Dock({ initial }: { initial: number }) {
+  const [active, setActive] = useState(initial)
   return (
-    <Glass as="nav" variant="dock" className={styles.dock} aria-label="예시 내비게이션">
+    <GlassNav activeKey={active} className={styles.dock} aria-label="예시 내비게이션">
       {NAV_ITEMS.map(([Icon, label], i) => (
-        <span key={label} className={styles.navItem} data-active={i === active}>
+        <button
+          key={label}
+          type="button"
+          className={styles.navItem}
+          aria-current={i === active ? 'page' : undefined}
+          onClick={() => setActive(i)}
+        >
           <Icon aria-hidden size={22} />
           <span className="kt-type-label-medium">{label}</span>
-        </span>
+        </button>
       ))}
-    </Glass>
+    </GlassNav>
+  )
+}
+
+/**
+ * 테마 스위치 손잡이 시연 (D-005 Switch 필수 사례) — 실제 Switch 컴포넌트는 GPT가 design-system/components/에서
+ * GlassLens + LensMover로 만든다. 여기서는 화면 테마를 바꾸지 않고 손잡이 움직임만 본다.
+ */
+const THUMB = 52
+const THUMB_OVERFLOW = 4
+
+function SwitchDemo() {
+  const [dark, setDark] = useState(false)
+  const { quality } = useQuality()
+  const reducedMotion = useMediaQuery(REDUCED_MOTION)
+  const track = useRef<HTMLButtonElement>(null)
+  const [thumb, setThumb] = useState<HTMLSpanElement | null>(null)
+  const displacement = useRef<SVGFEDisplacementMapElement>(null)
+  const mover = useRef<LensMover | null>(null)
+  const mode: LensMotionMode =
+    reducedMotion || quality === 'lite' ? 'instant' : quality === 'standard' ? 'ease' : 'spring'
+
+  useLayoutEffect(() => {
+    if (!track.current || !thumb) return
+    if (mover.current?.el !== thumb) {
+      mover.current?.stop()
+      mover.current = new LensMover(thumb, () => displacement.current, LENS_OPTICS.scale)
+    }
+    const width = track.current.clientWidth
+    mover.current.moveTo(
+      {
+        x: dark ? width - THUMB + THUMB_OVERFLOW : -THUMB_OVERFLOW,
+        y: -THUMB_OVERFLOW,
+        width: THUMB,
+        height: THUMB,
+      },
+      mode,
+    )
+  }, [dark, mode, thumb])
+
+  return (
+    <button
+      ref={track}
+      type="button"
+      role="switch"
+      aria-checked={dark}
+      aria-label="다크 테마"
+      className={styles.switchTrack}
+      onClick={() => setDark((d) => !d)}
+    >
+      <Sun aria-hidden size={22} className={styles.switchIcon} />
+      <span className={styles.switchLabel}>{dark ? '다크' : '라이트'}</span>
+      <Moon aria-hidden size={20} className={styles.switchIcon} />
+      <GlassLens ref={setThumb} displacementRef={displacement} />
+    </button>
+  )
+}
+
+function MotionScene() {
+  return (
+    <>
+      <Photo index={3} className={styles.sceneImage} />
+      <div className={styles.switchStage}>
+        <SwitchDemo />
+      </div>
+      <Dock initial={0} />
+    </>
   )
 }
 
@@ -133,7 +218,7 @@ function HomeScene() {
         <Sparkles aria-hidden size={22} />
         <span className="kt-visually-hidden">추천 받기</span>
       </Glass>
-      <Dock active={0} />
+      <Dock initial={0} />
     </>
   )
 }
@@ -153,7 +238,7 @@ function ListScene() {
         <span className="kt-type-title-large">도감</span>
         <Share2 aria-hidden size={20} />
       </Glass>
-      <Dock active={1} />
+      <Dock initial={1} />
     </>
   )
 }
@@ -189,7 +274,7 @@ function HeroScene() {
 }
 
 export function GlassLab() {
-  const [scene, setScene] = useState<Scene>('detail')
+  const [scene, setScene] = useState<Scene>('motion')
   const meter = useFrameMeter()
   const { quality } = useQuality()
   const { theme } = useTheme()
@@ -237,6 +322,7 @@ export function GlassLab() {
       </fieldset>
 
       <div ref={sceneRef} className={styles.scene} data-scene={scene} data-animate={meter.running}>
+        {scene === 'motion' && <MotionScene />}
         {scene === 'detail' && <DetailScene />}
         {scene === 'home' && <HomeScene />}
         {scene === 'list' && <ListScene />}

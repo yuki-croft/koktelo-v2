@@ -12,6 +12,9 @@ export interface Lens {
   scale: number
 }
 
+/** 움직이는 맑은 렌즈(GlassLens)의 광학 — 정착 상태 강도. 움직이는 동안은 GlassNav가 속도만큼 키운다 */
+export const LENS_OPTICS: Lens = { bezel: 16, scale: 14 }
+
 /**
  * 변위 맵 RGBA. R = x, G = y, 128 = 제자리.
  * 강도는 가장자리 1 → 베젤 안쪽 끝 0, 제곱으로 줄어든다 (테두리에서 급하게 휘고 안쪽은 맑게).

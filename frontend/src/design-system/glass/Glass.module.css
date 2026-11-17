@@ -90,9 +90,13 @@
   border-radius: var(--md-sys-shape-corner-extra-large);
 }
 
-/* 누르면 눌림 (liquid만) — 손가락 아래에서 유리가 살짝 줄어든다 */
+/*
+ * 누름 (liquid만, D-006 잠정) — 누르면 빠르게 줄고, 놓으면 Expressive 스프링으로 튕겨 돌아온다.
+ * 전환은 도착 상태의 값을 쓴다: 기본 상태 = 놓을 때(튕김), :active = 누를 때(빠르게).
+ */
 :where(.glass:is([data-variant='control'], [data-variant='action'])) {
-  transition: scale var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
+  transition: scale var(--kt-motion-spring-expressive-fast-spatial-duration)
+    var(--kt-motion-spring-expressive-fast-spatial);
 }
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
@@ -134,7 +138,17 @@
         [data-variant='action']
       ):active {
       scale: 0.94;
+      transition-duration: var(--kt-motion-spring-standard-fast-spatial-duration);
+      transition-timing-function: var(--kt-motion-spring-standard-fast-spatial);
     }
+  }
+
+  /* 선택 렌즈 (liquid + Chromium): 내용 위에서 맑게 — 블러 · 틴트 없이 가장자리만 휜다 */
+  :global(:root[data-quality='liquid']) .lens[data-refract] {
+    z-index: 2;
+    background: transparent;
+    -webkit-backdrop-filter: var(--kt-glass-filter);
+    backdrop-filter: var(--kt-glass-filter);
   }
 
   /* 반사광: 내용 아래 · 배경 위 (isolation 덕분에 z-index -1이 요소 밖으로 안 나간다) */
@@ -150,6 +164,61 @@
       var(--kt-glass-specular),
       transparent 70%
     );
+  }
+}
+
+/*
+ * GlassNav — 바깥 재질은 형제 면(.navSurface)에 둔다 (nav가 backdrop root가 되지 않게, GlassNav.tsx 참고).
+ * 쌓임: 면 0 → 항목 1 → 렌즈 (굴절하면 2 = 항목 위, 아니면 0 = 항목 아래)
+ */
+:where(.nav) {
+  position: relative;
+}
+
+.navSurface {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.nav > :where(:not(.navSurface, .lens)) {
+  position: relative;
+  z-index: 1;
+}
+
+/*
+ * 렌즈 (GlassLens) — 내비 선택 · 스위치 손잡이. 위치 · 크기는 쓰는 쪽(transform · width · height).
+ * lite · standard: 선택 컨테이너 색 알약을 내용 아래에 (불투명이라 대비는 M3 짝이 보장).
+ */
+.lens {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-secondary-container);
+  pointer-events: none;
+}
+
+.lens[data-empty] {
+  visibility: hidden;
+}
+
+/* liquid: 옅은 유리 알약 + 베벨 · 가까운 그림자 (굴절이 되면 위 @supports 규칙이 맑게 바꾼다) */
+:global(:root[data-quality='liquid']) .lens {
+  background: color-mix(in srgb, var(--kt-glass-surface) 35%, transparent);
+  box-shadow: var(--kt-glass-bevel), var(--kt-glass-float-near);
+}
+
+/* 누르는 동안 렌즈가 살짝 부풀어 캡슐 밖으로 나온다 (iOS 26 탭 바 · Alidoost) */
+@media (prefers-reduced-motion: no-preference) {
+  :global(:root[data-quality='liquid']) .lens {
+    transition: scale var(--kt-motion-spring-expressive-fast-spatial-duration)
+      var(--kt-motion-spring-expressive-fast-spatial);
+  }
+
+  :global(:root[data-quality='liquid']) .nav:has(> :active) .lens {
+    scale: 1.1;
   }
 }
 

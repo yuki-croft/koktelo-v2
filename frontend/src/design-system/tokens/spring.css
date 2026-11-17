@@ -1,0 +1,31 @@
+/* 생성 파일 — 직접 수정 금지. npm run tokens (src/design-system/tokens/generate.mjs ← motion/spring.ts) */
+/* M3 Expressive · Standard 스프링을 CSS linear()로. 짝: --kt-motion-spring-<이름> + -duration */
+:root {
+  /* stiffness 800 · damping 0.6 */
+  --kt-motion-spring-expressive-fast-spatial: linear(0, 0.0912, 0.2944, 0.5274, 0.7384, 0.9019, 1.0111, 1.0713, 1.0936, 1.0906, 1.0739, 1.052, 1.031, 1.0138, 1.0018, 0.9947, 0.9915, 0.9911, 0.9924, 0.9944, 0.9964, 0.9982, 0.9995, 1.0003, 1.0007, 1);
+  --kt-motion-spring-expressive-fast-spatial-duration: 417ms;
+  /* stiffness 380 · damping 0.8 */
+  --kt-motion-spring-expressive-default-spatial: linear(0, 0.0443, 0.1487, 0.2802, 0.4171, 0.5461, 0.6598, 0.7552, 0.8319, 0.8912, 0.9354, 0.9669, 0.9883, 1.002, 1.01, 1.014, 1.0152, 1.0146, 1.0131, 1.0112, 1.0091, 1.0071, 1.0053, 1.0039, 1.0027, 1.0017, 1.001, 1.0005, 1.0002, 1);
+  --kt-motion-spring-expressive-default-spatial-duration: 483ms;
+  /* stiffness 200 · damping 0.8 */
+  --kt-motion-spring-expressive-slow-spatial: linear(0, 0.0245, 0.0862, 0.1706, 0.2668, 0.3665, 0.464, 0.5556, 0.6389, 0.7127, 0.7765, 0.8306, 0.8755, 0.912, 0.9411, 0.9638, 0.981, 0.9937, 1.0027, 1.0087, 1.0124, 1.0144, 1.0151, 1.0149, 1.0141, 1.0129, 1.0114, 1.0099, 1.0084, 1.007, 1.0057, 1.0046, 1.0036, 1.0027, 1.002, 1.0014, 1.001, 1.0006, 1.0003, 1);
+  --kt-motion-spring-expressive-slow-spatial-duration: 650ms;
+  /* stiffness 1400 · damping 0.9 */
+  --kt-motion-spring-standard-fast-spatial: linear(0, 0.1342, 0.3739, 0.5936, 0.7571, 0.8653, 0.931, 0.968, 0.9873, 0.9965, 1.0002, 1.0014, 1.0015, 1.0012, 1);
+  --kt-motion-spring-standard-fast-spatial-duration: 233ms;
+  /* stiffness 700 · damping 0.9 */
+  --kt-motion-spring-standard-default-spatial: linear(0, 0.0747, 0.2307, 0.4029, 0.5596, 0.6886, 0.788, 0.861, 0.9124, 0.9472, 0.9699, 0.9841, 0.9927, 0.9975, 1, 1.0011, 1.0015, 1.0015, 1);
+  --kt-motion-spring-standard-default-spatial-duration: 300ms;
+  /* stiffness 300 · damping 0.9 */
+  --kt-motion-spring-standard-slow-spatial: linear(0, 0.0351, 0.1182, 0.2246, 0.3379, 0.448, 0.5491, 0.6384, 0.7148, 0.7786, 0.8309, 0.8729, 0.9061, 0.9319, 0.9516, 0.9665, 0.9775, 0.9855, 0.9912, 0.9951, 0.9978, 0.9995, 1.0006, 1.0012, 1.0015, 1.0015, 1);
+  --kt-motion-spring-standard-slow-spatial-duration: 433ms;
+  /* stiffness 3800 · damping 1 */
+  --kt-motion-spring-fast-effects: linear(0, 0.2743, 0.6086, 0.8128, 0.9161, 0.9639, 0.9849, 0.9938, 0.9975, 0.999, 0.9996, 1);
+  --kt-motion-spring-fast-effects-duration: 183ms;
+  /* stiffness 1600 · damping 1 */
+  --kt-motion-spring-default-effects: linear(0, 0.1443, 0.3849, 0.594, 0.7452, 0.8454, 0.9084, 0.9467, 0.9694, 0.9826, 0.9902, 0.9946, 0.997, 0.9983, 0.9991, 0.9995, 1);
+  --kt-motion-spring-default-effects-duration: 267ms;
+  /* stiffness 800 · damping 1 */
+  --kt-motion-spring-slow-effects: linear(0, 0.0817, 0.2432, 0.4131, 0.5622, 0.6821, 0.7737, 0.8414, 0.8901, 0.9247, 0.9488, 0.9654, 0.9767, 0.9845, 0.9897, 0.9931, 0.9955, 0.997, 0.998, 0.9987, 0.9992, 0.9995, 1);
+  --kt-motion-spring-slow-effects-duration: 367ms;
+}
