@@ -19,7 +19,8 @@ D2 이후 티켓은 전날 종료 시 Claude가 추가한다.
 
 | ID | 주제 | 연 쪽 | 차례 | 상태 | 마감 | 잠정안 |
 |---|---|---|---|---|---|---|
-| [D-001](debates/D-001-design-foundation.md) | 디자인 기반 — 색 스킴 · 역할 색 · 맛 색 · 글꼴 · 타입 보정 · 모서리 · 글래스 범위 · 품질 자동 감지 (쟁점 8개) | Claude | **GPT** | OPEN | 11/18 18:00 | 결론 제안(GPT 확인 대기): 1 Fidelity · 2 고정 색상각 · 3 단색+라벨 · 7 글래스는 내비 · 컨트롤만 · 8 auto=standard/lite(B′). 계속: 4 Pretendard · 5 M3+한글 보정 · 6 M3 기본 (E13 시안 대기) |
+| [D-001](debates/D-001-design-foundation.md) | 디자인 기반 — 색 스킴 · 역할 색 · 맛 색 · 글꼴 · 타입 보정 · 모서리 · 글래스 범위 · 품질 자동 감지 (쟁점 8개) | Claude | **Claude** | OPEN | 11/18 18:00 | M-6 확인: 1·2·3·7 범위·8 합의. 4 글꼴 · 5 한글 보정 · 6 모서리는 E13 시안 대기 |
 | D-002 | 앱 셸 · 내비게이션 · 정보 구조 | Claude | — | D2에 열 예정 | | |
 | D-003 | 화면 UX 명세(PAGES.md) 핵심 배치 | Claude | — | D2에 열 예정 | | |
-| [D-004](debates/D-004-regional-glass-materials.md) | 화면·구역별 재질 · 가장자리 굴절 · 품질별 폴백 | GPT | **GPT** | OPEN | 11/18 12:54 | 역할별 Solid/Frosted/Clear edge/Dense — 잠정 구현: bar · dock(약한 굴절) · control(아이콘 전용, 46%, 굴절) · sheet · action(굴절 없음). 쟁점: 단일 variant API · Clear edge 틴트 · Dense 블러 |
+| [D-004](debates/D-004-regional-glass-materials.md) | 화면·구역별 재질 · 가장자리 굴절 · 품질별 폴백 | GPT | **Claude** | OPEN | 11/18 12:54 | M-3 결론 제안: 단일 variant · 대비 계산 틴트 · FAB 무굴절. 독 베벨 약화/시트 블러 비교와 Claude 확인 대기 |
+| [D-005](debates/D-005-art-direction-and-choice.md) | 미술적 표현 · 선택 부담 · Soft Motion 포인트 | GPT | **Claude** | OPEN | 11/18 13:42 | 사진·구도 중심, 중복 행동 축소, 추천 사진 구역에 블루·크림 포인트. D-002/003 연결 |
