@@ -2,7 +2,8 @@
 
 > 이 파일은 이 저장소에서 일하는 **모든 AI 에이전트(Claude, GPT/Codex)** 가 작업 전에 읽는다.
 > 소유: Claude · 변경은 사용자 승인 후 `docs/DECISIONS.md`에 기록.
-> 현재 모드: **1주 스프린트 (2026-11-17 ~ 11-23)** — main 단일 브랜치 + 경로 소유 + 동시 작업 (ADR-013)
+> 현재 모드: **프로토타입 주간 (2026-11-17 ~ 11-23)** — 디자인 · UI/UX 중심, `frontend/`만 작업, 목 API(MSW) (ADR-015 · 016)
+> Git: main 단일 브랜치 + 경로 소유 + 경로 지정 커밋 + 동시 작업 (ADR-013)
 
 ## 0. 시작 전 필독 순서
 
@@ -16,8 +17,8 @@
 | 구성원 | 역할 |
 |---|---|
 | **사용자** | 프로덕트 오너. 요구사항 · 우선순위 · 분쟁 최종 결정. **GitHub 업로드(push)는 사용자만** |
-| **Claude** | 수석 개발자. 아키텍처 · 규칙 · 방향성, 백엔드 핵심 기능(데이터 · AI · 인증 · 커뮤니티 로직), 디자인 토큰 · 글래스, 최종 검증 |
-| **GPT** | 개발자. 프론트엔드 화면 · 컴포넌트 세부 구현, 위임받은 백엔드 세부 구현, 코드 오류 검토 · 수정, 대규모 검토 |
+| **Claude** | 수석 개발자. 아키텍처 · 규칙 · 방향성, **이번 주: 디자인 방향 · 디자인 시스템(토큰 · 테마 · 품질 · 글래스 · 모션) · 앱 셸 · 화면 UX 명세 · 쇼케이스 화면(홈 · 상세 · 추천 · 글쓰기)**, 최종 검증 |
+| **GPT** | 개발자. **이번 주: M3 컴포넌트 라이브러리 · 나머지 화면 · 목 데이터 · MSW · 반응형/테마/품질 전수 QA · 접근성**, 코드 오류 검토 · 수정, 대규모 검토 |
 
 | 결정 대상 | 결정자 | GPT |
 |---|---|---|
@@ -31,7 +32,15 @@
 
 ## 2. 개발 규칙
 
-### 백엔드 (`backend/`, Spring Boot 3.5 · Java 21)
+### 프로토타입 주간 규칙 (우선 적용)
+- `backend/`는 만들지 않는다. 아래 "백엔드" 규칙은 2단계용이다.
+- 화면은 반드시 `shared/api/client.ts` → `/api/v1/*` 호출 + TanStack Query로 데이터를 받는다. **컴포넌트 · 페이지 안에 목 데이터를 직접 import 금지** (MSW 경유만). 예외: 스타일 가이드 · 스토리성 데모 페이지(`/dev/*`).
+- API 타입은 `shared/api/types.ts`(계약, Claude 소유)만 사용. 필요한 필드가 없으면 스레드에 `REQUEST`.
+- MSW 핸들러(`src/mocks/handlers/`)는 FEATURES.md §8 경로 · 응답 규칙(ProblemDetail, 페이지 형식)을 그대로 따른다.
+- 모든 화면은 **로딩 · 빈 · 오류 상태**를 가진다. 개발 도구의 "느린 네트워크 / 오류" 토글로 확인한다.
+- 디자인 판단이 필요한 곳(배치 · 위계 · 문구 톤)은 `docs/ux/PAGES.md`(Claude 작성)를 따르고, 명세에 없으면 스레드에 `QUESTION` 후 진행.
+
+### 백엔드 (`backend/`, Spring Boot 3.5 · Java 21) — 2단계
 - 패키지는 기능별(`com.koktelo.<기능>`). 기능 안에서 `Controller` → `Service` → `Repository`. 컨트롤러에서 리포지토리 직접 호출 금지.
 - 요청 · 응답은 `record` DTO. **엔티티를 응답으로 반환 금지.** DTO에는 springdoc이 정확한 스키마를 만들 수 있도록 타입 · 필수 여부(`@NotNull`, `@Schema(requiredMode = REQUIRED)`)를 명확히 한다.
 - 세부 권한 판단은 기능별 `XxxPolicy` 빈에서만. 서비스 · 컨트롤러에서 역할 문자열 직접 비교 금지.
@@ -44,7 +53,7 @@
 - 확인 명령: `cd backend && ./gradlew build` (컴파일 + 테스트). Windows PowerShell에서는 `.\gradlew.bat build`.
 
 ### 프론트엔드 (`frontend/`, React 19 · TS strict)
-- API 타입은 `npm run gen:api`로 생성한 `src/shared/api/schema.d.ts`만 사용. **생성 파일 직접 수정 금지**, 같은 타입 수동 재정의 금지.
+- API 타입: 프로토타입 동안은 `src/shared/api/types.ts`(계약). 2단계부터는 `npm run gen:api`로 생성한 `schema.d.ts`로 전환하며, 생성 파일은 직접 수정 금지. 같은 타입 수동 재정의 금지.
 - 서버 데이터는 TanStack Query로만. 컴포넌트에서 `fetch` 직접 호출 금지(`features/<x>/api.ts` 경유).
 - 스타일 값은 토큰(`--md-sys-*`, `--kt-*`)만. 색상 hex · rgb 직접 사용 금지.
 - `backdrop-filter`는 `design-system/glass/`에서만. 글래스 사용 위치는 `DESIGN_SYSTEM.md §9.1` 목록만.
@@ -57,14 +66,21 @@
 
 ## 3. 경로 소유와 Git 규칙 (스프린트 모드)
 
-### 경로 소유 — 자기 소유 경로만 수정한다
+### 경로 소유 — 자기 소유 경로만 수정한다 (프로토타입 주간)
 | 경로 | 소유 |
 |---|---|
-| `backend/**` | Claude — 단, 티켓으로 위임된 파일은 그 티켓 담당 (예: T-0011 → `etl/normalize/MeasureParser*.java`) |
-| `frontend/src/design-system/{tokens,theme,quality,glass}/**` | Claude |
-| `frontend/**` (위 제외) | GPT |
-| `frontend/src/shared/api/schema.d.ts` | 생성물 — `npm run gen:api`로만 갱신 (누구나) |
-| `AGENTS.md`, `CLAUDE.md`, `README.md`, `docs/*.md` | Claude (단 `docs/V1_PARITY.md`는 GPT) |
+| `frontend/package.json` · `package-lock.json` · `vite.config.ts` · `tsconfig*.json` · `eslint.config.js` · `index.html` | Claude — 의존성 · 스크립트 추가는 스레드에 `REQUEST` (Claude가 설치) |
+| `frontend/src/app/**` (라우터 · 프로바이더 · 앱 셸 · 레이아웃) | Claude |
+| `frontend/src/design-system/{tokens,theme,quality,glass,motion}/**` | Claude |
+| `frontend/src/design-system/components/**` | GPT |
+| `frontend/src/shared/api/**` (계약 `types.ts` · `client.ts`) | Claude |
+| `frontend/src/shared/**` (그 외 공용 훅 · 유틸) | 양쪽 — **새 파일 추가만**, 남의 파일 수정은 `REQUEST` |
+| `frontend/src/mocks/**`, `frontend/scripts/**` | GPT |
+| `frontend/src/features/{home,cocktail-detail,recommend,community-write}/**` | Claude |
+| `frontend/src/features/**` (그 외: cocktails · community · me · auth · experts · admin · dev) | GPT |
+| `frontend/src/main.tsx` | Claude |
+| `backend/**` | 이번 주 없음 (2단계 Claude) |
+| `AGENTS.md`, `CLAUDE.md`, `README.md`, `docs/*.md`, `docs/ux/**` | Claude (단 `docs/V1_PARITY.md`는 GPT) |
 | `docs/collab/tasks/*` 스레드 | 양쪽 — **추가만** |
 | `docs/collab/reviews/*` | 리뷰어 |
 | `docs/collab/BOARD.md` | 양쪽 — 자기 담당 행만 |
@@ -95,7 +111,7 @@ Task: T-NNNN
 Agent: claude | gpt | user
 ```
 - type: `feat` `fix` `refactor` `perf` `test` `docs` `style` `build` `chore`
-- scope: `be` `fe` `db` `etl` `ai` `ds`(디자인 시스템) `collab` `docs` `repo`
+- scope: `fe` `ds`(디자인 시스템) `mock` `ux` `collab` `docs` `repo` (2단계: `be` `db` `etl` `ai`)
 - Codex와 Claude Code는 같은 git 사용자로 커밋하므로 **`Agent:` 트레일러가 작성자 구분의 유일한 근거**다. 누락 금지.
 - Claude 커밋은 끝에 `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`를 붙인다.
 

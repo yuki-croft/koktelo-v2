@@ -166,7 +166,7 @@ PROPOSED → TODO → DOING → REVIEW → (CHANGES ↔ REVIEW) → DONE
 2. **경로 지정 커밋만**: `git add <내 경로>` → `git commit -m "…" -- <내 경로>`. 전체 스테이징 · 되돌리기 계열 명령(`add -A`, `commit -a`, `stash`, `reset --hard`, `checkout -- .`, `clean`) 금지.
 3. **브랜치 전환 금지**: `git switch`/`checkout <branch>`는 상대의 작업 파일까지 바꾼다.
 4. **공유 파일 동시 편집 최소화**: `BOARD.md`는 자기 행만, `HANDOFF.md`는 자기 섹션만, 티켓 스레드는 맨 아래에 추가만. 편집 직전에 파일을 다시 읽고 고친다.
-5. **빌드 산출물 · 설치 폴더 분리**: Claude는 `backend/`에서만 Gradle, GPT는 `frontend/`에서만 npm을 실행한다. 상대 영역의 빌드가 필요하면(예: GPT가 API 타입 생성을 위해 백엔드 실행) 실행만 하고 파일은 바꾸지 않는다.
+5. **패키지 설치는 한 사람만**: 프로토타입 주간에는 둘 다 `frontend/`에서 일하므로 `npm install <패키지>`는 Claude만 한다 (GPT는 `REQUEST`). `npm run dev` · `lint` · `typecheck` · `test`는 누구나 실행 가능. 개발 서버 포트가 겹치면 GPT는 `npm run dev -- --port 3001`.
 6. **계약 변경 공지**: Claude가 DTO · API를 바꾸면 해당 티켓 스레드에 `FYI`(변경 경로 · 필드). GPT는 `npm run gen:api` 후 타입 오류로 영향 범위를 확인한다.
 7. 동시 작업이 꼬였을 때(상대 파일을 실수로 수정 · 커밋): 즉시 멈추고 `BLOCKER` 메시지 → 사용자에게 알림. 스스로 히스토리를 고치지 않는다.
 

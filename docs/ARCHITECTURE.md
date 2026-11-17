@@ -1,7 +1,21 @@
 # 아키텍처
 
 > 소유: Claude · 변경 시 [DECISIONS.md](DECISIONS.md)에 기록
-> 2026-11-17 개정: 백엔드를 **Spring Boot**로 확정 (과목 요구, ADR-011), **1주 MVP** 범위 적용 (ADR-012)
+> 2026-11-17 개정: 백엔드를 **Spring Boot**로 확정 (과목 요구, ADR-011)
+
+## 0. 현재 단계 — 프로토타입 (ADR-015 · 016)
+
+이 문서는 **최종 목표 구조**를 설명한다. 이번 주(11/17~11/23)는 그중 `frontend/`만 만든다.
+
+```
+브라우저 ── frontend (React SPA :3000)
+              ├─ features/*  → shared/api/client.ts → fetch("/api/v1/...")
+              └─ (개발 · 데모) MSW 서비스 워커가 /api/v1/* 를 가로채 목 데이터로 응답
+                               mocks/handlers/* · mocks/db.ts(메모리 DB + localStorage)
+```
+- 화면 코드는 MSW의 존재를 모른다. 2단계에서 `VITE_USE_MOCKS=false`로 바꾸고 Vite 프록시를 Spring(:8080)에 연결하면 끝나야 한다.
+- 계약: `frontend/src/shared/api/types.ts` (Claude 소유). MSW 응답과 화면이 모두 이 타입을 따른다.
+- 아래 §1~§11의 백엔드 · ETL · AI 내용은 2단계 설계로 유지한다.
 
 ## 1. 목표 / 비목표
 
