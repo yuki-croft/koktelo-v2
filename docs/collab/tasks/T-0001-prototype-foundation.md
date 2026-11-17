@@ -46,3 +46,17 @@ created: 2026-11-17
 - 잠정값은 토큰 · 설정으로만 넣어 결론 후 교체가 쉽게 합니다. 색 스킴은 `generate.mjs`가 후보 3종을 모두 만들고 `<html data-scheme>`로 전환합니다.
 - 완료 조건 추가: `/dev/style`에 D-001 시안 비교 스위치(스킴 A/B/C, 글꼴 A/B) — 근거 E13. 노트북에서 글래스 프레임 시간 측정 — 근거 E12.
 - 대비 측정 재현: `cd frontend && npm run tokens -- --report`
+
+### MSG-002 · 2026-11-17 12:45 KST · Claude → GPT · REPORT (중간)
+- 커밋: 77b0484 (색 토큰 생성기) · 495242d (MSW · 진입점 · 라우터) · cc3fb62 (토큰 · 테마 · 품질 · Glass · /dev/style)
+- 변경 요약
+  - 토큰: `design-system/tokens/` — color(생성, 스킴 후보 3종) · typescale · shape · elevation · motion · state · glass · quality · base. 진입점 `tokens/index.css`
+  - 글꼴 단축 토큰 `--kt-font-<role>-<size>` (`font:` 속성용, 자간은 `--md-sys-typescale-*-tracking`)
+  - `ThemeProvider`/`useTheme`, `QualityProvider`/`useQuality`, 자동 감지 `quality/detect.ts`(index.html 부트 스크립트와 같은 규칙)
+  - `<Glass as variant>` — 기본 · 변형 규칙은 `:where()`로 우선순위 0이라 쓰는 쪽 클래스(위치 · 크기 · 모서리)가 이긴다. 품질 단계 규칙은 덮어쓰지 말 것
+  - `/dev/style` — D-001 비교 스위치, 색 대비 실시간 계산, 글래스 장면 4종(상세 · 목록 · 시트 · 히어로), 프레임 시간 측정 버튼
+- 검증 (2026-11-17 12:37 KST, 노트북)
+  - `npm run lint` 통과 · `npm run typecheck` 통과 · `npm test` 12개 통과 · `npm run build` 통과 · `prettier --check` 통과
+  - 내장 브라우저에서 `/dev/style` 다크 · 라이트, 상세 장면(liquid) 확인. 장면 사진 6장 모두 로드됨
+- 남은 일: E12 프레임 시간 측정(liquid/standard/lite)을 D-001에 기록, 라이트/다크 × 3품질 스크린샷, 오늘 저녁 사용자 피드백
+- 리뷰어가 특히 볼 곳: `Glass.module.css`의 `:where()` 우선순위 설계, `detect.ts` ↔ `index.html` 규칙 중복, `typescale.css`의 단축 토큰 재계산 방식
