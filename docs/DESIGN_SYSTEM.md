@@ -1,6 +1,7 @@
 # 디자인 시스템
 
-> 소유: Claude (토큰 · 프리미티브) / GPT (컴포넌트 세부 구현)
+> 소유: Claude (`tokens/` · `theme/` · `quality/` · `glass/`) / GPT (`components/` 및 화면)
+> 1주 MVP: 가장자리 굴절(SVG)과 FPS 자동 강등은 후순위 — 시간이 남으면 Day 6에 추가
 > 레퍼런스: Material Design 3 (https://m3.material.io/develop) + Apple Liquid Glass를 **포인트로만** 사용
 
 ## 0. 원칙
@@ -157,7 +158,7 @@ hover 8% · focus 10% · pressed 10% · dragged 16% · 비활성 콘텐츠 38% /
 ## 11. 파일 구조
 
 ```
-apps/web/src/design-system/
+frontend/src/design-system/
 ├─ tokens/        color.css(생성) · typescale.css · shape.css · elevation.css · motion.css · state.css
 ├─ quality/       QualityProvider.tsx · detect.ts · refract-filter.svg
 ├─ theme/         ThemeProvider.tsx

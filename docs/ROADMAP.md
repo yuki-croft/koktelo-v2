@@ -1,79 +1,84 @@
-# 로드맵
+# 로드맵 — 1주 스프린트
 
-> 소유: Claude · 날짜는 사용자와 일정 확정 후 기입
-> 각 Phase는 **종료 조건**을 모두 만족해야 다음 Phase로 넘어간다. 티켓 상세는 `docs/collab/tasks/`, 현재 상태는 `docs/collab/BOARD.md`.
+> 소유: Claude · 2026-11-17 개정 (ADR-012)
+> 기간: **2026-11-17(화) ~ 11-23(월)**, 마감 **11-24(화)** 가정 · Day 7 18:00 기능 동결
+> 만들지 않는 것: [FEATURES.md §0](FEATURES.md) 후순위 목록. 현재 상태는 [BOARD.md](collab/BOARD.md).
 
-## Phase 0 · 기반 구축
+## 하루 리듬
+
+| 시점 | 할 일 | 사용자 트리거 |
+|---|---|---|
+| 시작 | 양쪽 세션 시작 루틴 (HANDOFF → BOARD → 티켓) | Claude · GPT 각각에 **"콕텔로 동기화"** |
+| 중간 · 끝 | 상대가 그날 커밋한 범위를 교차 리뷰, P0 · P1은 당일 수정 | **"콕텔로 리뷰"** |
+| 종료 | 종료 루틴, HANDOFF 갱신, 데스크톱 반영 필요 시 "푸시 필요" 표시 | **"콕텔로 보고"** → 필요하면 사용자가 push |
+
+## 일정
+
+### Day 1 · 11/17(화) — 기반
 | ID | 작업 | 담당 | 리뷰 |
 |---|---|---|---|
-| T-0001 | 모노레포 골격 (npm workspaces, TS, ESLint/Prettier, Vitest, web/api/shared 빈 앱, Vite 프록시, `.env.example`) | Claude | GPT |
-| T-0002 | 설계 문서 교차 검토 (모순 · 누락 · 위험 찾기) | GPT | Claude |
-| T-0003 | v1 기능 · 엣지 케이스 전수 조사 → 이식 체크리스트 `docs/V1_PARITY.md` | GPT | Claude |
-| T-0004 | Prisma 스키마 v1 + 첫 마이그레이션 + 시드(게시판 · 태그) | Claude | GPT |
-| T-0005 | 디자인 토큰 생성 스크립트, Theme/Quality Provider, `<Glass>` 프리미티브 초안 | Claude | GPT |
-| T-0006 | 실행 데스크톱 설치 가이드 (Node · PostgreSQL · Ollama · git) 작성 및 체크리스트 | GPT | Claude |
+| T-0001 | 백엔드 골격 (Spring Boot 3.5, Gradle, Security 기본, ProblemDetail, health, springdoc) | Claude | GPT |
+| T-0002 | 프론트 골격 (Vite React TS, Router, Query, 프록시, `gen:api`, ESLint/Vitest) | GPT | Claude |
+| T-0003 | v1 기능 · 엣지 케이스 전수 조사 → `docs/V1_PARITY.md` | GPT | Claude |
+| T-0004 | DB 스키마 V1 (Flyway) + JPA 엔티티 + 시드(게시판 · 태그 · 관리자) | Claude | GPT |
+| T-0005 | 디자인 토큰 생성 · Theme/Quality Provider · `<Glass>` | Claude | GPT |
+| T-0006 | 설치: 노트북 PostgreSQL / 데스크톱 JDK · Node · PostgreSQL · Ollama · 모델 ([SETUP.md](SETUP.md)) | **사용자** | — |
+| T-0007 | 설계 문서 검토 (P0 · P1만, 1시간 이내) | GPT | Claude |
 
-**종료 조건**: 두 PC에서 `npm install && npm run dev`로 빈 웹 · API가 뜬다. DB 마이그레이션 적용됨. 토큰으로 라이트/다크 전환 확인.
-
-## Phase 1 · 데이터 (ETL, AI 없이)
+### Day 2 · 11/18(수) — 데이터
 | ID | 작업 | 담당 | 리뷰 |
 |---|---|---|---|
-| T-0010 | ETL fetch (재시도 · 지연 · 원본 스냅샷) | Claude | GPT |
-| T-0011 | 계량 파서 (`1 1/2 oz` → 45 ml 등) + 단위 테스트 50건 이상 | GPT | Claude |
-| T-0012 | 재료 정규화 사전 (별칭 · 분류 · 상위 재료) 전수 검토 | GPT | Claude |
-| T-0013 | normalize + load (upsert, 검수 값 보호) | Claude | GPT |
+| T-0010 | ETL fetch · normalize · load (AI 없이) | Claude | GPT |
+| T-0011 | 계량 파서 `MeasureParser` + JUnit 테스트 50건 이상 | GPT | Claude |
+| T-0012 | 칵테일 · 재료 · 메타 API (검색 · 필터 · 정렬 · 페이지) | Claude | GPT |
+| T-0013 | M3 컴포넌트 1차 + 앱 셸 (내비게이션 바/레일, 상단 앱 바) | GPT | Claude |
 
-**종료 조건**: 빈 DB에서 명령 하나로 전체 칵테일 · 재료 · 음식이 적재된다. 재실행해도 중복 없음.
-
-## Phase 2 · 로컬 AI
+### Day 3 · 11/19(목) — 로컬 AI · 인증
 | ID | 작업 | 담당 | 리뷰 |
 |---|---|---|---|
-| T-0020 | AI 게이트웨이 (Ollama/mock 제공자, 구조화 출력 + zod, 큐, 캐시, 타임아웃 · 폴백) | Claude | GPT |
-| T-0021 | 모델 벤치마크 (데스크톱 RTX 4070: 번역 품질 · JSON 준수율 · 속도 · VRAM) → 모델 확정 제안 | GPT | Claude |
-| T-0022 | enrich 파이프라인 (번역 · 맛 프로필 · 태그 · 임베딩 · 기본 페어링, 체크포인트) | Claude | GPT |
-| T-0023 | 번역 · 태그 품질 검수 (표본 전수 확인, 오류 목록 → 수정) | GPT | Claude |
+| T-0020 | AI 게이트웨이 (Ollama/mock, 구조화 출력, job 실행기, 캐시, 폴백) | Claude | GPT |
+| T-0021 | 모델 벤치마크 — 데스크톱 실행(사용자) + 결과 평가(GPT) → 모델 확정 | 사용자 + GPT | Claude |
+| T-0022 | enrich 파이프라인 (번역 · 맛 · 태그 · 임베딩 · 페어링) → **데스크톱 야간 실행** | Claude (+사용자 실행) | GPT |
+| T-0023 | 인증 API (가입 · 로그인 · 로그아웃 · 내 정보 · 설정) | Claude | GPT |
+| T-0024 | 홈 · 도감 목록 · 상세(공식 데이터) 화면 | GPT | Claude |
 
-**종료 조건**: 모든 공식 칵테일에 한국어 이름 · 조리법 · 맛 프로필 · 임베딩이 있다. 모델 결정이 ADR로 기록됨.
-
-## Phase 3 · v1 기능 이식 (서버 기반)
+### Day 4 · 11/20(금) — v1 기능 완성
 | ID | 작업 | 담당 | 리뷰 |
 |---|---|---|---|
-| T-0030 | 인증 (가입 · 로그인 · 세션 · 설정 저장) | Claude | GPT |
-| T-0031 | 칵테일 · 재료 · 메타 API, 검색 · 필터 · 정렬 · 커서 페이지네이션 | Claude | GPT |
-| T-0032 | M3 컴포넌트 세트 (`DESIGN_SYSTEM.md §10`) | GPT | Claude |
-| T-0033 | 앱 셸 (반응형 내비게이션 바/레일, 상단 앱 바), 홈 | GPT | Claude |
-| T-0034 | 도감 목록 · 상세(공식 데이터 부분) 화면 | GPT | Claude |
-| T-0035 | 추천 API (재료 매칭 SQL, 텍스트 임베딩 검색, 이미지 job + SSE) | Claude | GPT |
-| T-0036 | 추천 · 내 바 · 즐겨찾기 · 설정 화면 | GPT | Claude |
+| T-0030 | 추천 API (재료 SQL · 텍스트 임베딩 · 이미지 job) | Claude | GPT |
+| T-0031 | 즐겨찾기 · 내 바 · 리뷰(분리 평점) · 전문가 노트 · 페어링 API | Claude | GPT |
+| T-0032 | 로그인/가입 · 추천 · 즐겨찾기 · 내 바 · 설정 화면 | GPT | Claude |
+| T-0033 | 번역 · 태그 품질 검수 (enrich 결과 표본 전수) | GPT | Claude |
 
-**종료 조건**: `V1_PARITY.md` 체크리스트 100% 충족.
+**Day 4 끝 점검**: `V1_PARITY.md` 항목 전부 동작.
 
-## Phase 4 · 커뮤니티
+### Day 5 · 11/21(토) — 커뮤니티
 | ID | 작업 | 담당 | 리뷰 |
 |---|---|---|---|
-| T-0040 | 게시판 · 글 · 댓글 · 좋아요 · 북마크 API + `policy.ts` 권한 정책 | Claude | GPT |
-| T-0041 | 커뮤니티 홈 · 목록 · 상세 · 글쓰기(마크다운 에디터, 칵테일 언급) 화면 | GPT | Claude |
-| T-0042 | 전문가 신청 · 심사 (API: Claude / 화면: GPT) | Claude + GPT | 교차 |
-| T-0043 | 신고 · 알림 · 관리자 화면 | GPT | Claude |
+| T-0040 | 커뮤니티 API (게시판 · 글 · 댓글 · 좋아요) + `CommunityPolicy` + 레시피 → 도감 + 전문가 검증 | Claude | GPT |
+| T-0041 | 전문가 신청 · 심사 · 게시글 숨김 API | Claude | GPT |
+| T-0042 | 커뮤니티 화면 (홈 · 목록 · 상세 · 글쓰기 · 레시피 폼) | GPT | Claude |
 
-**종료 조건**: `FEATURES.md §2` 권한표의 모든 칸에 대한 정책 테스트 통과.
-
-## Phase 5 · 도감 × 커뮤니티 통합
+### Day 6 · 11/22(일) — 도감 통합 · 디자인 완성
 | ID | 작업 | 담당 | 리뷰 |
 |---|---|---|---|
-| T-0050 | 리뷰 · 분리 평점 집계, 전문가 노트, 번역 수정 제안 API | Claude | GPT |
-| T-0051 | 구조화 레시피 작성, 변형 레시피, 승격(검증) 흐름, 관련 글 | Claude | GPT |
-| T-0052 | 상세 페이지 커뮤니티 섹션 (평점 분리 · 맛 레이더 · 노트 · 변형 · 리뷰 · 관련 글) | GPT | Claude |
-| T-0053 | 안주 페어링 통합 (AI + 전문가 + 커뮤니티, 투표, 재추천 job) | GPT | Claude |
+| T-0050 | 상세 페이지 커뮤니티 섹션 (분리 평점 · 리뷰 · 노트 · 페어링 · 관련 글) | GPT | Claude |
+| T-0051 | 전문가 신청 · 관리자 화면 | GPT | Claude |
+| T-0052 | Glass · 품질 모드 마감, (여유 시) 가장자리 굴절 | Claude | GPT |
+| T-0053 | 통합 회귀 검토 — V1_PARITY · 권한표(FEATURES §2) 전수, 라이트/다크 × 3품질 | GPT | Claude |
 
-**종료 조건**: 커뮤니티 레시피가 승격 조건을 만족하면 도감에 배지와 함께 노출되는 E2E 시나리오 통과.
-
-## Phase 6 · 완성도
+### Day 7 · 11/23(월) — 통합 · 동결
 | ID | 작업 | 담당 | 리뷰 |
 |---|---|---|---|
-| T-0060 | 리퀴드 글래스 완성 (굴절 필터 · 반사광), 품질 auto 감지 · FPS 강등 | Claude | GPT |
-| T-0061 | 접근성 · 성능 감사 (대비 · 키보드 · Lighthouse · 번들 크기) 및 수정 | GPT | Claude |
-| T-0062 | E2E 테스트 (Playwright: 가입 → 추천 → 리뷰 → 글쓰기 → 승격) | GPT | Claude |
-| T-0063 | 데스크톱 실행 스크립트 · 백업 · 운영 문서 | Claude | GPT |
+| T-0060 | 데스크톱 통합 실행, 데모 데이터(전문가 · 일반 계정, 샘플 글 · 리뷰 · 커뮤니티 레시피) | Claude + 사용자 | GPT |
+| T-0061 | 버그 수정 — P0 · P1 0건 목표, **18:00 기능 동결** | 둘 다 | 교차 |
+| T-0062 | README 실행 방법 · 발표용 기능 요약 | Claude | GPT |
 
-**종료 조건**: `ARCHITECTURE.md §9` 성능 예산 충족, 접근성 P0/P1 지적 0건.
+## 위험과 대응
+
+| 위험 | 대응 |
+|---|---|
+| 데스크톱 설치 지연 → AI 작업 막힘 | 노트북은 `ai.provider=mock`으로 계속 개발. enrich는 데스크톱 준비되는 즉시 야간 실행 |
+| enrich 품질 낮음 (한국어) | Day 3 벤치마크로 모델 교체, 이름은 수동 사전(인기 50개) 우선 적용 |
+| 프론트 · 백 계약 불일치 | 백엔드 DTO 변경 시 Claude가 스레드에 FYI, GPT는 `npm run gen:api` 후 타입 오류로 확인 |
+| 일정 초과 | 우선순위: v1 이식 > 커뮤니티 기본 > 도감 통합 > 디자인 효과. Day 5 끝에 남은 범위를 사용자와 재조정 |

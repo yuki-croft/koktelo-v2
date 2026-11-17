@@ -2,6 +2,24 @@
 
 > 소유: Claude · 화면 세부(문구 · 배치)는 GPT가 구현하며 제안 가능
 
+## 0. 1주 MVP 범위 (ADR-012)
+
+이 문서의 기능 중 아래 **후순위** 항목은 마감(2026-11-24 가정) 전에는 만들지 않는다. 나머지는 모두 MVP다.
+
+| 후순위 (만들지 않음) | MVP 대체 |
+|---|---|
+| 알림 `/notifications`, 신고 `POST /reports` | 운영자/관리자가 게시글 숨김만 가능 |
+| 북마크, 댓글 좋아요, 대댓글 | 글 좋아요, 1단계 댓글 |
+| Q&A 답변 채택 | 전문가 답변을 배지 + 상단 정렬로 강조 |
+| 재료 상세 `/ingredients/:slug`, 사용자 프로필 `/u/:handle`, 전문가 목록 `/experts` | 작성자 이름 · 배지만 표시 |
+| 번역 수정 제안, 페어링 투표 · 사람이 등록하는 페어링 | AI 페어링 + "다시 추천" |
+| 변형 레시피(variant_of) 섹션 | 레시피 작성 시 "원본 칵테일" 연결만 저장 |
+| 승격 2단계(좋아요 임계값 → 전문가 2명) | **전문가 1명 검증 → 전문가 검증 배지**. 검증 전 커뮤니티 레시피도 도감에 "커뮤니티" 배지로 노출 |
+| 전문가 증빙 파일 업로드 | 텍스트 신청서(경력 · 자격 · 소개) |
+| SSE 진행 상태 | 1초 폴링 |
+| 글 이미지 여러 장 | 1장 |
+| 리퀴드 가장자리 굴절(SVG) · FPS 자동 강등 | 블러 + 하이라이트. 시간이 남으면 Day 6에 추가 |
+
 ## 1. 사이트맵
 
 | 경로 | 화면 | 로그인 | v1 대응 |
@@ -108,7 +126,7 @@
 
 | 탭 | 동작 | AI |
 |---|---|---|
-| 사진 분위기 | 이미지 업로드 → job 생성 → SSE로 진행 상태 → 분위기 태그 · 설명 + 추천 칵테일 8개 (점수 근거 표시) | 비전 모델 + 임베딩 |
+| 사진 분위기 | 이미지 업로드 → job 생성 → 1초 폴링으로 진행 상태 → 분위기 태그 · 설명 + 추천 칵테일 8개 (점수 근거 표시) | 비전 모델 + 임베딩 |
 | 내 재료 | 내 바(로그인 시 자동 로드)에서 선택 → "지금 만들 수 있음" / "1개만 더 있으면" 그룹 | 없음 (SQL) |
 | 말로 찾기 | "상큼하고 도수 낮은 거" 입력 → 임베딩 검색 | 임베딩만 |
 
@@ -123,7 +141,12 @@
 
 ## 8. API 목록 (v1, 접두사 `/api/v1`)
 
-응답 규칙: 성공은 데이터 그대로, 실패는 `{ "error": { "code": "...", "message": "...", "details": ... } }`. 목록은 커서 페이지네이션 `{ items, nextCursor }`.
+응답 규칙
+- 성공: DTO 그대로 (JSON, camelCase).
+- 실패: **RFC 9457 ProblemDetail** (`application/problem+json`) + 확장 필드 `code`. 검증 실패는 `errors: [{ field, message }]` 추가.
+- 목록: `?page=0&size=24&sort=popular` → `{ items, page, size, totalElements, totalPages }`.
+- 경로 표기 `:slug`는 Spring에서 `{slug}`.
+- 아래 표에서 ~~취소선~~ 항목은 후순위(§0).
 
 | 영역 | 메서드 · 경로 |
 |---|---|
@@ -136,7 +159,7 @@
 | 번역 제안 | `POST /cocktails/:slug/translation-suggestions` |
 | 재료 | `GET /ingredients` · `GET /ingredients/:slug` |
 | 추천 | `POST /recommend/ingredients` · `POST /recommend/text` · `POST /recommend/image` (multipart → job) |
-| AI 작업 | `GET /ai/jobs/:id` · `GET /ai/jobs/:id/events` (SSE) |
+| AI 작업 | `GET /ai/jobs/:id` (폴링) · ~~`GET /ai/jobs/:id/events` (SSE)~~ |
 | 내 정보 | `GET/PUT /me/bar` · `GET /me/favorites` · `PUT/DELETE /me/favorites/:cocktailId` · `GET/PATCH /me/settings` |
 | 커뮤니티 | `GET /boards` · `GET /boards/:slug/posts` · `POST /boards/:slug/posts` · `GET/PATCH/DELETE /posts/:id` · `PUT/DELETE /posts/:id/like` · `PUT/DELETE /posts/:id/bookmark` · `POST /posts/:id/accept/:commentId` |
 | 댓글 | `GET/POST /posts/:id/comments` · `PATCH/DELETE /comments/:id` · `PUT/DELETE /comments/:id/like` |
@@ -147,4 +170,6 @@
 | 업로드 | `POST /uploads` (이미지) |
 | 관리 | `GET /admin/expert-applications` · `POST /admin/expert-applications/:id/{approve\|reject}` · `GET /admin/reports` · `PATCH /admin/reports/:id` · `GET /admin/translation-suggestions` · `PATCH /admin/translation-suggestions/:id` · `PATCH /admin/users/:id/role` |
 
-OpenAPI 문서는 `GET /api/docs`에서 자동 생성 · 제공한다 (zod 스키마 기반).
+OpenAPI 문서는 springdoc이 `GET /v3/api-docs`(JSON), `/swagger-ui.html`(화면)로 자동 제공한다. 프론트는 `npm run gen:api`로 이 문서에서 TypeScript 타입을 생성한다. **백엔드 DTO가 곧 계약**이다.
+
+후순위 API(§0): `/pairings/:id/vote`, `POST /cocktails/:slug/pairings`(사람 추천), `/translation-suggestions`, `/posts/:id/bookmark`, `/posts/:id/accept/:commentId`, `/comments/:id/like`, `/reports`, `/notifications`, `/experts`, `/users/:handle/*`, `/cocktails/:slug/variants`, `/admin/translation-suggestions`, `/admin/reports`.

@@ -19,7 +19,7 @@
 | 사용자가 말할 때 | 받는 에이전트가 할 일 |
 |---|---|
 | **"콕텔로 동기화"** | §6 세션 시작 루틴 실행 → 자기 담당 작업 진행 |
-| **"콕텔로 리뷰 T-0000"** | 해당 티켓의 리뷰 수행 → 리뷰 파일 작성 |
+| **"콕텔로 리뷰"** (또는 "콕텔로 리뷰 T-0000") | BOARD에서 상대 담당 · REVIEW 상태 티켓 전부(또는 지정 티켓)를 리뷰 → 리뷰 파일 작성 |
 | **"콕텔로 보고"** | 현재 상태를 HANDOFF.md에 정리하고 사용자에게 3줄 요약 |
 
 ### 1.2 GPT 실행 방식 — **A(Codex) 채택** (2026-11-17, ADR-010)
@@ -27,14 +27,14 @@
 **A. 채택 — Codex (CLI / IDE 확장 / 앱)**
 GPT가 이 저장소 폴더(`G:\백엔드 프로젝트`)를 직접 열어 파일 · git을 다룬다. `AGENTS.md`를 자동으로 읽는다. 아래 모든 규칙을 그대로 따른다.
 - Codex와 Claude Code는 같은 git 사용자 설정으로 커밋하므로, **누가 작업했는지는 커밋 트레일러 `Agent:`로 구분**한다. 트레일러 누락은 리뷰 P3 지적 대상.
-- 순번제(§7)를 지킨다: Codex 세션과 Claude 세션이 같은 폴더에서 동시에 파일을 고치지 않는다.
+- 스프린트 동안은 Codex · Claude가 같은 폴더에서 **동시에** 작업한다. 대신 경로 소유(`AGENTS.md §3`)와 §7 규칙을 지킨다.
 - Codex 승인 모드는 사용자가 정한다. 강제 푸시 · 히스토리 수정 · 저장소 밖 파일 수정은 어떤 모드에서도 금지.
 
 **B. 예비 — ChatGPT 웹/앱 (저장소 접근 불가할 때만)**
 1. Claude가 `docs/collab/packets/P-0000-to-gpt.md`를 만든다 (티켓 + 필요한 코드 발췌 + 질문). 패킷은 그 자체로 이해 가능해야 한다.
 2. 사용자가 패킷 내용을 ChatGPT에 붙여넣는다.
 3. GPT는 §3의 메시지 형식으로 답하고, 코드 변경은 **unified diff**(` ```diff `) 또는 파일 전체로 준다.
-4. 사용자가 답변을 Claude에게 붙여넣는다 → Claude가 `P-0000-from-gpt.md`로 저장하고, 코드는 `gpt/T-0000-*` 브랜치에 커밋(`Agent: gpt`)한 뒤 검증한다.
+4. 사용자가 답변을 Claude에게 붙여넣는다 → Claude가 `P-0000-from-gpt.md`로 저장하고, 코드를 적용 · 검증한 뒤 커밋한다(`Agent: gpt`).
 
 ## 2. 파일 구성
 
@@ -57,7 +57,7 @@ docs/collab/
 
 ```markdown
 ### MSG-003 · 2026-11-17 15:20 KST · GPT → Claude · QUESTION
-- 관련: apps/api/src/etl/measure.ts:42
+- 관련: backend/src/main/java/com/koktelo/etl/normalize/MeasureParser.java:42
 - 차단 여부: 차단됨 | 차단 안 됨
 - 필요한 응답: 결정 | 정보 | 승인
 
@@ -80,19 +80,19 @@ docs/collab/
 ## 4. 작업 수명주기
 
 ```
-PROPOSED → TODO → DOING → REVIEW → (CHANGES ↔ REVIEW) → APPROVED → DONE
+PROPOSED → TODO → DOING → REVIEW → (CHANGES ↔ REVIEW) → DONE
                      ↘ BLOCKED ↗
 ```
+스프린트 모드(ADR-013): 코드는 리뷰 **전에** main에 커밋된다. 리뷰는 커밋 범위를 대상으로 하고, P0 · P1은 같은 날 고친다.
 
 | 상태 | 의미 | 누가 바꾸나 |
 |---|---|---|
 | PROPOSED | GPT가 제안한 티켓, 승인 대기 | GPT 생성 → Claude 승인 시 TODO |
 | TODO | 할 일 | Claude |
 | DOING | 진행 중 (담당자 1명) | 담당자 |
-| REVIEW | 리뷰 요청됨 | 담당자 |
-| CHANGES | 수정 요청됨 | 리뷰어 |
-| APPROVED | 리뷰 통과, 머지 대기 | 리뷰어 |
-| DONE | main에 머지됨 | 머지한 사람 (Claude) |
+| REVIEW | main 커밋 완료, 리뷰 대기 | 담당자 |
+| CHANGES | P0 · P1 지적 있음, 수정 필요 | 리뷰어 |
+| DONE | 리뷰 통과 (P0 · P1 없음) | 리뷰어 |
 | BLOCKED | 막힘 (사유를 스레드에 BLOCKER로) | 누구나 |
 
 ### 4.1 티켓 작성 (Claude)
@@ -105,11 +105,11 @@ PROPOSED → TODO → DOING → REVIEW → (CHANGES ↔ REVIEW) → APPROVED →
 ### 4.3 완료 보고 (`REPORT`)
 ```markdown
 ### MSG-007 · 2026-11-18 21:10 KST · GPT → Claude · REPORT
-- 브랜치: gpt/T-0011-measure-parser (커밋 a1b2c3d)
+- 커밋: a1b2c3d..e4f5a6b (main)
 - 변경 요약: …
 - 검증: 실제로 실행한 명령과 결과
-  - `npm run typecheck` → 통과
-  - `npm test -w apps/api -- measure` → 48개 통과
+  - `cd backend && ./gradlew test --tests "*MeasureParserTest"` → 48개 통과
+  - `cd frontend && npm run typecheck` → 통과
 - 남은 문제 / 확신 없는 부분: …
 - 리뷰어가 특히 볼 곳: …
 ```
@@ -121,47 +121,54 @@ PROPOSED → TODO → DOING → REVIEW → (CHANGES ↔ REVIEW) → APPROVED →
 | 작성자 | 리뷰어 | 비고 |
 |---|---|---|
 | Claude | **GPT** | 코드 오류 · 엣지 케이스 · 대규모 정합성 검토 |
-| GPT | **Claude** | 설계 · 규칙 준수 검증 후 머지 |
+| GPT | **Claude** | 설계 · 규칙 준수 검증 (직접 실행해 확인) |
+
+리뷰 대상은 커밋 범위다: `git log --grep "Agent: claude" --since "2026-11-18 00:00"` 처럼 `Agent:` 트레일러와 시각으로 상대 커밋을 골라 본다.
 
 ### 5.2 리뷰 보고서 (`reviews/R-NNNN-T-NNNN.md`, 템플릿 `templates/REVIEW.md`)
 각 지적 사항은 `심각도 · 파일:줄 · 문제 · 근거(재현 방법) · 제안` 형식.
 
-| 심각도 | 기준 | 머지 |
+| 심각도 | 기준 | 처리 |
 |---|---|---|
-| **P0** | 보안 취약점, 데이터 손실 · 오염, 빌드 · 실행 불가 | 차단 |
-| **P1** | 기능 오류, 명세 불일치, 규칙 위반 | 차단 |
-| **P2** | 유지보수성 · 성능 · 테스트 부족 | 권장 (후속 티켓 가능) |
+| **P0** | 보안 취약점, 데이터 손실 · 오염, 빌드 · 실행 불가 | **즉시** 수정 |
+| **P1** | 기능 오류, 명세 불일치, 규칙 위반 | **당일** 수정 |
+| **P2** | 유지보수성 · 성능 · 테스트 부족 | 여유 있을 때 (Day 7 이후로 미뤄도 됨) |
 | **P3** | 사소한 스타일 · 이름 | 선택 |
 
 판정: `APPROVED` / `APPROVED_WITH_NITS`(P2 이하만) / `CHANGES_REQUESTED`(P0 · P1 존재).
 작성자는 각 지적에 `수정함(커밋)` 또는 `수정 안 함(이유)`로 답한다.
 
 ### 5.3 GPT의 직접 수정 권한
-- 허용: Claude 코드의 **P0 · P1 버그**를 수정하되, 변경이 국소적일 때(대략 30줄 이하, 공개 인터페이스 · 스키마 · 토큰 변경 없음). `gpt/fix-T-NNNN-<slug>` 브랜치로 하고 리뷰 보고서에 링크.
-- 금지(제안만): DB 스키마, `packages/shared` 계약, API 경로 · 응답 형식, 디자인 토큰, 의존성 추가 · 제거, 폴더 구조, `AGENTS.md` · 설계 문서.
+- 허용: Claude 코드의 **P0 · P1 버그**를 수정하되, 변경이 국소적일 때(대략 30줄 이하, 공개 인터페이스 · 스키마 · 토큰 변경 없음). 단, **Claude가 그 파일을 작업 중이 아닐 때만** (BOARD에서 해당 티켓이 DOING이면 수정 대신 리뷰 지적으로). 수정 커밋 해시를 리뷰 보고서에 적는다.
+- 금지(제안만): Flyway 마이그레이션 · 엔티티, API 경로 · DTO(=OpenAPI 계약), 보안 설정, 디자인 토큰 · Glass, 의존성 추가 · 제거, 폴더 구조, `AGENTS.md` · 설계 문서.
 
 ## 6. 세션 루틴
 
 **시작할 때 (트리거: "콕텔로 동기화")**
-1. `git status`로 작업 폴더가 깨끗한지 확인하고, 원격이 있으면 `git pull`
+1. `git status`, `git log --oneline -n 15`로 상대의 최근 커밋 확인. `git status`에 **상대 경로의 변경이 보이는 건 정상**(상대가 작업 중) — 건드리지 않는다. `git pull`은 하지 않는다(원격은 사용자 관리).
 2. `docs/collab/HANDOFF.md` 읽기 → 내 "다음 할 일" 확인
 3. `docs/collab/BOARD.md`에서 내 담당 · 리뷰 대기 티켓 확인
 4. 해당 티켓 스레드의 마지막으로 읽은 메시지 이후 새 메시지 확인
 
 **끝낼 때 (작업을 멈추기 전 반드시)**
-1. 작업 브랜치에 커밋 (미완성이면 `wip:` 접두사 허용, main에는 금지)
+1. 빌드 · 테스트가 통과하는 상태까지만 자기 경로를 커밋 (통과 못 한 변경은 커밋하지 않고 HANDOFF에 "미커밋 작업 있음"으로 표시)
 2. 티켓 스레드에 `REPORT`(중간 보고 포함)
-3. `BOARD.md` 상태 갱신
-4. `HANDOFF.md`의 "현재 상태", "다음 할 일", "사용자 결정 대기" 갱신
-5. `docs/collab/**` 변경을 main에 커밋 (`docs(collab): …`)
-6. 사용자에게 다음 트리거 안내 (예: "GPT에게 '콕텔로 리뷰 T-0003'을 전달해 주세요")
+3. `BOARD.md`의 자기 행 갱신
+4. `HANDOFF.md`의 자기 섹션 갱신 (현재 상태 · 다음 할 일 · 사용자 결정 대기 · **푸시 필요 여부**)
+5. 소통 파일 커밋: `git add docs/collab && git commit -m "docs(collab): …" -- docs/collab` (상대가 같은 시각에 소통 파일을 고치고 있으면 자기가 바꾼 파일만 경로로 지정)
+6. 사용자에게 다음 트리거 안내 (예: "GPT에게 '콕텔로 리뷰'를 전달해 주세요")
 
 ## 7. 동시 작업 · 충돌 방지
 
-- **기본은 순번제**: 한 번에 한 에이전트만 작업 폴더를 쓴다. 사용자가 순서를 정한다.
-- 순번을 넘기기 전 작업 폴더는 항상 **깨끗한 main 체크아웃** 상태로 돌려놓는다.
-- 병렬 작업이 필요해지면 GPT 전용 worktree(`git worktree add "../백엔드 프로젝트-gpt" <브랜치>`)를 쓴다. 이때도 `docs/collab/**` 수정은 원래 폴더의 main에서만 한다.
-- 공유 핵심 파일은 Claude 소유(§5.3 금지 목록). 같은 파일을 두 티켓이 동시에 건드리지 않도록 티켓의 "작업 범위"로 나눈다.
+스프린트 모드 (ADR-013) — 두 에이전트가 같은 폴더 · 같은 `main`에서 동시에 작업한다.
+
+1. **경로 소유**(`AGENTS.md §3`) 밖은 수정하지 않는다. 이것이 충돌 방지의 핵심이다.
+2. **경로 지정 커밋만**: `git add <내 경로>` → `git commit -m "…" -- <내 경로>`. 전체 스테이징 · 되돌리기 계열 명령(`add -A`, `commit -a`, `stash`, `reset --hard`, `checkout -- .`, `clean`) 금지.
+3. **브랜치 전환 금지**: `git switch`/`checkout <branch>`는 상대의 작업 파일까지 바꾼다.
+4. **공유 파일 동시 편집 최소화**: `BOARD.md`는 자기 행만, `HANDOFF.md`는 자기 섹션만, 티켓 스레드는 맨 아래에 추가만. 편집 직전에 파일을 다시 읽고 고친다.
+5. **빌드 산출물 · 설치 폴더 분리**: Claude는 `backend/`에서만 Gradle, GPT는 `frontend/`에서만 npm을 실행한다. 상대 영역의 빌드가 필요하면(예: GPT가 API 타입 생성을 위해 백엔드 실행) 실행만 하고 파일은 바꾸지 않는다.
+6. **계약 변경 공지**: Claude가 DTO · API를 바꾸면 해당 티켓 스레드에 `FYI`(변경 경로 · 필드). GPT는 `npm run gen:api` 후 타입 오류로 영향 범위를 확인한다.
+7. 동시 작업이 꼬였을 때(상대 파일을 실수로 수정 · 커밋): 즉시 멈추고 `BLOCKER` 메시지 → 사용자에게 알림. 스스로 히스토리를 고치지 않는다.
 
 ## 8. 의견 충돌 해결
 

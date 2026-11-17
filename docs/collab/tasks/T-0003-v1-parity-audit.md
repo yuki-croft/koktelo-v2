@@ -5,15 +5,14 @@ kind: research
 owner: gpt
 reviewer: claude
 status: TODO
-phase: 0
-branch: gpt/T-0003-v1-parity-audit
+phase: Day 1
 created: 2026-11-17
 ---
 
 # T-0003 · v1 기능 · 엣지 케이스 전수 조사
 
 ## 목표
-v1의 모든 동작을 빠짐없이 목록화해 v2 이식 체크리스트(`docs/V1_PARITY.md`)를 만든다. Phase 3 종료 조건이 이 체크리스트 100% 충족이다.
+v1의 모든 동작을 빠짐없이 목록화해 v2 이식 체크리스트(`docs/V1_PARITY.md`)를 만든다. **Day 4 끝 점검 기준**이 이 체크리스트 100% 충족이다. GPT가 Day 3~4에 만들 화면(T-0024, T-0032)의 문구 · 동작 기준으로도 쓴다.
 
 ## 작업 범위 (수정 허용 경로)
 - 쓰기: `docs/V1_PARITY.md`(신규), 이 티켓의 스레드
@@ -29,6 +28,6 @@ v1의 모든 동작을 빠짐없이 목록화해 v2 이식 체크리스트(`docs
 ## 완료 조건
 - [ ] `docs/V1_PARITY.md` 작성 (항목 수, 화면별 요약 포함)
 - [ ] "대응 없음" 항목 목록을 스레드 REPORT에 따로 정리
-- [ ] 브랜치 커밋 후 BOARD.md 상태 REVIEW
+- [ ] `docs/V1_PARITY.md`만 경로 지정 커밋 (`Task: T-0003`, `Agent: gpt`) 후 BOARD.md 이 행을 REVIEW로
 
 ## 스레드

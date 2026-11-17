@@ -4,6 +4,13 @@ node_modules/
 # build output
 dist/
 build/
+.gradle/
+out/
+bin/
+
+# Spring 로컬 설정 (비밀값) — *.example만 커밋
+application-local.yml
+application-local.properties
 .vite/
 *.tsbuildinfo
 coverage/

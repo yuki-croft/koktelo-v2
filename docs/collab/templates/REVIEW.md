@@ -18,7 +18,7 @@ verdict: APPROVED | APPROVED_WITH_NITS | CHANGES_REQUESTED
 
 ## 지적 사항
 
-### F1 · P1 · `apps/api/src/...:42`
+### F1 · P1 · `backend/src/main/java/com/koktelo/...:42`
 - **문제**:
 - **근거 / 재현**:
 - **제안**:

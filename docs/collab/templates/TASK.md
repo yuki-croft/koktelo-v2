@@ -16,7 +16,7 @@ created: YYYY-MM-DD
 <무엇을 왜. 2~4줄>
 
 ## 작업 범위 (수정 허용 경로)
-- `apps/...`
+- `backend/...` 또는 `frontend/...`
 - (이 목록 밖 파일은 수정 금지. 필요하면 스레드에 QUESTION)
 
 ## 하지 말 것

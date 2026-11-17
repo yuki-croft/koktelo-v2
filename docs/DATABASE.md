@@ -1,11 +1,23 @@
 # 데이터베이스 설계
 
-> 소유: Claude · PostgreSQL 17 + Prisma
-> 스키마 변경은 **Claude 승인 필수** (GPT는 티켓 스레드에 제안). 실제 정의는 `apps/api/prisma/schema.prisma`가 기준이며, 이 문서는 설계 의도를 설명한다.
+> 소유: Claude · PostgreSQL 17 + Flyway + Spring Data JPA
+> 스키마 변경은 **Claude 승인 필수** (GPT는 티켓 스레드에 제안). 실제 정의는 `backend/src/main/resources/db/migration/V*__*.sql`이 기준이며, 이 문서는 설계 의도를 설명한다.
+
+## 1주 MVP 범위 (V1 마이그레이션)
+
+| 포함 | 후순위 (해당 기능 착수 시 새 마이그레이션) |
+|---|---|
+| users, expert_profiles, expert_applications | sessions(현재 서버 메모리 세션), notifications, reports |
+| categories, glasses, ingredients, ingredient_aliases, cocktails, cocktail_ingredients, tags, cocktail_tags | post_bookmarks, comment_likes, post_media(다중 이미지) |
+| meals, food_pairings, cocktail_reviews, cocktail_notes | translation_suggestions, ai_jobs(현재 메모리) |
+| boards, posts, post_cocktails, comments, post_likes | `cocktails.variant_of_id` 활용 화면, `view_count` 집계 |
+| favorites, user_bar_ingredients, media, ai_cache, etl_runs | |
+
+MVP 단순화: 커뮤니티 레시피 승격은 **전문가 1명 검증 → `expert_verified`** (좋아요 임계값 단계 생략), 댓글은 대댓글 없이 1단계, 게시글 이미지는 1장(`posts.image_media_id`).
 
 ## 공통 규칙
 
-- PK: `id uuid` (UUIDv7 권장). 외부 데이터는 별도 `external_id`(유니크)로 연결.
+- PK: `id uuid` (Hibernate `GenerationType.UUID`). 외부 데이터는 별도 `external_id`(유니크)로 연결.
 - 모든 테이블: `created_at`, `updated_at`. 사용자 작성물은 `deleted_at`(소프트 삭제).
 - URL에 쓰는 엔티티는 `slug`(유니크, 영문 소문자-하이픈).
 - 한국어/영문 병기 컬럼은 `*_en`, `*_ko`. 기계 생성 값은 `*_status`(`machine` | `reviewed`).
@@ -19,7 +31,6 @@
 erDiagram
   users ||--o| expert_profiles : has
   users ||--o{ expert_applications : submits
-  users ||--o{ sessions : has
   users ||--o{ favorites : marks
   users ||--o{ user_bar_ingredients : owns
   users ||--o{ posts : writes
@@ -53,7 +64,7 @@ erDiagram
 |---|---|---|
 | id | uuid PK | |
 | email | text unique | 소문자 정규화 |
-| password_hash | text | argon2id |
+| password_hash | text | BCrypt (`{bcrypt}` 접두사) |
 | handle | text unique | `@handle`, 프로필 URL |
 | display_name | text | |
 | avatar_media_id | uuid FK→media null | |
@@ -63,7 +74,7 @@ erDiagram
 | quality_pref | enum `auto` `liquid` `standard` `lite` | 기본 `auto` |
 | deleted_at | timestamptz null | 탈퇴 |
 
-**sessions** — `id(text, 랜덤 토큰 해시)`, `user_id`, `expires_at`, `user_agent`, `created_at`. 만료 세션은 주기적으로 삭제.
+**sessions** (후순위) — MVP는 Spring Security 서버 메모리 세션을 쓴다. 재시작 후에도 로그인을 유지해야 하면 `spring-session-jdbc` 표준 테이블을 추가한다.
 
 **expert_profiles** (전문가 승인 시 생성)
 | 컬럼 | 비고 |
