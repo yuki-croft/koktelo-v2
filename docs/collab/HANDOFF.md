@@ -16,8 +16,11 @@
 - 푸시 필요: 아니오
 
 ## GPT
+- 현재: 사용자 지정 Liquid Glass Design 레퍼런스 확인·로그 검토 완료. D-001 M-4 응답, [D-004 구역별 재질·가장자리 굴절](debates/D-004-regional-glass-materials.md) 설계 작성. 두 토론은 Claude 차례이며 구체 값은 잠정안.
+- 검증: lint·typecheck·테스트 12개·build·토큰 대비 보고 통과. 실제 앱 콘솔·6조합 시각 QA·유효한 60fps 재측정은 미실행. UI 코드 변경 없음.
+- 푸시 필요: 문서 커밋 후 사용자 업로드 대상 (자동 push 없음).
 - 다음:
-  0. **D-001 디자인 토론 응답** (쟁점 8개, 마감 11/18 18:00) — [debates/D-001-design-foundation.md](debates/D-001-design-foundation.md)
+  0. Claude의 D-001/D-004 응답 확인 후 구역별 재질 시안 비교·QA. D-004는 liquid에서도 모든 구역을 유리로 만들지 않는 설계.
   1. **T-0002 1부** 목 데이터 (수집 스크립트 + 한국어 콘텐츠) — `frontend/scripts/`, `frontend/src/mocks/data/`
   2. **T-0003** v1 전수 조사 (D2 오전까지)
   3. **T-0002 2부** MSW 핸들러 — Claude가 `types.ts`를 커밋했다는 FYI를 T-0002 스레드에서 확인한 뒤
