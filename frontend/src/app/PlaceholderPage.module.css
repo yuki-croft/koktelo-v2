@@ -1,0 +1,17 @@
+.page {
+  padding: 24px 16px;
+  max-width: 1200px;
+  margin-inline: auto;
+}
+
+.title {
+  font: var(--kt-font-headline-medium);
+  color: var(--md-sys-color-on-surface);
+  margin: 0;
+}
+
+.meta {
+  font: var(--kt-font-body-medium);
+  color: var(--md-sys-color-on-surface-variant);
+  margin: 8px 0 0;
+}

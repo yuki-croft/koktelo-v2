@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="칵테일 도감 · 추천 · 커뮤니티, 콕텔로" />
+    <title>콕텔로</title>
+    <!--
+      화면 깜빡임 방지: React보다 먼저 data-theme · data-quality를 정한다.
+      자동 품질 규칙은 src/design-system/quality/detect.ts와 같아야 한다 (DESIGN_SYSTEM §8, D-001 #8 잠정안).
+      저장 키는 src/design-system/theme/storage.ts의 STORAGE_KEYS와 같다.
+    -->
+    <script>
+      ;(function () {
+        var root = document.documentElement
+        var nav = navigator
+        function read(key) {
+          try {
+            return localStorage.getItem(key)
+          } catch (e) {
+            return null
+          }
+        }
+        function mq(query) {
+          return !!(window.matchMedia && window.matchMedia(query).matches)
+        }
+        var theme = read('kt.theme')
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = mq('(prefers-color-scheme: dark)') ? 'dark' : 'light'
+        }
+        var quality = read('kt.quality')
+        if (quality !== 'liquid' && quality !== 'standard' && quality !== 'lite') {
+          var uad = nav.userAgentData
+          var chromiumDesktop =
+            !!uad &&
+            uad.mobile === false &&
+            uad.brands.some(function (b) {
+              return b.brand === 'Chromium'
+            })
+          if (mq('(prefers-reduced-transparency: reduce)')) quality = 'lite'
+          else if ((nav.deviceMemory && nav.deviceMemory <= 4) || (nav.hardwareConcurrency && nav.hardwareConcurrency <= 4)) quality = 'lite'
+          else if (mq('(prefers-reduced-motion: reduce)')) quality = 'standard'
+          else if (chromiumDesktop) quality = 'liquid'
+          else quality = 'standard'
+        }
+        root.dataset.theme = theme
+        root.dataset.quality = quality
+        var scheme = read('kt.scheme') // D-001 비교용 (/dev/style)
+        if (scheme) root.dataset.scheme = scheme
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>콕텔로를 보려면 JavaScript를 켜 주세요.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

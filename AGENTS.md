@@ -73,7 +73,7 @@
 | 경로 | 소유 |
 |---|---|
 | `frontend/package.json` · `package-lock.json` · `vite.config.ts` · `tsconfig*.json` · `eslint.config.js` · `index.html` | Claude — 의존성 · 스크립트 추가는 스레드에 `REQUEST` (Claude가 설치) |
-| `frontend/src/app/**` (라우터 · 프로바이더 · 앱 셸 · 레이아웃) | Claude |
+| `frontend/src/app/**` (라우터 · 프로바이더 · 앱 셸 · 레이아웃) | Claude — 예외: `router.tsx`에서 **자기 화면의 자리표시 한 줄**을 `lazy: page(() => import(...))`로 바꾸는 것은 담당자가 직접 |
 | `frontend/src/design-system/{tokens,theme,quality,glass,motion}/**` | Claude |
 | `frontend/src/design-system/components/**` | GPT |
 | `frontend/src/shared/api/**` (계약 `types.ts` · `client.ts`) | Claude |
