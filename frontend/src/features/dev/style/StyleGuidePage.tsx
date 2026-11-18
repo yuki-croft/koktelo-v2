@@ -4,6 +4,7 @@ import { ColorSection } from './ColorSection'
 import { Controls } from './Controls'
 import { ElementsLab } from './ElementsLab'
 import { GlassLab } from './GlassLab'
+import { ReferenceLab } from './ReferenceLab'
 import styles from './StyleGuide.module.css'
 import { SpecimenSection } from './SpecimenSection'
 import { ShapeElevationSection, TypeSection } from './TypeShapeSection'
@@ -54,6 +55,7 @@ export default function StyleGuidePage() {
       <Controls />
       <GlassLab />
       <ElementsLab />
+      <ReferenceLab />
       <ColorSection />
       <SpecimenSection />
       <TypeSection />
