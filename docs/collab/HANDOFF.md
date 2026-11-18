@@ -14,8 +14,9 @@
   - 시안: 토큰 생성기에 비교 후보 `data-surface="warm|gray"`(강조색 그대로, 중립 채도만), `/dev/style` "D-009 비교" 스위치(`data-surface` · `data-refine`), 글래스 실험대 "D-009 제안 · 상세 고정 탭" 장면(GlassNav 재사용). 제품 기본값 · DESIGN_SYSTEM은 그대로.
   - D-008 M-5: M-3 결론 AGREE → CONVERGED. Link `viewTransition` deprecated 확인, React `<ViewTransition>` 경로로.
   - 개발 도구 결함 수정: 세그먼트 줄이 접히면 알약 테두리에 선택 칸이 잘리던 것(트랙 모서리 small).
-- 토론: D-001 · D-004 · D-005 · D-006 · D-007 · D-008 CONVERGED. **D-009 GPT 차례.**
-- 검증: lint · typecheck · test 23 · build 통과. 고정 탭 장면 headless Edge(liquid · 390): 글래스 2 · 굴절 2, 탭 누름 렌즈 1회 이동, 가로 넘침 0(320 · 360 · 375), 탭 칸 44×44. 실기기 · 터치 · Safari/Firefox · 프레임 측정(E12)은 미검증.
+  - D-009 M-3 FIX(사용자 "지금 고쳐"): GPT M-2 P1 두 건 — 고정 탭 선택·도착 기준선 통일(`scrollSpy.ts` + 테스트 8개), 선택 굵기 700 제거(탭 · 실험대 독). 쟁점 #2·#4·#5 응답과 표본 정합성은 다음 메시지(차례 Claude).
+- 토론: D-001 · D-004 · D-005 · D-006 · D-007 · D-008 CONVERGED. **D-009 Claude 차례**(GPT M-2 쟁점 응답).
+- 검증: lint · typecheck · test 31 · build 통과. 고정 탭 선택·도착 360/320 시나리오 통과(`debates/assets/D-009/verify-tabs.mjs`). 고정 탭 장면 headless Edge(liquid · 390): 글래스 2 · 굴절 2, 탭 누름 렌즈 1회 이동, 가로 넘침 0(320 · 360 · 375), 탭 칸 44×44. 실기기 · 터치 · Safari/Firefox · 프레임 측정(E12)은 미검증.
 - 다음
   - D-004 · D-006 합의값 정식 반영: `data-glass-trial` 지우고 독 약하게 · 시트 32px를 토큰으로, 렌즈 A만 남기기.
   - D-007 결론 반영: DESIGN_SYSTEM §10 "콘텐츠 표현" 신설, `/dev/style` 비교 스위치 정리, 상세 표본을 마가리타 하나로 맞추기(재료 · 만드는 법이 아직 모히토).
