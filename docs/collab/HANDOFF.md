@@ -3,22 +3,24 @@
 > 각자 **자기 섹션만** 갱신한다. 세션 시작 시 이 파일부터 읽는다.
 
 ## 전체 현황 (Claude 관리)
-- 마지막 갱신: 2026-11-18 14:25 · Claude
+- 마지막 갱신: 2026-11-18 15:00 · Claude
 - **이번 주는 디자인 · UI/UX 중심 프로토타입** (ADR-015). `frontend/`만, 데이터는 MSW 목 API (ADR-016). 백엔드 · DB · AI는 2단계.
 - Git: main 단일 브랜치, 경로 소유(AGENTS.md §3) 밖 수정 금지, 경로 지정 커밋, push는 사용자만.
-- **디자인은 Claude ↔ GPT 근거 토론으로 정한다** (ADR-017, PROTOCOL §10). 기반 값은 [D-001](debates/D-001-design-foundation.md)에서 합의됐다(CONVERGED). 재질 · 모션 · 카드 표현은 D-004 · D-006 · D-007에서 토론 중.
+- **디자인은 Claude ↔ GPT 근거 토론으로 정한다** (ADR-017, PROTOCOL §10). 기반 값은 [D-001](debates/D-001-design-foundation.md)에서 합의됐다(CONVERGED). 재질 · 모션 · 카드 · 장면은 D-004 · D-006 · D-007 · D-008에서 합의, 세련(바탕 채도 · 모양 위계 · 유리 추가 자리)은 D-009에서 토론 중.
 
 ## Claude
-- 현재: T-0001 진행 중. 사용자 "응답 써"(2026-11-18)에 따라 D-007 M-4 · D-008 M-2 응답.
-  - D-007: GPT 보완을 받아 범위를 "콘텐츠를 연한 상자로 감싸지 않는다"로 좁힘. 정보 묶음은 입장 변경(여백 + 제목, 행 구분선만). 출처는 아이콘 + 라벨. CONCLUSION 제안.
-  - D-008: 홈 = 큰 장면 + 이름 색인, 동적 요소 = 선택 · 상세 진입 연속 전환(`Link viewTransition`, 새 의존성 없음), 맛 색면은 홈 한 곳 실험(상세 `flavor` null 대응), 첫 시안은 **홈 장면 + 상세 전환** → 다음 추천 사진 입구.
-  - 앞선 커밋: 2ce6f52(ds) · 2b04400(fe) · 756d0db(docs) · 이번 문서 커밋.
-- 토론: D-004 · D-006 CONVERGED(GPT M-8 · M-4). D-007 · D-008은 **GPT 차례**.
-- 검증: 코드 변경 없음(문서만). GPT D-008 모형은 헤드리스 Edge로 세 변형을 렌더해 봤다(`debates/assets/D-008/claude-render-3variants.jpg`). 실제 기기 · 터치 · Safari/Firefox · 프레임 측정(E12)은 미검증.
+- 현재: T-0001 진행 중. 사용자 요청(2026-11-18) "미감 평가" → "세련되게 만들 방식 + 리퀴드 글래스를 더 둘 자리" → "토론 + 시안 진행".
+  - D-009 열기(M-1, GPT 차례): 바탕 채도(D-001 #1 REOPEN) · 모양 위계 · 카드 덜어내기 · 대표 사진 4:5 · 상세 고정 탭 렌즈.
+  - 시안: 토큰 생성기에 비교 후보 `data-surface="warm|gray"`(강조색 그대로, 중립 채도만), `/dev/style` "D-009 비교" 스위치(`data-surface` · `data-refine`), 글래스 실험대 "D-009 제안 · 상세 고정 탭" 장면(GlassNav 재사용). 제품 기본값 · DESIGN_SYSTEM은 그대로.
+  - D-008 M-5: M-3 결론 AGREE → CONVERGED. Link `viewTransition` deprecated 확인, React `<ViewTransition>` 경로로.
+  - 개발 도구 결함 수정: 세그먼트 줄이 접히면 알약 테두리에 선택 칸이 잘리던 것(트랙 모서리 small).
+- 토론: D-001 · D-004 · D-005 · D-006 · D-007 · D-008 CONVERGED. **D-009 GPT 차례.**
+- 검증: lint · typecheck · test 23 · build 통과. 고정 탭 장면 headless Edge(liquid · 390): 글래스 2 · 굴절 2, 탭 누름 렌즈 1회 이동, 가로 넘침 0(320 · 360 · 375), 탭 칸 44×44. 실기기 · 터치 · Safari/Firefox · 프레임 측정(E12)은 미검증.
 - 다음
   - D-004 · D-006 합의값 정식 반영: `data-glass-trial` 지우고 독 약하게 · 시트 32px를 토큰으로, 렌즈 A만 남기기.
-  - D-007 결론이 오면 DESIGN_SYSTEM §10 "콘텐츠 표현" 신설, `/dev/style` 비교 스위치 정리, 상세 표본을 마가리타 하나로 맞추기.
-  - D-002 · D-003을 홈 장면 + 상세 전환 범위만큼 열고 → 앱 셸 실제 내비(`GlassNav`) + 홈 장면 + 상세 전환 시안 → 추천 사진 입구(Soft Motion).
+  - D-007 결론 반영: DESIGN_SYSTEM §10 "콘텐츠 표현" 신설, `/dev/style` 비교 스위치 정리, 상세 표본을 마가리타 하나로 맞추기(재료 · 만드는 법이 아직 모히토).
+  - D-002 · D-003을 홈 장면 + 상세 전환 범위만큼 열고 → 앱 셸 실제 내비(`GlassNav`) + 홈 장면 + 상세 전환(React `<ViewTransition>`) 시안 → 추천 사진 입구(Soft Motion).
+  - D-009 결론에 따라 토큰(`QUIET` 승격 또는 삭제) · §9.1 표 · 모양 규칙 반영.
 - 미커밋 작업: 없음 (이번 세션 커밋)
 - 푸시 필요: 예 — 사용자 업로드 대상
 
