@@ -17,9 +17,13 @@ node frontend/scripts/build-ui-compare.mjs
 `frontend/`에서 비교 사이트 실행:
 
 ```powershell
-node node_modules/vite/bin/vite.js preview --outDir src/features/dev/gpt-compare/dist --host 127.0.0.1 --port 3002 --strictPort
+node node_modules/vite/bin/vite.js preview --outDir ../output/ui-compare/dist --host 127.0.0.1 --port 3002 --strictPort
 ```
 
 로컬 주소: http://127.0.0.1:3002/
+
+정적 산출물은 저장소 루트의 `output/ui-compare/dist/`에 둔다. `src/` 안에 빌드하면 전체 ESLint가 생성 JS를 검사하므로 사용하지 않는다.
+
+디자인 재평가(2026-11-19): A~D는 상태·재질 비교 표본으로 보존하며, 독창성을 입증한 최종 디자인 후보로 보지 않는다. 콘텐츠와의 관계 및 전환 구조를 먼저 설계하는 새 제안 기준은 `docs/collab/debates/assets/D-011/gpt-reference-study.md`에 기록했다.
 
 개발 중에는 기존 Vite 서버의 `/src/features/dev/gpt-compare/index.html`에서 HMR 사용 가능. 주 앱 라우터/진입점/의존성은 변경하지 않았다. 스타일은 비교용 잠정안이며 제품 기본 토큰을 확정하거나 변경하지 않는다. 사용자가 로컬 사이트만 사용하기로 선택했으므로 외부 업로드/배포는 진행하지 않는다.
