@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useSearchParams } from 'react-router'
 import { ColorSection } from './ColorSection'
 import { Controls } from './Controls'
+import { ElementsLab } from './ElementsLab'
 import { GlassLab } from './GlassLab'
 import styles from './StyleGuide.module.css'
 import { SpecimenSection } from './SpecimenSection'
@@ -52,6 +53,7 @@ export default function StyleGuidePage() {
       </header>
       <Controls />
       <GlassLab />
+      <ElementsLab />
       <ColorSection />
       <SpecimenSection />
       <TypeSection />

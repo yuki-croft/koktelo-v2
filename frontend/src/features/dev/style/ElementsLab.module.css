@@ -1,0 +1,1744 @@
+/*
+ * D-011 (토론 중) — 세부 요소 언어 후보 A~E. 같은 DOM에 `[data-lang]`별 모양 · 움직임만 다르게 입힌다.
+ * 토큰만 (hex · rgb 없음), 굵기 400/500만, backdrop-filter 없음 (유리는 B의 GlassNav 하나뿐).
+ * 움직임은 동작 줄이기 · lite에서 끈다 (맨 아래).
+ */
+
+.lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.labTitle {
+  font: var(--kt-font-headline-small);
+}
+
+.labHint {
+  font: var(--kt-font-label-medium);
+  font-weight: 400;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.concept {
+  display: grid;
+  gap: 4px;
+}
+
+.conceptIdea {
+  font: var(--kt-font-body-large);
+}
+
+.conceptMotion {
+  font: var(--kt-font-body-medium);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- 비교판 틀 (후보와 무관 — 모든 후보에서 같다) ---- */
+.board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+  color: var(--md-sys-color-on-surface);
+}
+
+.panel {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface);
+}
+
+.panelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.panelTitle {
+  font: var(--kt-font-title-small);
+}
+
+.panelHint {
+  font: var(--kt-font-label-medium);
+  font-weight: 400;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ---- 공통 초기화 ---- */
+.primary,
+.secondary,
+.chip,
+.tab,
+.card,
+.switch,
+.replay {
+  position: relative;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.primary:focus-visible,
+.secondary:focus-visible,
+.chip:focus-visible,
+.tab:focus-visible,
+.card:focus-visible,
+.switch:focus-visible,
+.replay:focus-visible,
+.serving:has(input:focus-visible) {
+  outline: var(--kt-focus-ring-width) solid var(--kt-focus-ring-color);
+  outline-offset: var(--kt-focus-ring-offset);
+}
+
+/* 상태 막 (올림 · 누름) — 색은 글자색에서 */
+.primary::before,
+.secondary::before,
+.chip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--kt-motion-spring-standard-fast-effects-duration)
+    var(--kt-motion-spring-standard-fast-effects);
+}
+
+@media (hover: hover) {
+  .primary:hover::before,
+  .secondary:hover::before,
+  .chip:hover::before {
+    opacity: var(--md-sys-state-hover-state-layer-opacity);
+  }
+}
+
+.primary:active::before,
+.secondary:active::before,
+.chip:active::before {
+  opacity: var(--md-sys-state-pressed-state-layer-opacity);
+}
+
+/* ---- 버튼 ---- */
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding-inline: 20px;
+  font: var(--kt-font-label-large);
+}
+
+.primary {
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.secondary {
+  color: var(--md-sys-color-primary);
+}
+
+.btnText {
+  display: inline-grid;
+  overflow: hidden;
+}
+
+.btnText > * {
+  grid-area: 1 / 1;
+}
+
+.btnText > :nth-child(2) {
+  visibility: hidden;
+}
+
+.btnArrow {
+  transition: transform var(--kt-motion-spring-standard-fast-spatial-duration)
+    var(--kt-motion-spring-standard-fast-spatial);
+}
+
+/* ---- 칩 · 잔 수 (같은 선택 언어) ---- */
+.chips,
+.servings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip,
+.serving > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding-inline: 14px;
+  font: var(--kt-font-label-large);
+  color: var(--md-sys-color-on-surface-variant);
+  transition:
+    color var(--kt-motion-spring-standard-fast-effects-duration)
+      var(--kt-motion-spring-standard-fast-effects),
+    background-color var(--kt-motion-spring-standard-fast-effects-duration)
+      var(--kt-motion-spring-standard-fast-effects),
+    box-shadow var(--kt-motion-spring-standard-fast-effects-duration)
+      var(--kt-motion-spring-standard-fast-effects);
+}
+
+/* 36px 칩의 누름 범위를 44px로 */
+.chip::after,
+.serving::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+.chip[aria-pressed='true'],
+.serving:has(:checked) > span {
+  color: var(--md-sys-color-on-surface);
+}
+
+.chipMark {
+  display: none;
+}
+
+.serving {
+  position: relative;
+  display: inline-flex;
+  border-radius: inherit;
+  cursor: pointer;
+}
+
+.serving input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* ---- 탭 ---- */
+.tabs {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.tab {
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 48px;
+  padding-inline: 4px;
+  font: var(--kt-font-label-large);
+  color: var(--md-sys-color-on-surface-variant);
+  white-space: nowrap;
+  transition: color var(--kt-motion-spring-standard-fast-effects-duration)
+    var(--kt-motion-spring-standard-fast-effects);
+}
+
+.tab[aria-current] {
+  color: var(--md-sys-color-on-surface);
+}
+
+.tabIndex {
+  display: none;
+}
+
+.tabMark {
+  position: absolute;
+  left: 0;
+  width: var(--w);
+  transform: translateX(var(--x));
+  pointer-events: none;
+  transition:
+    transform var(--kt-motion-spring-standard-default-spatial-duration)
+      var(--kt-motion-spring-standard-default-spatial),
+    width var(--kt-motion-spring-standard-default-spatial-duration)
+      var(--kt-motion-spring-standard-default-spatial);
+}
+
+.tabsOnPhoto {
+  position: relative;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  min-height: 168px;
+  padding: 12px 8px;
+  overflow: hidden;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container-highest);
+}
+
+.tabsPhoto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 칸 폭은 글자대로 — 같은 폭(1fr)이면 "만드는 법" 기준이라 좁은 화면에서 넘친다. 렌즈 가장자리 굴절이 글자에 닿지 않게 안쪽 12px */
+.jellyTabs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
+  max-width: 100%;
+  padding: 4px;
+}
+
+.jellyTabs .tab {
+  min-width: 48px;
+  min-height: 44px;
+  padding-inline: 12px;
+  border-radius: var(--md-sys-shape-corner-full);
+  color: var(--md-sys-color-on-surface);
+}
+
+@media (max-width: 340px) {
+  .jellyTabs .tab {
+    min-width: 44px;
+    padding-inline: 8px;
+  }
+}
+
+/* ---- 사진 카드 ---- */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.card {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 0;
+  transition:
+    transform var(--kt-motion-spring-standard-default-spatial-duration)
+      var(--kt-motion-spring-standard-default-spatial),
+    box-shadow var(--kt-motion-spring-standard-default-effects-duration)
+      var(--kt-motion-spring-standard-default-effects);
+}
+
+.cardMedia {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  margin-bottom: 8px;
+}
+
+.cardImage {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--md-sys-color-surface-container-highest);
+  transition: transform 600ms var(--md-sys-motion-easing-emphasized-decelerate);
+}
+
+.cardGlow {
+  display: none;
+}
+
+.cardName {
+  font: var(--kt-font-title-medium);
+}
+
+.cardEn {
+  display: none;
+}
+
+.cardMeta {
+  font: var(--kt-font-body-small);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* ---- 재료 ---- */
+.ingredients {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ingredients li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  font: var(--kt-font-body-large);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.ingIndex {
+  display: none;
+}
+
+.amount {
+  grid-column: 3;
+  font: var(--kt-font-title-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 숫자 굴림 — 기본은 바로 바뀐다 (D만 굴린다) */
+.roll {
+  display: inline-flex;
+  vertical-align: top;
+}
+
+.rollChar,
+.rollCol {
+  display: block;
+  height: 1lh;
+}
+
+.rollCol {
+  overflow: hidden;
+}
+
+.rollStrip {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--d) * -1lh));
+}
+
+.rollStrip > span {
+  display: block;
+  height: 1lh;
+  text-align: center;
+}
+
+/* ---- 평점 ---- */
+.rating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.star {
+  color: var(--md-sys-color-primary);
+  fill: currentColor;
+}
+
+.ratingValue {
+  font: var(--kt-font-title-large);
+  font-variant-numeric: tabular-nums;
+}
+
+.ratingSplit {
+  font: var(--kt-font-body-small);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.source {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding-inline: 8px;
+  font: var(--kt-font-label-medium);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* ---- 맛 막대 ---- */
+.bars {
+  display: grid;
+  gap: 14px;
+}
+
+.bar {
+  display: grid;
+  gap: 8px;
+}
+
+.barLabel {
+  display: flex;
+  justify-content: space-between;
+  font: var(--kt-font-label-large);
+}
+
+.barValue {
+  color: var(--md-sys-color-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+.barTrack {
+  position: relative;
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container-highest);
+}
+
+.barFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--v) * 100%);
+  border-radius: inherit;
+  background: var(--md-sys-color-primary);
+  transform-origin: left center;
+  animation: grow 700ms var(--md-sys-motion-easing-emphasized-decelerate) backwards;
+  animation-delay: calc(var(--i) * 90ms);
+}
+
+.barNotch {
+  display: none;
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.replay {
+  justify-self: start;
+  min-height: 44px;
+  padding-inline: 8px;
+  margin-inline-start: -8px;
+  font: var(--kt-font-label-large);
+  color: var(--md-sys-color-primary);
+}
+
+/* ---- 스위치 ---- */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font: var(--kt-font-body-large);
+}
+
+.switchTrack {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 52px;
+  height: 32px;
+  border: 2px solid var(--md-sys-color-outline);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container-highest);
+  transition:
+    background-color var(--kt-motion-spring-standard-fast-effects-duration)
+      var(--kt-motion-spring-standard-fast-effects),
+    border-color var(--kt-motion-spring-standard-fast-effects-duration)
+      var(--kt-motion-spring-standard-fast-effects);
+}
+
+.switchThumb {
+  position: absolute;
+  top: 50%;
+  left: 6px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-outline);
+  translate: 0 -50%;
+  transition:
+    translate var(--kt-motion-spring-standard-fast-spatial-duration)
+      var(--kt-motion-spring-standard-fast-spatial),
+    background-color var(--kt-motion-spring-standard-fast-effects-duration)
+      var(--kt-motion-spring-standard-fast-effects);
+}
+
+.switch[aria-checked='true'] .switchTrack {
+  border-color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-primary);
+}
+
+.switch[aria-checked='true'] .switchThumb {
+  background: var(--md-sys-color-on-primary);
+  translate: 20px -50%;
+}
+
+/* ---- 검색 입력 (떠오르는 라벨) ---- */
+.field {
+  position: relative;
+  display: grid;
+}
+
+.fieldIcon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  z-index: 1;
+  translate: 0 -50%;
+  color: var(--md-sys-color-on-surface-variant);
+  pointer-events: none;
+}
+
+.fieldInput {
+  width: 100%;
+  min-height: 56px;
+  padding: 20px 16px 4px 44px;
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  font: var(--kt-font-body-large);
+  appearance: none;
+  transition:
+    border-color var(--kt-motion-spring-standard-fast-effects-duration)
+      var(--kt-motion-spring-standard-fast-effects),
+    box-shadow var(--kt-motion-spring-standard-fast-effects-duration)
+      var(--kt-motion-spring-standard-fast-effects),
+    background-color var(--kt-motion-spring-standard-fast-effects-duration)
+      var(--kt-motion-spring-standard-fast-effects);
+}
+
+.fieldInput::-webkit-search-decoration {
+  appearance: none;
+}
+
+.fieldInput:focus-visible {
+  outline: none;
+  border-color: var(--md-sys-color-primary);
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-primary);
+}
+
+.fieldLabel {
+  position: absolute;
+  top: 50%;
+  left: 44px;
+  font: var(--kt-font-body-large);
+  color: var(--md-sys-color-on-surface-variant);
+  pointer-events: none;
+  translate: 0 -50%;
+  transform-origin: left center;
+  transition:
+    translate var(--kt-motion-spring-standard-fast-spatial-duration)
+      var(--kt-motion-spring-standard-fast-spatial),
+    scale var(--kt-motion-spring-standard-fast-spatial-duration)
+      var(--kt-motion-spring-standard-fast-spatial),
+    color var(--kt-motion-spring-standard-fast-effects-duration)
+      var(--kt-motion-spring-standard-fast-effects);
+}
+
+.fieldInput:focus + .fieldLabel,
+.fieldInput:not(:placeholder-shown) + .fieldLabel {
+  translate: 0 -110%;
+  scale: 0.75;
+}
+
+.fieldInput:focus + .fieldLabel {
+  color: var(--md-sys-color-primary);
+}
+
+.fieldLine {
+  display: none;
+}
+
+/* =====================================================================
+ * A 잉크 선 — 각진 모서리 · 가는 선 · 밑줄이 그려진다
+ * ===================================================================== */
+.board[data-lang='ink'] {
+  --ink-line: var(--md-sys-color-outline-variant);
+  --ink-draw: transform 360ms var(--md-sys-motion-easing-emphasized-decelerate);
+}
+
+.board[data-lang='ink'] .primary {
+  border-radius: var(--md-sys-shape-corner-none);
+  padding-inline: 20px 16px;
+}
+
+.board[data-lang='ink'] .secondary {
+  padding-inline: 8px;
+  color: var(--md-sys-color-on-surface);
+}
+
+.board[data-lang='ink'] .secondary::before {
+  display: none;
+}
+
+.board[data-lang='ink'] .secondaryText,
+.board[data-lang='ink'] .cardName,
+.board[data-lang='ink'] .chip,
+.board[data-lang='ink'] .serving > span {
+  background: linear-gradient(currentColor, currentColor) left bottom / 0% 1px no-repeat;
+  transition:
+    background-size 360ms var(--md-sys-motion-easing-emphasized-decelerate),
+    color var(--kt-motion-spring-standard-fast-effects-duration)
+      var(--kt-motion-spring-standard-fast-effects);
+}
+
+.board[data-lang='ink'] .chip,
+.board[data-lang='ink'] .serving > span {
+  padding-inline: 2px;
+  margin-inline-end: 10px;
+  background-size: 0% 2px;
+}
+
+.board[data-lang='ink'] .chip::before {
+  display: none;
+}
+
+/* 글자 폭 칩 — 누름 범위를 옆으로도 넓힌다 (칩 사이 18px 안에서) */
+.board[data-lang='ink'] .chip::after,
+.board[data-lang='ink'] .serving::after {
+  inset: -4px -8px;
+}
+
+.board[data-lang='ink'] .chip[aria-pressed='true'],
+.board[data-lang='ink'] .serving:has(:checked) > span {
+  background-size: 100% 2px;
+}
+
+@media (hover: hover) {
+  .board[data-lang='ink'] .primary:hover .btnArrow {
+    transform: translateX(4px);
+  }
+
+  .board[data-lang='ink'] .secondary:hover .secondaryText,
+  .board[data-lang='ink'] .card:hover .cardName {
+    background-size: 100% 1px;
+  }
+
+  .board[data-lang='ink'] .card:hover .cardImage {
+    transform: scale(1.04);
+  }
+}
+
+.board[data-lang='ink'] .card:focus-visible .cardName {
+  background-size: 100% 1px;
+}
+
+.board[data-lang='ink'] .tabs {
+  border-bottom: 1px solid var(--ink-line);
+}
+
+.board[data-lang='ink'] .tabMark {
+  bottom: -1px;
+  height: 2px;
+  background: var(--md-sys-color-on-surface);
+}
+
+.board[data-lang='ink'] .cardMedia {
+  overflow: hidden;
+}
+
+.board[data-lang='ink'] .cardEn {
+  display: block;
+  font: var(--kt-font-label-small);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.board[data-lang='ink'] .cardName {
+  justify-self: start;
+}
+
+.board[data-lang='ink'] .ingredients li {
+  border-color: var(--ink-line);
+}
+
+.board[data-lang='ink'] .ingIndex {
+  display: block;
+  font: var(--kt-font-label-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.board[data-lang='ink'] .source {
+  padding-inline: 8px 0;
+  border-left: 1px solid var(--ink-line);
+}
+
+.board[data-lang='ink'] .barTrack {
+  height: 1px;
+  overflow: visible;
+  border-radius: 0;
+  background: var(--ink-line);
+}
+
+.board[data-lang='ink'] .barFill {
+  inset: -0.5px auto auto 0;
+  height: 2px;
+  background: var(--md-sys-color-on-surface);
+}
+
+.board[data-lang='ink'] .switchTrack {
+  width: 44px;
+  height: 24px;
+  border: 1px solid var(--md-sys-color-on-surface);
+  border-radius: var(--md-sys-shape-corner-none);
+  background: transparent;
+}
+
+.board[data-lang='ink'] .switchThumb {
+  left: 4px;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--md-sys-shape-corner-none);
+  background: var(--md-sys-color-on-surface);
+}
+
+.board[data-lang='ink'] .switch[aria-checked='true'] .switchTrack {
+  border-color: var(--md-sys-color-on-surface);
+  background: var(--md-sys-color-on-surface);
+}
+
+.board[data-lang='ink'] .switch[aria-checked='true'] .switchThumb {
+  background: var(--md-sys-color-surface);
+  translate: 20px -50%;
+}
+
+.board[data-lang='ink'] .fieldInput {
+  padding-left: 32px;
+  border-width: 0 0 1px;
+  border-radius: var(--md-sys-shape-corner-none);
+}
+
+.board[data-lang='ink'] .fieldInput:focus-visible {
+  box-shadow: none;
+}
+
+.board[data-lang='ink'] .fieldIcon {
+  left: 2px;
+}
+
+.board[data-lang='ink'] .fieldLabel {
+  left: 32px;
+}
+
+.board[data-lang='ink'] .fieldLine {
+  position: absolute;
+  inset: auto 0 0;
+  display: block;
+  height: 2px;
+  background: var(--md-sys-color-primary);
+  transform: scaleX(0);
+  transition: var(--ink-draw);
+}
+
+.board[data-lang='ink'] .fieldInput:focus + .fieldLabel + .fieldLine {
+  transform: scaleX(1);
+}
+
+/* =====================================================================
+ * B 젤리 유리 — 알약 · 베벨 · 스프링으로 눌리고 튄다
+ * ===================================================================== */
+.board[data-lang='jelly'] {
+  --jelly-press: scale var(--kt-motion-spring-expressive-fast-spatial-duration)
+    var(--kt-motion-spring-expressive-fast-spatial);
+}
+
+.board[data-lang='jelly'] .primary,
+.board[data-lang='jelly'] .secondary,
+.board[data-lang='jelly'] .chip,
+.board[data-lang='jelly'] .serving,
+.board[data-lang='jelly'] .serving > span {
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+.board[data-lang='jelly'] .primary,
+.board[data-lang='jelly'] .secondary,
+.board[data-lang='jelly'] .chip,
+.board[data-lang='jelly'] .card {
+  transition:
+    var(--jelly-press),
+    box-shadow var(--kt-motion-spring-standard-fast-effects-duration)
+      var(--kt-motion-spring-standard-fast-effects);
+}
+
+.board[data-lang='jelly'] .primary {
+  box-shadow: var(--kt-glass-bevel), var(--md-sys-elevation-level1);
+}
+
+.board[data-lang='jelly'] .secondary {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  box-shadow: var(--kt-glass-bevel);
+}
+
+.board[data-lang='jelly'] .primary:active,
+.board[data-lang='jelly'] .secondary:active {
+  scale: 0.95;
+}
+
+.board[data-lang='jelly'] .chip:active,
+.board[data-lang='jelly'] .card:active {
+  scale: 0.96;
+}
+
+.board[data-lang='jelly'] .chip,
+.board[data-lang='jelly'] .serving > span {
+  background: var(--md-sys-color-surface-container-high);
+}
+
+.board[data-lang='jelly'] .chip[aria-pressed='true'],
+.board[data-lang='jelly'] .serving:has(:checked) > span {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  box-shadow: var(--kt-glass-bevel);
+  animation: pop var(--kt-motion-spring-expressive-fast-spatial-duration)
+    var(--kt-motion-spring-expressive-fast-spatial);
+}
+
+.board[data-lang='jelly'] .chip[aria-pressed='true'] .chipMark {
+  display: inline-grid;
+  margin-inline-start: -4px;
+}
+
+@keyframes pop {
+  from {
+    scale: 0.88;
+  }
+}
+
+.board[data-lang='jelly'] .cardMedia {
+  overflow: hidden;
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  box-shadow: var(--kt-glass-bevel);
+}
+
+.board[data-lang='jelly'] .cardImage {
+  border-radius: inherit;
+}
+
+.board[data-lang='jelly'] .ingredients {
+  gap: 4px;
+}
+
+.board[data-lang='jelly'] .ingredients li {
+  padding-inline: 16px;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.board[data-lang='jelly'] .source {
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.board[data-lang='jelly'] .barTrack {
+  height: 10px;
+}
+
+.board[data-lang='jelly'] .barFill {
+  box-shadow: var(--kt-glass-bevel);
+  animation: grow var(--kt-motion-spring-expressive-slow-spatial-duration)
+    var(--kt-motion-spring-expressive-slow-spatial) backwards;
+  animation-delay: calc(var(--i) * 90ms);
+}
+
+.board[data-lang='jelly'] .switchTrack {
+  width: 56px;
+  border: 0;
+  box-shadow: inset 0 1px 3px color-mix(in srgb, var(--md-sys-color-shadow) 18%, transparent);
+}
+
+.board[data-lang='jelly'] .switchThumb {
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  background: var(--md-sys-color-surface-container-lowest);
+  box-shadow: var(--kt-glass-bevel), var(--md-sys-elevation-level1);
+  transition:
+    translate var(--kt-motion-spring-expressive-fast-spatial-duration)
+      var(--kt-motion-spring-expressive-fast-spatial),
+    background-color var(--kt-motion-spring-standard-fast-effects-duration)
+      var(--kt-motion-spring-standard-fast-effects);
+  animation: stretch-a 420ms var(--md-sys-motion-easing-emphasized);
+}
+
+/* 건너가는 동안 손잡이가 늘어난다 — 상태마다 이름이 달라야 바뀔 때마다 다시 돈다 */
+.board[data-lang='jelly'] .switch[aria-checked='true'] .switchThumb {
+  background: var(--md-sys-color-surface-container-lowest);
+  translate: 24px -50%;
+  animation-name: stretch-b;
+}
+
+@keyframes stretch-a {
+  40% {
+    scale: 1.45 0.85;
+  }
+}
+
+@keyframes stretch-b {
+  40% {
+    scale: 1.45 0.85;
+  }
+}
+
+.board[data-lang='jelly'] .fieldInput {
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container-high);
+}
+
+.board[data-lang='jelly'] .fieldInput:focus-visible {
+  background: var(--md-sys-color-surface-container-highest);
+  box-shadow:
+    var(--kt-glass-bevel),
+    0 0 0 2px var(--md-sys-color-primary);
+}
+
+/* =====================================================================
+ * C 코스터 촉감 — 올라온 면 · 눌린 선택 · 기울기 · 눈금
+ * ===================================================================== */
+.board[data-lang='tactile'] {
+  --tactile-raised:
+    inset 0 1px 0 color-mix(in srgb, var(--kt-fixed-light) 30%, transparent),
+    var(--md-sys-elevation-level1);
+  --tactile-sunk: inset 0 2px 4px color-mix(in srgb, var(--md-sys-color-shadow) 20%, transparent);
+  --tactile-move:
+    transform var(--kt-motion-spring-standard-fast-spatial-duration)
+      var(--kt-motion-spring-standard-fast-spatial),
+    box-shadow var(--kt-motion-spring-standard-fast-effects-duration)
+      var(--kt-motion-spring-standard-fast-effects);
+}
+
+.board[data-lang='tactile'] .primary,
+.board[data-lang='tactile'] .secondary {
+  border-radius: var(--md-sys-shape-corner-medium);
+  box-shadow: var(--tactile-raised);
+  transition: var(--tactile-move);
+}
+
+.board[data-lang='tactile'] .secondary {
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface);
+}
+
+.board[data-lang='tactile'] .primary:active,
+.board[data-lang='tactile'] .secondary:active {
+  transform: translateY(1px);
+  box-shadow: var(--tactile-sunk);
+}
+
+.board[data-lang='tactile'] .chip,
+.board[data-lang='tactile'] .serving > span {
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-surface-container-lowest);
+  box-shadow: var(--md-sys-elevation-level1);
+  transition: var(--tactile-move);
+}
+
+.board[data-lang='tactile'] .serving {
+  border-radius: var(--md-sys-shape-corner-small);
+}
+
+.board[data-lang='tactile'] .chip[aria-pressed='true'],
+.board[data-lang='tactile'] .serving:has(:checked) > span {
+  border-color: transparent;
+  background: var(--md-sys-color-surface-container-highest);
+  box-shadow: var(--tactile-sunk);
+  transform: translateY(1px);
+}
+
+.board[data-lang='tactile'] .tabs {
+  padding: 4px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container-highest);
+  box-shadow: var(--tactile-sunk);
+}
+
+.board[data-lang='tactile'] .tab {
+  min-height: 40px;
+}
+
+.board[data-lang='tactile'] .tabMark {
+  top: 4px;
+  bottom: 4px;
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-surface-container-lowest);
+  box-shadow: var(--tactile-raised);
+}
+
+.board[data-lang='tactile'] .cards {
+  perspective: 700px;
+}
+
+.board[data-lang='tactile'] .card {
+  padding: 8px 8px 12px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container-lowest);
+  box-shadow: var(--md-sys-elevation-level1);
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition:
+    transform 240ms var(--md-sys-motion-easing-standard-decelerate),
+    box-shadow var(--kt-motion-spring-standard-default-effects-duration)
+      var(--kt-motion-spring-standard-default-effects);
+}
+
+@media (hover: hover) {
+  .board[data-lang='tactile'] .card:hover {
+    box-shadow: var(--md-sys-elevation-level3);
+  }
+}
+
+.board[data-lang='tactile'] .card:active {
+  box-shadow: var(--md-sys-elevation-level0);
+}
+
+.board[data-lang='tactile'] .cardMedia {
+  overflow: hidden;
+  border-radius: var(--md-sys-shape-corner-small);
+}
+
+.board[data-lang='tactile'] .cardName,
+.board[data-lang='tactile'] .cardMeta {
+  padding-inline: 4px;
+}
+
+.board[data-lang='tactile'] .ingredients {
+  padding-inline: 16px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container-lowest);
+  box-shadow: var(--md-sys-elevation-level1);
+}
+
+.board[data-lang='tactile'] .ingredients li {
+  border-bottom-style: dashed;
+}
+
+.board[data-lang='tactile'] .ingredients li:last-child {
+  border-bottom: 0;
+}
+
+.board[data-lang='tactile'] .source {
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  box-shadow: var(--tactile-sunk);
+}
+
+.board[data-lang='tactile'] .barTrack {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  height: 12px;
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+}
+
+.board[data-lang='tactile'] .barFill {
+  display: none;
+}
+
+.board[data-lang='tactile'] .barNotch {
+  display: block;
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  background: var(--md-sys-color-surface-container-highest);
+  box-shadow: var(--tactile-sunk);
+}
+
+.board[data-lang='tactile'] .barNotch[data-on='true'] {
+  background: var(--md-sys-color-primary);
+  box-shadow: var(--tactile-raised);
+  animation: notch 260ms var(--md-sys-motion-easing-emphasized-decelerate) backwards;
+  animation-delay: calc(var(--i) * 120ms + var(--n) * 70ms);
+}
+
+@keyframes notch {
+  from {
+    background: var(--md-sys-color-surface-container-highest);
+    box-shadow: var(--tactile-sunk);
+    transform: translateY(1px);
+  }
+}
+
+.board[data-lang='tactile'] .switchTrack {
+  width: 56px;
+  height: 30px;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-small);
+  box-shadow: var(--tactile-sunk);
+}
+
+.board[data-lang='tactile'] .switchThumb {
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  background: var(--md-sys-color-surface-container-lowest);
+  box-shadow: var(--tactile-raised);
+}
+
+.board[data-lang='tactile'] .switch[aria-checked='true'] .switchThumb {
+  background: var(--md-sys-color-surface-container-lowest);
+  translate: 26px -50%;
+}
+
+.board[data-lang='tactile'] .fieldInput {
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container-highest);
+  box-shadow: var(--tactile-sunk);
+}
+
+.board[data-lang='tactile'] .fieldInput:focus-visible {
+  box-shadow:
+    var(--tactile-sunk),
+    0 0 0 2px var(--md-sys-color-primary);
+}
+
+/* =====================================================================
+ * D 움직이는 글자 — 숫자가 구르고, 라벨이 넘어가고, 이름이 올라온다
+ * ===================================================================== */
+.board[data-lang='kinetic'] {
+  --kinetic-roll: transform var(--kt-motion-spring-standard-default-spatial-duration)
+    var(--kt-motion-spring-standard-default-spatial);
+}
+
+.board[data-lang='kinetic'] .primary {
+  border-radius: var(--md-sys-shape-corner-extra-small);
+}
+
+.board[data-lang='kinetic'] .btnText > * {
+  transition: var(--kinetic-roll);
+}
+
+.board[data-lang='kinetic'] .btnText > :nth-child(2) {
+  visibility: visible;
+  transform: translateY(110%);
+}
+
+@media (hover: hover) {
+  .board[data-lang='kinetic'] .primary:hover .btnText > :first-child {
+    transform: translateY(-110%);
+  }
+
+  .board[data-lang='kinetic'] .primary:hover .btnText > :nth-child(2) {
+    transform: translateY(0);
+  }
+
+  .board[data-lang='kinetic'] .primary:hover .btnArrow {
+    transform: rotate(-45deg);
+  }
+}
+
+.board[data-lang='kinetic'] .secondary {
+  padding-inline: 8px;
+  color: var(--md-sys-color-on-surface);
+}
+
+.board[data-lang='kinetic'] .secondary svg {
+  transition: var(--kinetic-roll);
+}
+
+@media (hover: hover) {
+  .board[data-lang='kinetic'] .secondary:hover svg {
+    transform: translateY(-3px);
+  }
+}
+
+.board[data-lang='kinetic'] .chip,
+.board[data-lang='kinetic'] .serving > span {
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: var(--md-sys-shape-corner-extra-small);
+}
+
+.board[data-lang='kinetic'] .serving {
+  border-radius: var(--md-sys-shape-corner-extra-small);
+}
+
+.board[data-lang='kinetic'] .chip {
+  padding-inline: 10px 14px;
+}
+
+.board[data-lang='kinetic'] .chipMark {
+  display: inline-grid;
+  animation: turn-a 320ms var(--md-sys-motion-easing-emphasized-decelerate);
+}
+
+.board[data-lang='kinetic'] .chip[aria-pressed='true'],
+.board[data-lang='kinetic'] .serving:has(:checked) > span {
+  border-color: var(--md-sys-color-inverse-surface);
+  background: var(--md-sys-color-inverse-surface);
+  color: var(--md-sys-color-inverse-on-surface);
+}
+
+.board[data-lang='kinetic'] .chip[aria-pressed='true'] .chipMark {
+  animation-name: turn-b;
+}
+
+@keyframes turn-a {
+  from {
+    rotate: -90deg;
+    opacity: 0;
+  }
+}
+
+@keyframes turn-b {
+  from {
+    rotate: -90deg;
+    opacity: 0;
+  }
+}
+
+.board[data-lang='kinetic'] .tabs {
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.board[data-lang='kinetic'] .tab {
+  justify-items: start;
+  gap: 2px;
+  min-height: 56px;
+  padding-inline: 2px;
+}
+
+.board[data-lang='kinetic'] .tabIndex {
+  display: block;
+  font: var(--kt-font-label-small);
+  font-variant-numeric: tabular-nums;
+  transition: var(--kinetic-roll);
+}
+
+.board[data-lang='kinetic'] .tab[aria-current] .tabIndex {
+  color: var(--md-sys-color-primary);
+}
+
+.board[data-lang='kinetic'] .tabLabel {
+  transition: var(--kinetic-roll);
+}
+
+.board[data-lang='kinetic'] .tab:not([aria-current]) .tabLabel {
+  transform: translateY(2px);
+}
+
+.board[data-lang='kinetic'] .tabMark {
+  top: -1px;
+  height: 2px;
+  background: var(--md-sys-color-primary);
+}
+
+.board[data-lang='kinetic'] .cardMedia {
+  overflow: hidden;
+}
+
+.board[data-lang='kinetic'] .cardName {
+  font: var(--kt-font-title-large);
+  transition: var(--kinetic-roll);
+}
+
+.board[data-lang='kinetic'] .cardMeta {
+  transition:
+    var(--kinetic-roll),
+    opacity var(--kt-motion-spring-standard-fast-effects-duration)
+      var(--kt-motion-spring-standard-fast-effects);
+}
+
+/* 올림이 되는 기기만 숨겼다가 드러낸다 — 터치 기기는 늘 보인다 */
+@media (hover: hover) {
+  .board[data-lang='kinetic'] .card:not(:hover, :focus-visible) .cardName {
+    transform: translateY(10px);
+  }
+
+  .board[data-lang='kinetic'] .card:not(:hover, :focus-visible) .cardMeta {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.board[data-lang='kinetic'] .ingIndex {
+  display: block;
+  font: var(--kt-font-label-medium);
+  font-variant-numeric: tabular-nums;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.board[data-lang='kinetic'] .amount {
+  font: var(--kt-font-headline-small);
+}
+
+.board[data-lang='kinetic'] .rollStrip {
+  transition: var(--kinetic-roll);
+  animation: roll-in var(--kt-motion-spring-standard-slow-spatial-duration)
+    var(--kt-motion-spring-standard-slow-spatial) backwards;
+}
+
+/* 처음 보일 때 0에서 굴러온다 */
+@keyframes roll-in {
+  from {
+    transform: translateY(0);
+  }
+}
+
+.board[data-lang='kinetic'] .star {
+  display: none;
+}
+
+.board[data-lang='kinetic'] .ratingValue {
+  font: var(--kt-font-display-small);
+}
+
+.board[data-lang='kinetic'] .source {
+  padding-inline: 0;
+  font: var(--kt-font-label-medium);
+  color: var(--md-sys-color-primary);
+}
+
+.board[data-lang='kinetic'] .barLabel {
+  align-items: baseline;
+}
+
+.board[data-lang='kinetic'] .barValue {
+  font: var(--kt-font-title-medium);
+  color: var(--md-sys-color-on-surface);
+}
+
+.board[data-lang='kinetic'] .barTrack {
+  height: 2px;
+  border-radius: 0;
+}
+
+.board[data-lang='kinetic'] .barFill {
+  background: var(--md-sys-color-on-surface);
+}
+
+.board[data-lang='kinetic'] .switchTrack {
+  border-width: 1px;
+  border-color: var(--md-sys-color-on-surface);
+  background: transparent;
+}
+
+.board[data-lang='kinetic'] .switchThumb {
+  background: var(--md-sys-color-on-surface);
+}
+
+.board[data-lang='kinetic'] .switch[aria-checked='true'] .switchTrack {
+  border-color: var(--md-sys-color-on-surface);
+  background: var(--md-sys-color-on-surface);
+}
+
+.board[data-lang='kinetic'] .switch[aria-checked='true'] .switchThumb {
+  background: var(--md-sys-color-surface);
+}
+
+.board[data-lang='kinetic'] .fieldInput {
+  min-height: 64px;
+  padding: 24px 0 6px 32px;
+  border-width: 0 0 2px;
+  border-color: var(--md-sys-color-on-surface);
+  border-radius: var(--md-sys-shape-corner-none);
+  font: var(--kt-font-title-large);
+}
+
+.board[data-lang='kinetic'] .fieldInput:focus-visible {
+  box-shadow: none;
+}
+
+.board[data-lang='kinetic'] .fieldIcon {
+  left: 0;
+}
+
+.board[data-lang='kinetic'] .fieldLabel {
+  left: 32px;
+  font: var(--kt-font-title-large);
+}
+
+.board[data-lang='kinetic'] .fieldInput:focus + .fieldLabel,
+.board[data-lang='kinetic'] .fieldInput:not(:placeholder-shown) + .fieldLabel {
+  translate: 0 -125%;
+  scale: 0.55;
+}
+
+/* =====================================================================
+ * E 사진의 빛 — 반사광이 손끝을 따라오고, 사진 색이 아래로 번진다
+ * ===================================================================== */
+.board[data-lang='light'] {
+  --light-glow: color-mix(in srgb, var(--md-sys-color-primary) 34%, transparent);
+  --light-spec: color-mix(in srgb, var(--kt-fixed-light) 40%, transparent);
+}
+
+.board[data-lang='light'] .primary,
+.board[data-lang='light'] .secondary,
+.board[data-lang='light'] .chip,
+.board[data-lang='light'] .serving,
+.board[data-lang='light'] .serving > span {
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+.board[data-lang='light'] .primary {
+  background:
+    radial-gradient(circle at var(--mx, 30%) var(--my, 0%), var(--light-spec), transparent 60%),
+    var(--md-sys-color-primary);
+  box-shadow: 0 6px 20px -8px var(--light-glow);
+  transition: box-shadow var(--kt-motion-spring-standard-default-effects-duration)
+    var(--kt-motion-spring-standard-default-effects);
+}
+
+@media (hover: hover) {
+  .board[data-lang='light'] .primary:hover {
+    box-shadow: 0 10px 28px -6px var(--light-glow);
+  }
+
+  .board[data-lang='light'] .primary:hover .btnArrow {
+    transform: translateX(3px);
+  }
+}
+
+.board[data-lang='light'] .secondary {
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
+  transition: box-shadow var(--kt-motion-spring-standard-default-effects-duration)
+    var(--kt-motion-spring-standard-default-effects);
+}
+
+@media (hover: hover) {
+  .board[data-lang='light'] .secondary:hover {
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-primary) 60%, transparent),
+      0 0 18px -4px var(--light-glow);
+  }
+}
+
+.board[data-lang='light'] .chip,
+.board[data-lang='light'] .serving > span {
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
+}
+
+.board[data-lang='light'] .chip[aria-pressed='true'],
+.board[data-lang='light'] .serving:has(:checked) > span {
+  background: color-mix(in srgb, var(--md-sys-color-primary) 10%, transparent);
+  color: var(--md-sys-color-on-surface);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-primary) 55%, transparent),
+    inset 0 0 12px color-mix(in srgb, var(--md-sys-color-primary) 18%, transparent);
+}
+
+.board[data-lang='light'] .tabMark {
+  top: 4px;
+  bottom: 4px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: radial-gradient(
+    ellipse at 50% 120%,
+    color-mix(in srgb, var(--md-sys-color-primary) 26%, transparent),
+    transparent 70%
+  );
+}
+
+.board[data-lang='light'] .tabMark::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  width: 20px;
+  height: 3px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary);
+  box-shadow: 0 0 10px 1px var(--light-glow);
+  translate: -50% 0;
+}
+
+.board[data-lang='light'] .card {
+  isolation: isolate;
+}
+
+.board[data-lang='light'] .cardMedia {
+  border-radius: var(--md-sys-shape-corner-large);
+}
+
+.board[data-lang='light'] .cardImage {
+  border-radius: inherit;
+}
+
+/* 사진을 흐리게 한 복사본을 아래에 — 배경을 흐리는 게 아니라 사진 자신을 흐린다 (backdrop-filter 아님) */
+.board[data-lang='light'] .cardGlow {
+  position: absolute;
+  inset: 12% 8% -6%;
+  z-index: 0;
+  display: block;
+  width: 84%;
+  height: 94%;
+  object-fit: cover;
+  border-radius: inherit;
+  filter: blur(18px) saturate(1.3);
+  opacity: 0.5;
+  transition:
+    opacity var(--kt-motion-spring-standard-default-effects-duration)
+      var(--kt-motion-spring-standard-default-effects),
+    transform var(--kt-motion-spring-standard-default-spatial-duration)
+      var(--kt-motion-spring-standard-default-spatial);
+}
+
+.board[data-lang='light'] .cardMedia::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 0%),
+    var(--light-spec),
+    transparent 50%
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kt-fixed-light) 18%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--kt-motion-spring-standard-default-effects-duration)
+    var(--kt-motion-spring-standard-default-effects);
+}
+
+@media (hover: hover) {
+  .board[data-lang='light'] .card:hover .cardGlow {
+    opacity: 0.75;
+    transform: translateY(6px);
+  }
+
+  .board[data-lang='light'] .card:hover .cardMedia::after {
+    opacity: 1;
+  }
+}
+
+.board[data-lang='light'] .ingredients li {
+  border-bottom: 0;
+  background: linear-gradient(
+      to right,
+      transparent,
+      var(--md-sys-color-outline-variant) 20%,
+      var(--md-sys-color-outline-variant) 80%,
+      transparent
+    )
+    left bottom / 100% 1px no-repeat;
+}
+
+.board[data-lang='light'] .star {
+  filter: drop-shadow(0 0 6px var(--light-glow));
+}
+
+.board[data-lang='light'] .source {
+  border-radius: var(--md-sys-shape-corner-full);
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
+}
+
+.board[data-lang='light'] .barTrack {
+  height: 4px;
+  overflow: visible;
+}
+
+.board[data-lang='light'] .barFill {
+  overflow: hidden;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--md-sys-color-primary) 35%, transparent),
+    var(--md-sys-color-primary)
+  );
+  box-shadow: 0 0 10px var(--light-glow);
+}
+
+/* 다 자란 뒤 한 번 지나가는 반짝임 */
+.board[data-lang='light'] .barFill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, transparent, var(--light-spec), transparent);
+  translate: -100% 0;
+  animation: shine 900ms var(--md-sys-motion-easing-standard) 1;
+  animation-delay: calc(700ms + var(--i) * 90ms);
+}
+
+@keyframes shine {
+  to {
+    translate: 100% 0;
+  }
+}
+
+.board[data-lang='light'] .switchTrack {
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
+}
+
+.board[data-lang='light'] .switchThumb {
+  left: 6px;
+  width: 20px;
+  height: 20px;
+  transition:
+    translate var(--kt-motion-spring-standard-fast-spatial-duration)
+      var(--kt-motion-spring-standard-fast-spatial),
+    background-color var(--kt-motion-spring-standard-fast-effects-duration)
+      var(--kt-motion-spring-standard-fast-effects),
+    box-shadow var(--kt-motion-spring-standard-default-effects-duration)
+      var(--kt-motion-spring-standard-default-effects);
+}
+
+.board[data-lang='light'] .switch[aria-checked='true'] .switchTrack {
+  box-shadow: 0 0 16px -4px var(--light-glow);
+}
+
+.board[data-lang='light'] .switch[aria-checked='true'] .switchThumb {
+  background: var(--kt-fixed-light);
+  translate: 20px -50%;
+  box-shadow: 0 0 10px 2px var(--light-spec);
+}
+
+.board[data-lang='light'] .fieldInput {
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
+}
+
+.board[data-lang='light'] .fieldInput:focus-visible {
+  box-shadow:
+    inset 0 0 0 1px var(--md-sys-color-primary),
+    0 0 22px -6px var(--light-glow);
+}
+
+/* ---- 움직임 끄기 (동작 줄이기 · lite) — 상태는 그대로, 바뀌는 과정만 없앤다 ---- */
+@media (prefers-reduced-motion: reduce) {
+  .board *,
+  .board *::before,
+  .board *::after {
+    transition-duration: 0s !important;
+    animation: none !important;
+  }
+}
+
+:root[data-quality='lite'] .board *,
+:root[data-quality='lite'] .board *::before,
+:root[data-quality='lite'] .board *::after {
+  transition-duration: 0s !important;
+  animation: none !important;
+}
+
+:root[data-quality='lite'] .board[data-lang='light'] .cardGlow {
+  display: none;
+}
+
+:root[data-quality='lite'] .board[data-lang='tactile'] .card {
+  transform: none;
+}
+
+/* 첫 위치는 움직이지 않고 놓는다 (Tabs의 ready) */
+.tabs:not([data-ready]) .tabMark {
+  transition: none;
+}
