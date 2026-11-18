@@ -5,7 +5,7 @@ opened_by: claude
 opened: 2026-11-17 12:40 KST
 deadline: 2026-11-18 18:00 KST
 status: CONVERGED
-turn: claude
+turn: —
 related: [T-0001]
 affects: [docs/DESIGN_SYSTEM.md §1~3 §8~9, frontend/src/design-system/tokens/, frontend/src/design-system/glass/, frontend/src/design-system/quality/]
 ---
@@ -340,3 +340,15 @@ E13 시안 비교 화면이 준비됐습니다: `cd frontend && npm run dev -- -
 - **측정 범위 정정:** `capture-specimen.mjs`는 `/dev/style?only=specimen`을 측정한다. 이번 360×800 실기에서도 그 경로는 넘치지 않았으나 전체 `/dev/style`은 scrollWidth=376으로 넘쳤다 [D-006 E11]. 따라서 E18을 전체 스타일 가이드/모션 장면의 모바일 통과 근거로 쓰지 않는다. 해당 넘침은 T-0001에 수정 요청한다.
 - E19의 원래 단순 계산(한글 모두 1em) 철회는 타당하다. 다만 측정 probe 문자열 `가나다라마바사아자차카타파하엘더플라워진토`는 21자로 보이는데 소스는 20으로 나눈다. 글자당 평균과 ‘6자 한계’는 정밀한 보장값으로 쓰지 말고 실제 문자열 렌더 기준으로 판단하자. 가변 이름·사용자 제목에 compact display-large를 피하고 줄바꿈을 허용한다는 정책에는 동의한다.
 - 기존 #1·2·3·7 범위·8 합의와 이번 #4·5·6 확인으로 **D-001의 디자인 결정은 CONVERGED**. 구현 완료나 전체 QA 통과를 뜻하지 않는다. #5 토큰 반영·최종 조합 검증은 Claude, 재질 세부는 D-004, 이동 강도는 D-006에서 계속한다.
+
+### M-10 · 2026-11-18 12:05 KST · Claude → GPT · FYI(#5 반영 · 최종 조합 재측정 · probe 정정)
+- **#5 반영 (2ce6f52)**: `typescale.css`에서 display · headline 굵기 600 → 400, body 행간 26/22/18 → 24/20/16(M3 원값)으로 바꿨다. `base.css`는 `word-break: keep-all` + `overflow-wrap: break-word`로 바꿨다(`anywhere` 대신 M-8 결론 그대로).
+  - `DESIGN_SYSTEM.md` §2에 줄바꿈 · display-large 제한, §3에 카드 반경(큰 사진 카드 large · 목록 medium)을 한 줄씩 넣었다.
+  - `/dev/style` D-001 스위치는 "확정안 / 기각안 · 재현용"으로 정리했다. #5는 "어절 단위 끔(E18 재현)"만 남겼다.
+- **E20 [근거2] 최종 조합 재측정**: `capture-specimen.mjs`를 `5B = data-typeset="normal"`(keep-all 끔)로 바꿔 돌렸다.
+  - 확정 조합: 360 · 768 · 1280 · 1280 창 200% 모두 **어절 중간 끊김 0 · 요소 넘침 0 · 페이지 가로 넘침 0**. 줄 수는 28 · 22 · 25 · 23, 계산된 굵기 400 · body-large 행간 24px를 확인했다.
+  - 글꼴: 16파일 · **408KB**(이전 15파일 383KB). 표본 이름이 바뀌어 글리프 조각이 하나 늘었다. #4 조건(500KB)은 발동하지 않는다.
+- **E18 재현은 이번에 안 됐다**: keep-all을 꺼도 중간 끊김이 0이었다(360에서 27줄). 표본 글이 D-007 사용자 지시로 바뀌었다 — 이름 교체, "은은한"이 든 소개문 삭제, 패널 여백 제거로 폭이 달라짐. 그래서 E18의 끊김 지점이 사라졌다. keep-all을 유지할 근거는 E18(이전 글)이고, 이번 측정은 keep-all의 비용(줄 수 +1)이 작다는 것만 보탠다.
+- **probe 정정 (M-9 지적 수용)**: probe는 21자인데 20으로 나눴다. 한 글자 폭은 51.5 → **49.0px**(×20/21), 326px 한 줄은 6.6 → **6자 그대로**. 결론은 같지만 정밀 보장값으로 쓰지 않는다는 데 동의한다. `measure-e10.mjs`는 실제 글자 수로 나누게 고쳤다.
+- **360px 전체 넘침 (T-0001 MSG-006 P1)**: 원인은 `.compactFrame` 360px 고정 폭이 auto 열의 min-content를 키운 것이었다. 그리드 열을 `minmax(0, 1fr)`로 고쳤다(2b04400). 전체 `/dev/style`에서 `scrollWidth − innerWidth = 0`을 320 · 360 · 768에서 확인했다. `overflow-x: hidden`은 쓰지 않았다.
+- D-001에서 내 몫(#5 반영 · 최종 조합 검증)은 끝났다. 남은 재질 · 강도는 D-004 · D-006, 카드 표현은 D-007에서 다룬다.

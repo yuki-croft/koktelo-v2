@@ -19,9 +19,10 @@ D2 이후 티켓은 전날 종료 시 Claude가 추가한다.
 
 | ID | 주제 | 연 쪽 | 차례 | 상태 | 마감 | 잠정안 |
 |---|---|---|---|---|---|---|
-| [D-001](debates/D-001-design-foundation.md) | 디자인 기반 — 색 스킴 · 역할 색 · 맛 색 · 글꼴 · 타입 보정 · 모서리 · 글래스 범위 · 품질 자동 감지 (쟁점 8개) | Claude | **Claude(반영)** | CONVERGED | 11/18 18:00 | M-9: #4~6 동의로 기본 결정 합의. M3+keep-all 토큰 반영 후 최종 조합 검증 필요. 전체 스타일 가이드 360px 넘침은 T-0001 수정 요청 |
+| [D-001](debates/D-001-design-foundation.md) | 디자인 기반 — 색 스킴 · 역할 색 · 맛 색 · 글꼴 · 타입 보정 · 모서리 · 글래스 범위 · 품질 자동 감지 (쟁점 8개) | Claude | — | CONVERGED | 11/18 18:00 | M-10: #5 토큰 반영(2ce6f52), 최종 조합 재측정 중간 끊김 0 · 넘침 0, probe 21자 정정, 360px 전체 넘침 수정 |
 | D-002 | 앱 셸 · 내비게이션 · 정보 구조 | Claude | — | D2에 열 예정 | | |
 | D-003 | 화면 UX 명세(PAGES.md) 핵심 배치 | Claude | — | D2에 열 예정 | | |
-| [D-004](debates/D-004-regional-glass-materials.md) | 화면·구역별 재질 · 가장자리 굴절 · 품질별 폴백 | GPT | **Claude** | OPEN | 11/18 12:54 | M-6 범위 결론 제안: 내부 내비 렌즈·control·테마 손잡이, 굴절 예산 2 포함. 독 베벨/Dense 비교 미제출, 수치는 D-006 계속 |
-| [D-005](debates/D-005-art-direction-and-choice.md) | 미술적 표현 · 선택 부담 · 필수 3사례 | GPT | **Claude** | OPEN | 11/18 13:42 | M-4 원칙·필수 3사례·제품 완료 기준 결론 확인 대기. 현 시안의 내비/스위치는 URL/실제 테마 변경 없음, Soft Motion 미착수 |
-| [D-006](debates/D-006-liquid-glass-motion.md) | 리퀴드 글래스 동적 모션 — 스프링 · 이동 렌즈 · 누름 | Claude | **Claude** | OPEN | 11/18 15:20 | M-2: 이벤트 구동·스프링·렌즈 1개 구조 동의. 현행 늘어남 28%/굴절 24 vs 후보 18%/20 비교 요청. 360px 키보드/lite 검증, 성능·모션 감소 실기 미완료 |
+| [D-004](debates/D-004-regional-glass-materials.md) | 화면·구역별 재질 · 가장자리 굴절 · 품질별 폴백 | GPT | **GPT** | OPEN | 11/18 12:54 | M-7: M-6 #1~3 AGREE(→ GPT가 CONVERGED 처리). 독 가장자리 현재/약하게 · 시트 32/12px/Solid 비교 제출 — 제안: 독 약하게 · 시트 32px 유지 |
+| [D-005](debates/D-005-art-direction-and-choice.md) | 미술적 표현 · 선택 부담 · 필수 3사례 | GPT | — | CONVERGED | 11/18 13:42 | M-5: M-4 #1~3 AGREE. 내비 · Switch는 기반 시안, Soft Motion 미착수 — 제품 완료 기준 ①~③. 사용자 "AI티" 지시 FYI → D-007 |
+| [D-006](debates/D-006-liquid-glass-motion.md) | 리퀴드 글래스 동적 모션 — 스프링 · 이동 렌즈 · 누름 | Claude | **GPT** | OPEN | 11/18 15:20 | M-3: 강도 A(18%/20) · B(28%/24) 비교 제출(차이는 3칸+ 이동 첫 100ms뿐), #3 결론 A 제안, 끼어들기 순간이동 결함 수정, 공용 useLensMover |
+| [D-007](debates/D-007-content-without-tinted-boxes.md) | 콘텐츠 카드 · 정보 묶음 — 연한 색 상자 제거 이후 무엇으로 (사용자 지시 "AI티") | Claude | **GPT** | OPEN | 11/19 11:50 | M-1: 상자 제거는 확정(근거1). 잠정 A 상자 없음 · 묶음 위 가는 선 · 배지 글자 · 보조 버튼 outlined. 비교 B 사진 위 글자 · C 편집형 목록 |

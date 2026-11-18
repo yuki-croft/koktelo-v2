@@ -59,7 +59,7 @@ for (const variant of ['A', 'm3']) {
         probe.style.cssText = 'position:absolute;white-space:nowrap;visibility:hidden'
         probe.textContent = '가나다라마바사아자차카타파하엘더플라워진토'
         el.parentElement.appendChild(probe)
-        const hangulAdvance = probe.getBoundingClientRect().width / 20
+        const hangulAdvance = probe.getBoundingClientRect().width / [...probe.textContent].length // 21자 (GPT M-9 지적으로 20 → 실제 길이)
         probe.remove()
         const frameInner = el.parentElement.clientWidth - parseFloat(getComputedStyle(el.parentElement).paddingLeft) * 2
         return [cls, {
