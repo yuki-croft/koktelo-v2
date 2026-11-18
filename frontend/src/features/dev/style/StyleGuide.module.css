@@ -451,10 +451,10 @@
   }
 }
 
-/* 선택 표시는 렌즈(GlassNav)가 맡고, 글자는 굵기로 한 번 더 — 색에만 기대지 않는다 */
-.navItem[aria-current] > span {
-  font-weight: 700;
-}
+/*
+ * 선택 표시는 렌즈(GlassNav)가 맡는다 — 모양(렌즈 · standard/lite는 컨테이너 알약)이라 색에만 기대지 않는다.
+ * 글자 굵기는 바꾸지 않는다: 합의 타입 굵기는 400/500뿐 (D-001 #5, GPT D-009 M-2 P1)
+ */
 
 /* ---- 모션 장면: 테마 스위치 손잡이 (D-005 Switch) ---- */
 .switchStage {
@@ -935,10 +935,6 @@
   font: var(--kt-font-label-large);
   white-space: nowrap;
   cursor: pointer;
-}
-
-.tabItem[aria-current] {
-  font-weight: 700;
 }
 
 /*

@@ -20,6 +20,7 @@ import { useLensMotionMode, useLensMover } from '../../../design-system/glass/us
 import { useQuality } from '../../../design-system/quality/QualityContext'
 import { useTheme } from '../../../design-system/theme/ThemeContext'
 import { photo, photoName } from './photos'
+import { scrollTargetFor, sectionAt } from './scrollSpy'
 import { Segmented } from './Segmented'
 import styles from './StyleGuide.module.css'
 import { useFrameMeter } from './useFrameMeter'
@@ -214,6 +215,9 @@ const DETAIL_TABS = [
   { id: 'reviews', label: '리뷰' },
 ] as const
 
+/** 기준선 = 캡슐 아래 + 이 여백 (제목이 캡슐에 붙지 않게) */
+const SECTION_GAP = 16
+
 /**
  * D-009 제안 (토론 중) — 상세의 섹션 탭이 스크롤하면 위에 붙어 떠 있는 유리 캡슐이 된다.
  * 바깥은 독과 같은 dock 재질, 선택 표시는 같은 렌즈(GlassNav) — 앱 안의 두 번째 "렌즈 언어".
@@ -224,69 +228,99 @@ function DetailTabsScene({ feel }: { feel: LensFeel }) {
   const scroller = useRef<HTMLDivElement>(null)
   const capsule = useRef<HTMLElement | null>(null)
   const frame = useRef(0)
-  /** 탭을 눌러 이동하는 동안은 지나가는 섹션으로 렌즈가 되돌아가지 않게 (스크롤이 멈추면 풀린다) */
+  /**
+   * 탭으로 이동하는 동안은 고른 섹션을 유지한다 — 지나가는 섹션으로 렌즈가 흔들리지 않게.
+   * 스크롤이 멈추면 풀리고(도착 위치는 고른 섹션의 제목이 기준선에 맞은 자리라 판정도 같다),
+   * 사용자가 휠 · 터치 · 키로 끼어들면 바로 풀어 손 스크롤을 따른다.
+   */
   const jumping = useRef(false)
   const settle = useRef(0)
 
-  useEffect(
-    () => () => {
-      cancelAnimationFrame(frame.current)
-      window.clearTimeout(settle.current)
-    },
-    [],
-  )
+  function release() {
+    jumping.current = false
+    window.clearTimeout(settle.current)
+  }
 
-  function sections() {
+  function headings() {
     return DETAIL_TABS.map((t) =>
-      scroller.current?.querySelector<HTMLElement>(`[data-section="${t.id}"]`),
+      scroller.current?.querySelector<HTMLElement>(`[data-section="${t.id}"] > h3`),
     )
   }
 
-  /** 캡슐 바로 아래를 지나는 섹션이 현재 탭 */
+  /** 기준선: 스크롤 영역 위에서 고정 캡슐 아래 + 여백까지 (탭 이동 · 추적 공통) */
+  function anchorLine() {
+    const nav = capsule.current
+    if (!nav) return 0
+    return (parseFloat(getComputedStyle(nav).top) || 0) + nav.offsetHeight + SECTION_GAP
+  }
+
   function track() {
     const root = scroller.current
-    if (!root || !capsule.current) return
-    const line = capsule.current.getBoundingClientRect().bottom + 8
-    let index = 0
-    sections().forEach((el, i) => {
-      if (el && el.getBoundingClientRect().top <= line) index = i
-    })
-    setActive(index)
+    if (!root) return
+    const rootTop = root.getBoundingClientRect().top
+    const tops = headings().map((h) => (h ? h.getBoundingClientRect().top - rootTop : Infinity))
+    const atEnd = root.scrollTop + root.clientHeight >= root.scrollHeight - 2
+    setActive(sectionAt(tops, anchorLine(), atEnd))
   }
 
   function onScroll() {
     if (jumping.current) {
       window.clearTimeout(settle.current)
-      settle.current = window.setTimeout(() => {
-        jumping.current = false
-      }, 150)
+      settle.current = window.setTimeout(release, 120)
       return
     }
     cancelAnimationFrame(frame.current)
     frame.current = requestAnimationFrame(track)
   }
 
+  // 글자 크기 · 회전 등으로 배치가 바뀌면 다시 판정 (탭 이동 중에는 고른 섹션 유지)
+  useEffect(() => {
+    const root = scroller.current
+    if (!root) return
+    const observer = new ResizeObserver(() => {
+      if (!jumping.current) track()
+    })
+    observer.observe(root)
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame.current)
+      window.clearTimeout(settle.current)
+    }
+    // track은 ref만 읽는다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   function go(i: number) {
     const root = scroller.current
-    const el = sections()[i]
-    if (!root || !el || !capsule.current) return
-    jumping.current = true
-    // 이미 그 자리라 스크롤이 일어나지 않아도 풀리게
-    window.clearTimeout(settle.current)
-    settle.current = window.setTimeout(() => {
-      jumping.current = false
-    }, 300)
+    const heading = headings()[i]
+    if (!root || !heading) return
     setActive(i)
-    const offset = capsule.current.offsetHeight + 20
+    const top = scrollTargetFor(
+      heading.offsetTop,
+      anchorLine(),
+      root.scrollHeight - root.clientHeight,
+    )
+    if (Math.abs(root.scrollTop - top) < 1) {
+      release()
+      return
+    }
+    jumping.current = true
+    // 스크롤이 시작되지 않는 환경(숨은 탭 등)에서도 묶이지 않게 — 첫 스크롤 이벤트가 오면 120ms 대기로 바뀐다
+    window.clearTimeout(settle.current)
+    settle.current = window.setTimeout(release, 600)
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    root.scrollTo({
-      top: el.offsetTop - offset,
-      behavior: reduce ? 'auto' : 'smooth',
-    })
+    root.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' })
   }
 
   return (
-    <div ref={scroller} className={styles.tabScroller} onScroll={onScroll}>
+    <div
+      ref={scroller}
+      className={styles.tabScroller}
+      onScroll={onScroll}
+      onWheel={release}
+      onTouchStart={release}
+      onKeyDown={release}
+    >
       <div className={styles.tabHero}>
         <Photo index={1} className={styles.tabHeroImage} />
         <Glass
