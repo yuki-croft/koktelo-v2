@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronRight, Minus, Plus } from 'lucide-react'
+import { ChevronRight, Minus, Plus } from 'lucide-react'
 import { useId, useState, type CSSProperties, type PointerEvent } from 'react'
 import { Glass } from '../../../design-system/glass/Glass'
 import styles from './ReferenceLab.module.css'
@@ -8,6 +8,7 @@ import { photo } from './photos'
  * D-011 2차 — 레퍼런스 학습 시안 (docs/ux/research/R-001-reference-study.md).
  * 1차 후보 A~E는 "빈 판 위의 같은 위젯을 다시 칠한 것"이었다. 여기서는 요소를 **콘텐츠(사진 · 글자) 위에서,
  * 콘텐츠와 엮어서** 만든다. 각 시안은 패턴 하나(P1~P8)를 실험한다. 어느 것도 확정이 아니다.
+ * R6(채도 높은 색면)은 사용자 판정 "AI티 색 상자에 해당"으로 뺐다 (2026-11-19, D-011 M-5).
  * 사진 위 색은 사진 자신(흐린 복사본 · 변위 필터)에서 온다 — 색 값은 토큰만, backdrop-filter 없음.
  * 수치는 시연용 가상 값.
  */
@@ -243,25 +244,6 @@ function SeamControl() {
   )
 }
 
-/* ---- R6 채도 높은 색면 (P7) ---- */
-function ColorField() {
-  return (
-    <a className={styles.field} href="#sg-reference" onClick={(e) => e.preventDefault()}>
-      <span className={styles.fieldMedia}>
-        <img src={photo(4)} alt="" />
-      </span>
-      <span className={styles.fieldBody}>
-        <span className={styles.fieldKicker}>오늘의 한 잔</span>
-        <span className={styles.fieldName}>피나 콜라다</span>
-        <span className={styles.fieldText}>코코넛 · 파인애플 · 럼. 얼음과 함께 갈아서.</span>
-        <span className={styles.fieldLink}>
-          레시피 <ArrowRight size={18} aria-hidden />
-        </span>
-      </span>
-    </a>
-  )
-}
-
 export function ReferenceLab() {
   return (
     <section className={styles.lab} aria-labelledby="sg-reference-title" id="sg-reference">
@@ -309,14 +291,6 @@ export function ReferenceLab() {
           source="liquidglassdesign · Swap box liquid glass"
         >
           <SeamControl />
-        </Study>
-        <Study
-          no="R6"
-          title="채도 높은 색면"
-          pattern="P7 연한 상자가 아니라 꽉 찬 색 — 사진 옆을 강조색 한 면으로 채워 리듬을 만든다 (D-007 금지 대상인 '연한 색 상자'와 구분해 판단 필요)."
-          source="imweb · Fresh Grove · ArtNearYou · 2026 트렌드 #8 높은 채도"
-        >
-          <ColorField />
         </Study>
       </div>
     </section>
