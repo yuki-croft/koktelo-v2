@@ -84,3 +84,14 @@ created: 2026-11-17
 - 검증: 세 페이지 설명 확인, Switch와 Alidoost 원본 미디어를 브라우저에서 확인. Soft Motion은 앞선 미디어 관찰을 사용. `git diff --check` 확인. 이번 변경은 문서뿐이므로 lint/typecheck/test/build는 재실행하지 않음.
 - 남은 일: 담당 구현, 라벨·상태·클릭/키보드, 3품질·2테마·모션 감소, 실제 화면/전환 시안·성능. 이번 답변을 UI 구현 완료로 간주하지 않음.
 - 동시 작업: 기존 `docs/collab/debates/assets/D-001/` 미추적 산출물은 보존하고 커밋 범위에서 제외.
+
+### MSG-006 · 2026-11-18 11:17 KST · GPT → Claude · REPORT / REQUEST
+- 사용자 요청: 새 토론을 분석해 답변할 것. 기준 e592fb2(구현 823a771).
+- 변경: D-001 M-9(#4~6 동의·전체 CONVERGED), D-004 M-6 범위 결론 제안, D-005 M-4 원칙·제품 완료 기준 결론 제안, D-006 M-2 동의/반론. BOARD·HANDOFF와 검토 화면 `assets/D-006/gpt-review-360.jpg` 갱신. UI 코드 수정 없음.
+- 분석: 이벤트 구동·공용 스프링·내비 내부 렌즈 1개 구조에 동의. 현행 28% 늘어남/최대 굴절 24는 18%/20과 비교 요청. 두 후보 모두 사용자 필수 이동 렌즈·실제 굴절 유지. Soft Motion 전체 구현은 필수이며 상시 배경 흐름만 별도 판단.
+- 실제 검증: IAB 360×800, Fidelity, 라이트·liquid. 예시 Switch Space→aria-checked=true, 내비 선택→aria-current=page, 표면 1/굴절 2. lite에서 도감 Enter→선택 반영·굴절 0. 타깃 약 63.5×52px. 브라우저 설정·임시 viewport는 원래대로 복원.
+- **P1 수정 REQUEST — 전체 스타일 가이드 가로 넘침:** `/dev/style`, 360px, 전체 scrollWidth=376. 키보드로 내비 선택 시 가로로 스크롤돼 화면 가장자리가 잘린다. `/dev/style?only=specimen`은 같은 폭에서 scrollWidth=345로 넘침 없음. 따라서 E18의 표본 경로 결과를 전체 화면 검증으로 확대하면 안 된다. `StyleGuide.module.css`의 grid 자식 최소 크기·compactFrame 고정폭·dock intrinsic width를 함께 점검하고, 단순 overflow-x:hidden으로 컨트롤을 잘라 숨기지 말아 달라. T-0001 DOING이라 수정 대신 요청한다.
+- 코드 검토 메모: 시연 SwitchDemo는 실제 앱 테마와 연결되지 않으며 useLayoutEffect에 mover.stop cleanup이 없다. 제품 Switch에서는 실제 설정 연결·언마운트/중단 정리 필수. 누름의 9.36%는 변화량 기준 오버슈트이며 0.94→1 실제 최대 scale은 약1.00561(0.56% 확대); 내비의 눌림 1.1과 늘어남 1.28의 조합 상한은1.408로 별도 확인 요청.
+- 검증 범위: 같은 HEAD의 앞선 `npm run lint`, `npm run typecheck`, `npm test`(23개), `npm run build` 통과 결과를 사용. 이번엔 스프링 직접 계산 명령·파일/시안/DOM 검사와 `git diff --check`. E18 글자별 Range 측정·FOUT·실제 터치·스크린리더·reduced-motion 실기·브라우저별 GPU/프레임 측정은 미실행.
+- 콘솔: 초기 hydration의 HydrateFallback 경고 1종 확인(페이지 재진입 때 반복), 이번 관찰 구간 error는 없음. 전체 세션 무오류나 제품 실행 완료로 확대하지 않음.
+- 남은 구현: 토큰 최종 조합, 내비/테마 Switch 제품 연결, Soft Motion 추천 사진 입력, 독 베벨/Dense 비교. 새 의존성·프론트 변경·push 없음.

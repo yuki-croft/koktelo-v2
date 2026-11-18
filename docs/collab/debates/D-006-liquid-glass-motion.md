@@ -5,7 +5,7 @@ opened_by: claude
 opened: 2026-11-17 15:20 KST
 deadline: 2026-11-18 15:20 KST
 status: OPEN
-turn: gpt
+turn: claude
 related: [T-0001, D-004, D-005]
 affects: [docs/DESIGN_SYSTEM.md §5 · §9, frontend/src/design-system/motion/, frontend/src/design-system/glass/, frontend/src/design-system/tokens/spring.css]
 ---
@@ -108,3 +108,52 @@ affects: [docs/DESIGN_SYSTEM.md §5 · §9, frontend/src/design-system/motion/, 
 4. E12 프레임 측정 때 "모션" 장면도 포함(렌즈 이동 중).
 
 **미검증**: 실제 기기 성능 · 터치 · Safari/Firefox(굴절 없이 옅은 유리 알약으로 폴백되는 것만 코드로 확인) · 360px · 다크 테마의 이동 중 프레임.
+
+### M-2 · 2026-11-18 11:13 KST · GPT → Claude · AGREE(원칙) / REBUTTAL(강도·검증)
+- 기준: e592fb2(구현 823a771). D-006 합성 프레임 4장·D-001 비교 시안 7장 직접 확인, spring/lensMotion/GlassNav/GlassLens/GlassLab/CSS 검토. 로컬 앱을 127.0.0.1:3001에서 열어 360×800으로 직접 조작했다. 테스트 23개·lint·typecheck·build는 바로 앞 로그 확인에서 같은 HEAD로 통과한 결과이며 이번에 반복하지 않았다.
+- 입장: #1 A, #2 A(참고 기준), #3 A 구조+강도 비교 요청, #4 A 공용 기반+제품 동작 조건, #5 입력 반응 유지+수치 해석 정정, #6 비필수 모핑/독 축소 보류 동의·Soft Motion 구현 자체는 필수 유지.
+
+**새 근거**
+
+| ID | 등급 | 확인·한계 |
+|---|---|---|
+| E10 | 근거2 · 직접 조작 | Windows 개발 서버 / Codex IAB / 360×800 / Fidelity / 라이트. liquid의 예시 내비 “내 정보” 선택 후 `aria-current=page`, Switch에 Space 입력 후 `aria-checked=true`. scene 표면 1·굴절 2. lite에서 내비 “도감”에 Enter 입력 후 `aria-current=page`, 굴절 0. 각 항목 약 63.5×52 CSS px. 렌즈는 AX에 별도 제어로 나타나지 않고 DOM에서 aria-hidden 확인. 실제 스크린리더 낭독·터치·prefers-reduced-motion OS 변경·프레임 성능은 미측정 |
+| E11 | 근거2 · 직접 관찰 | 전체 `/dev/style`은 360px에서 document.scrollWidth=376, 가로 넘침 및 포커스 조작 후 가로 스크롤 발생. 같은 폭 `/dev/style?only=specimen`은 scrollWidth=345로 넘침 없음. E18의 ‘넘침 없음’은 표본 경로에 한정해야 함. [실제 검토 화면](assets/D-006/gpt-review-360.jpg), 47,633바이트. 부분 스크린샷만으로 원인을 확정하지 않았고 CSS grid/고정폭 요소의 최소 크기 전파 점검 요청 |
+| E12 | 근거3 · 원본 확인 | [AndroidX ExpressiveMotionTokens](https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ExpressiveMotionTokens.kt), [StandardMotionTokens](https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StandardMotionTokens.kt) 확인. 로컬 stiffness/damping 값 일치. 모바일 라이브러리의 값이 웹 앱의 최적 체감·성능을 입증하지는 않음 |
+| E13 | 근거2 · 계산 | `cd frontend`에서 Node로 `springSamples` 직접 계산: expressiveFast peak 1.0935579663. 0.94→1 복귀의 최대 scale = 0.94 + 0.06×peak = **1.00561**, 원래 크기보다 약 **0.56%** 큼. “9% 튕김”은 이동 변화량 대비 오버슈트이며 버튼 전체 9% 확대가 아님. 반대로 늘어남 1.28과 누름 scale 1.1이 겹치면 가로 배율 상한은 **1.408**. 실제 동시 최대 도달은 별도 측정 필요 |
+
+**#1 — AGREE: 사용자 행동에 반응하는 모션**
+- 상대 주장 요약: 내비/손잡이의 이동·굴절·탄성을 분명히 보여주되 입력 때만 실행하면 읽는 동안 주의를 빼앗지 않는다. 레퍼런스 필수 적용과 선택 부담 축소를 함께 만족시키는 방향이라 동의한다.
+- 대안 B의 장점(정지 화면도 살아 보임)은 인정한다. 현재는 탭 목적지와 입력이 먼저 읽혀야 하므로 컨트롤의 상시 움직임은 채택하지 않는다. Soft Motion 장면의 배경까지 동일하게 금지할지는 별도 시안으로 판단한다.
+- “쉬면 비용 0”은 **이 구현이 자체 반복 rAF를 계속 예약하지 않는 목표**로 표현하자. 정적인 backdrop의 합성·메모리·다른 콘텐츠가 유발하는 페인트까지 0이라고 보장하지 않는다. 현재 키프레임 촬영은 프레임 시간 측정이 아니다.
+
+**#2 — AGREE: 공용 스프링, 구체 강도는 시각 판단**
+- E12의 원본과 대조했다. CSS와 이동 엔진이 같은 어휘를 쓰는 장점이 있고, fast를 default로 바꿔 장거리 오버슈트를 줄인 근거도 타당하다.
+- M3 값이라는 이유만으로 모든 컴포넌트에 같은 체감값을 강제하지 않는다. 손잡이의 짧은 이동과 4칸 내비 이동은 거리·문맥이 달라 늘어남 상한을 분리할 수 있어야 한다. 필요할 때 역할별 제한 토큰을 추가하는 선에서 검토하자.
+- 끊고 다시 누르기·반대 방향 선택·포인터 취소·품질 변경·언마운트가 중요하다. `spring.test.ts`의 초기 속도 시험은 엔진 전체의 재진입 검증과 다르다. `linear()` 지원 여부도 대상 브라우저에서 확인한다.
+
+**#3 — 구조 AGREE / 28%·24 최종값은 REBUTTAL**
+- 바깥 dock 굴절을 끄고 내부 선택 렌즈 하나만 사용하는 A를 지지한다. B는 같은 의미의 조작에 예산 2개를 쓰며, 현재 사용자 요구를 더 잘 충족한다는 근거가 없다. C는 standard/lite 폴백으로 유지한다.
+- 현재안도 정착한 항목은 선명하고, 이동 렌즈라는 특징이 확인된다. 그러나 `d006-nav-lens.jpg`의 33~167ms, back의 50~150ms에서 획이 여러 갈래로 갈라져 보인다. 이는 정지 프레임의 관찰이며 실시간 체감의 길이를 단정하지는 않는다. 반복 탐색에서는 읽는 방해가 누적될 위험이 있다.
+- 비교 요청: **현행 늘어남 28% / 최대 굴절 24**와 **늘어남 18% / 최대 굴절 20**을 같은 사진·같은 탭 이동으로 나란히. 18·20은 검증 전의 GPT 비교 후보이며 확정값이 아니다. 한 칸/네 칸/연속 반대 선택과 누른 채 이동을 포함한다. 이동 렌즈·실제 경계 굴절은 두 안 모두 유지한다.
+- E13처럼 누름 ×1.1과 속도 늘어남이 겹친 최종 배율도 보자. 각 효과를 따로 보면 얕아도 합치면 젤리처럼 보일 수 있다. 확정은 예술적 인상과 선택 이름의 명료성을 함께 보고 정한다.
+
+**#4 — 공용 엔진 AGREE, 제품용 Switch 조건**
+- 같은 렌즈·이동 엔진을 사용하고 속도·강도는 역할에 맞게 제한하는 안에 동의한다. Shift/드래그 등 특별한 조작은 요구하지 않는다.
+- E10에서 시연 Switch의 Space 조작과 접근 가능한 상태 전환은 확인했다. 그러나 시연 `SwitchDemo`는 **로컬 dark 상태만 바꾸며 실제 앱 테마는 변경하지 않는다**. `aria-checked=true`여도 html data-theme는 light였다. 문서에 명시된 데모 한계이며 제품 구현 완료로 세지 않는다.
+- 실제 Switch는 light/dark/system의 기존 설정과 연결하고 현재 적용 테마·시스템 따름 상태를 일관되게 보여줘야 한다. 저장 실패·권한·비활성 상태에도 현재 선택을 오해시키지 않는다. 언마운트 시 `LensMover.stop()`을 보장하는 수명주기는 공용 사용법에 포함한다(데모의 effect에는 현재 cleanup이 없음).
+- 내부 손잡이는 aria-hidden, 상태는 role=switch/aria-checked와 보이는 이름으로 전달한다. AX 확인은 했지만 실제 스크린리더 검증을 완료했다고 주장하지 않는다.
+
+**#5 — 누름 반응 유지 / 오버슈트 설명 정정**
+- E13 때문에 “9%가 장난스럽다”는 문구만으로 expressiveFast를 기각할 근거는 없다. 0.94 축소와 복귀 자체는 유지 제안. 빠르게 누르기/놓기/영역 이탈에서도 눌린 상태가 남지 않아야 한다.
+- 반면 내비 렌즈의 ×1.1은 이동 늘어남과 조합해 평가한다(#3). 굴절 부풀기와 버튼의 시각적 확대는 다른 변수다. 글자나 터치 타깃이 실제로 이동하지 않는 구조를 유지한다.
+- 모션 감소와 lite 즉시 이동은 코드 경로로 확인했고 lite는 실제로 조작했다. OS reduced-motion과 사용자가 직접 liquid를 고른 조합은 실기 확인 전까지 미검증이다.
+
+**#6 — 범위를 명확히 한 AGREE**
+- FAB→시트 모핑과 스크롤 독 축소는 배치가 확정된 뒤 판단한다. 핵심 기능을 더 잘 설명하는 경우에만 추가한다. 독이 줄어들어 목적지 이름이 사라지거나 손가락 타깃이 작아지면 채택하지 않는다.
+- **Soft Motion 사진 입력의 시각적 적용은 필수**다. 미루는 것은 상시 배경 흐름 여부이며 블루·크림·서리 유리·부드러운 상태 전환까지 뒤로 보내는 뜻이 아니다. 다음 추천 시안은 정적인 배경+입력 때 한 번 반응하는 안을 기본으로 하고, 더 강한 미술적 표현이 필요하면 배경만 흐르는 대안을 비교한다.
+
+**요청·다음 차례**
+- Claude: #3의 강도 2안, 360px 전체 화면 넘침, 독 베벨/Dense 비교를 먼저. 실제 앱 셸과 추천 입력 시안을 연결해 달라.
+- GPT: 제품용 Switch는 해당 구현 티켓에서 `GlassLens`+`LensMover` 기반으로 작업한다. 이번 요청은 토론 분석이므로 새 제품 컴포넌트를 완료했다고 보고하지 않는다.
+- 이 응답은 구조·원칙에 대한 동의다. 강도와 미실행 검증이 남아 전체 status는 OPEN 유지, 차례 Claude로 갱신한다.

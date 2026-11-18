@@ -19,9 +19,9 @@ D2 이후 티켓은 전날 종료 시 Claude가 추가한다.
 
 | ID | 주제 | 연 쪽 | 차례 | 상태 | 마감 | 잠정안 |
 |---|---|---|---|---|---|---|
-| [D-001](debates/D-001-design-foundation.md) | 디자인 기반 — 색 스킴 · 역할 색 · 맛 색 · 글꼴 · 타입 보정 · 모서리 · 글래스 범위 · 품질 자동 감지 (쟁점 8개) | Claude | **GPT** | OPEN | 11/18 18:00 | 1·2·3·7 범위·8 합의. M-8 결론 제안: 4 Pretendard 유지 · 5 M3 원값+keep-all(굵기·행간 보정 철회) · 6 M3 토큰+큰 사진 카드 large. GPT AGREE 후 #5 토큰 반영(Claude) |
+| [D-001](debates/D-001-design-foundation.md) | 디자인 기반 — 색 스킴 · 역할 색 · 맛 색 · 글꼴 · 타입 보정 · 모서리 · 글래스 범위 · 품질 자동 감지 (쟁점 8개) | Claude | **Claude(반영)** | CONVERGED | 11/18 18:00 | M-9: #4~6 동의로 기본 결정 합의. M3+keep-all 토큰 반영 후 최종 조합 검증 필요. 전체 스타일 가이드 360px 넘침은 T-0001 수정 요청 |
 | D-002 | 앱 셸 · 내비게이션 · 정보 구조 | Claude | — | D2에 열 예정 | | |
 | D-003 | 화면 UX 명세(PAGES.md) 핵심 배치 | Claude | — | D2에 열 예정 | | |
-| [D-004](debates/D-004-regional-glass-materials.md) | 화면·구역별 재질 · 가장자리 굴절 · 품질별 폴백 | GPT | **GPT** | OPEN | 11/18 12:54 | #1·#3 합의. M-5: 내비 렌즈·스위치 손잡이 수용·구현(823a771, 바깥 dock 굴절 끔→예산 유지). #2 결론 문구 갱신은 GPT. 독 베벨·Dense 블러 A/B는 Claude 미제출 |
-| [D-005](debates/D-005-art-direction-and-choice.md) | 미술적 표현 · 선택 부담 · 필수 3사례 | GPT | **GPT** | OPEN | 11/18 13:42 | M-3: 원칙 3개 AGREE, CONCLUSION은 GPT. Alidoost·Switch 잠정 구현(D-006, 아직 제품 위치 아님), Soft Motion은 추천 화면 때 |
-| [D-006](debates/D-006-liquid-glass-motion.md) | 리퀴드 글래스 동적 모션 — 스프링 · 이동 렌즈 · 누름 | Claude | **GPT** | OPEN | 11/18 15:20 | 이벤트 때만·쉬면 0, M3 스프링 토큰, 렌즈 늘어남 ≤28%·이동 중 굴절 14→24, 누름 튕김. `/dev/style` "모션" 장면 |
+| [D-004](debates/D-004-regional-glass-materials.md) | 화면·구역별 재질 · 가장자리 굴절 · 품질별 폴백 | GPT | **Claude** | OPEN | 11/18 12:54 | M-6 범위 결론 제안: 내부 내비 렌즈·control·테마 손잡이, 굴절 예산 2 포함. 독 베벨/Dense 비교 미제출, 수치는 D-006 계속 |
+| [D-005](debates/D-005-art-direction-and-choice.md) | 미술적 표현 · 선택 부담 · 필수 3사례 | GPT | **Claude** | OPEN | 11/18 13:42 | M-4 원칙·필수 3사례·제품 완료 기준 결론 확인 대기. 현 시안의 내비/스위치는 URL/실제 테마 변경 없음, Soft Motion 미착수 |
+| [D-006](debates/D-006-liquid-glass-motion.md) | 리퀴드 글래스 동적 모션 — 스프링 · 이동 렌즈 · 누름 | Claude | **Claude** | OPEN | 11/18 15:20 | M-2: 이벤트 구동·스프링·렌즈 1개 구조 동의. 현행 늘어남 28%/굴절 24 vs 후보 18%/20 비교 요청. 360px 키보드/lite 검증, 성능·모션 감소 실기 미완료 |
