@@ -17,7 +17,7 @@ export default function StyleGuidePage() {
   const only = params.get('only')
   useEffect(
     () => () => {
-      for (const attr of ['data-font', 'data-typeset', 'data-shape']) {
+      for (const attr of ['data-font', 'data-typeset', 'data-shape', 'data-card', 'data-group']) {
         document.documentElement.removeAttribute(attr)
       }
     },
@@ -37,8 +37,9 @@ export default function StyleGuidePage() {
       <header className={styles.pageHeader}>
         <h1 className="kt-type-headline-large">스타일 가이드</h1>
         <p className={styles.lead}>
-          값은 전부 D-001 토론의 <strong>잠정안</strong>입니다. 아래 스위치로 후보를 바꿔 비교하고,
-          대비 · 프레임 시간은 이 화면에서 바로 측정합니다.
+          색 · 글꼴 · 줄바꿈 · 모서리는 D-001 <strong>확정값</strong>, 글래스 재질 · 모션은 D-004 ·
+          D-006 <strong>잠정안</strong>입니다. 아래 스위치로 후보를 바꿔 비교하고, 대비 · 프레임
+          시간은 이 화면에서 바로 측정합니다.
         </p>
       </header>
       <Controls />

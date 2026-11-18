@@ -7,6 +7,8 @@ const WATCHED = [
   'data-font',
   'data-typeset',
   'data-shape',
+  'data-card',
+  'data-group',
 ]
 
 /**

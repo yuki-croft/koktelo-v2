@@ -45,7 +45,9 @@ export function TypeSection() {
 
       <h3 className={styles.subTitle}>
         compact 폭(360px)에서 display-large{' '}
-        <span className={styles.hint}>D-001 E10 — 한 줄에 들어가는지 확인</span>
+        <span className={styles.hint}>
+          D-001 E19 — 한 줄 6자가 한계라 가변 길이 글에는 쓰지 않는다
+        </span>
       </h3>
       <div className={styles.compactFrame}>
         <p className="kt-type-display-large">오늘의 칵테일</p>

@@ -3,32 +3,34 @@ import { photo } from './photos'
 import styles from './StyleGuide.module.css'
 
 /**
- * D-001 #4 글꼴 · #5 한글 보정 · #6 모서리 — 실제 화면에 가까운 표본 (근거4 E13).
+ * D-001 #4 글꼴 · #5 줄바꿈 · #6 모서리 · D-007 카드 표현 — 실제 화면에 가까운 표본 (근거4).
+ * 연한 색 상자는 쓰지 않는다 (사용자 2026-11-18). 카드 · 묶음 표현 후보는 상단 D-007 스위치로 비교.
  * 긴 한글 · 한영 혼용 · 숫자 · 단위가 섞인 문장을 일부러 넣었다. `data-measure` 요소는 줄 수 · 넘침을 잰다
  * (docs/collab/debates/assets/D-001/capture-specimen.mjs).
  * 내용은 시연용 가상 데이터다 — 실존 인물 · 연락처 없음.
  */
+/** 사진 순서(photos.ts 2~5)와 이름을 맞춘다 */
 const CARDS = [
-  { name: '모히토', meta: '럼 · 도수 10% · 5분', rating: '4.6', count: '1,284', badge: '공식' },
+  { name: '네그로니', meta: '진 · 도수 24% · 3분', rating: '4.7', count: '1,042', badge: '공식' },
   {
-    name: '블루 하와이안 펀치',
-    meta: '럼 · 도수 12% · 7분',
-    rating: '4.3',
-    count: '312',
-    badge: '커뮤니티',
-  },
-  {
-    name: '에스프레소 마티니',
-    meta: '보드카 · 도수 18% · 6분',
-    rating: '4.8',
-    count: '2,051',
+    name: '올드 패션드',
+    meta: '버번 · 도수 32% · 4분',
+    rating: '4.6',
+    count: '2,310',
     badge: '전문가 검증',
   },
   {
-    name: '피나 콜라다 (논알코올)',
-    meta: '무알코올 · 0% · 4분',
-    rating: '4.1',
-    count: '96',
+    name: '피나 콜라다',
+    meta: '럼 · 도수 13% · 5분',
+    rating: '4.2',
+    count: '418',
+    badge: '커뮤니티',
+  },
+  {
+    name: '민트 줄렙',
+    meta: '버번 · 도수 25% · 4분',
+    rating: '4.4',
+    count: '205',
     badge: '커뮤니티',
   },
 ] as const
@@ -45,7 +47,7 @@ export function SpecimenSection() {
   return (
     <section className={styles.section} aria-labelledby="sg-specimen" data-specimen>
       <h2 id="sg-specimen" className={styles.sectionTitle}>
-        실제 화면 표본 <span className={styles.hint}>D-001 #4 · #5 · #6 — 상단 스위치로 비교</span>
+        실제 화면 표본 <span className={styles.hint}>D-001 · D-007 — 상단 스위치로 비교</span>
       </h2>
 
       <div className={styles.specimenLayout}>
@@ -54,14 +56,14 @@ export function SpecimenSection() {
             <img className={styles.specimenFeatureImage} src={photo(1)} alt="" />
             <div className={styles.specimenFeatureBody}>
               <span className="kt-type-label-large" data-measure="라벨">
-                오늘의 칵테일 · 11월 17일 (화)
+                오늘의 칵테일 · 11월 18일 (수)
               </span>
               <h3 className="kt-type-display-small" data-measure="display-small 제목">
-                엘더플라워 진 토닉
+                마가리타
               </h3>
               <p className="kt-type-body-large" data-measure="body-large 소개">
-                Elderflower Gin &amp; Tonic — 꽃향이 은은한 리큐어 20ml에 드라이 진 40ml를 더해,
-                쓴맛은 줄이고 향은 살렸어요.
+                Margarita — 블랑코 데킬라 50ml에 라임즙 25ml, 오렌지 리큐어 20ml. 잔 테두리 소금은
+                반만 둘러 한 모금씩 맛을 고를 수 있게 하세요.
               </p>
             </div>
           </article>
@@ -81,6 +83,9 @@ export function SpecimenSection() {
                     <Star aria-hidden size={14} className={styles.ratingStar} />
                     <span>{c.rating}</span>
                     <span className={styles.specimenMeta}>({c.count})</span>
+                    <span className={styles.specimenMeta} aria-hidden>
+                      ·
+                    </span>
                     <span className={styles.specimenBadge}>{c.badge}</span>
                   </p>
                 </div>
@@ -121,7 +126,7 @@ export function SpecimenSection() {
                 <BookmarkPlus aria-hidden size={18} />
                 레시피 저장
               </button>
-              <button type="button" className={styles.specimenButtonTonal}>
+              <button type="button" className={styles.specimenButtonOutlined}>
                 <Plus aria-hidden size={18} />내 바에 재료 추가
               </button>
             </div>

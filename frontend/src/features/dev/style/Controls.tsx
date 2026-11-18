@@ -1,46 +1,10 @@
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import type { QualityPref, ThemePref } from '../../../shared/api'
 import { useQuality } from '../../../design-system/quality/QualityContext'
 import { useTheme } from '../../../design-system/theme/ThemeContext'
 import { readStorage, STORAGE_KEYS, writeStorage } from '../../../design-system/theme/storage'
+import { Segmented, type Option } from './Segmented'
 import styles from './StyleGuide.module.css'
-
-interface Option<T extends string> {
-  value: T
-  label: string
-}
-
-function Segmented<T extends string>(props: {
-  legend: string
-  hint?: string
-  options: readonly Option<T>[]
-  value: T
-  onChange: (value: T) => void
-}) {
-  const name = useId()
-  return (
-    <fieldset className={styles.segmented}>
-      <legend className={styles.segmentedLegend}>
-        {props.legend}
-        {props.hint && <span className={styles.hint}> · {props.hint}</span>}
-      </legend>
-      <div className={styles.segmentedTrack}>
-        {props.options.map((o) => (
-          <label key={o.value} className={styles.segment}>
-            <input
-              type="radio"
-              name={name}
-              value={o.value}
-              checked={props.value === o.value}
-              onChange={() => props.onChange(o.value)}
-            />
-            <span>{o.label}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  )
-}
 
 /** <html data-*> 비교 속성. scheme만 저장(다른 화면에서도 비교), 나머지는 이 화면에서만 */
 function useRootAttr<T extends string>(attr: string, fallback: T, persistKey?: string) {
@@ -71,17 +35,23 @@ const QUALITY_OPTIONS = [
 
 type Scheme = 'fidelity' | 'tonal-spot' | 'vibrant'
 type Font = 'pretendard' | 'system'
-type Typeset = 'adjusted' | 'm3'
-/** C = GPT 대안(D-001 M-4): 토큰은 M3 그대로, 큰 사진 카드만 large */
-type Shape = 'm3' | 'round' | 'photo-large'
+/** keep-all = 확정, normal = E18 재현용(어절 줄바꿈 끔) */
+type Typeset = 'keep-all' | 'normal'
+/** m3 = 확정(M3 토큰 + 큰 사진 카드만 large, GPT 대안 C), round = 기각안 B */
+type Shape = 'm3' | 'round'
+/** D-007 (토론 중): 카드 표현 · 정보 묶음 — 첫 번째가 잠정안 */
+type Card = 'plain' | 'overlay' | 'row'
+type Group = 'rule' | 'space'
 
 export function Controls() {
   const theme = useTheme()
   const quality = useQuality()
   const [scheme, setScheme] = useRootAttr<Scheme>('data-scheme', 'fidelity', STORAGE_KEYS.scheme)
   const [font, setFont] = useRootAttr<Font>('data-font', 'pretendard')
-  const [typeset, setTypeset] = useRootAttr<Typeset>('data-typeset', 'adjusted')
+  const [typeset, setTypeset] = useRootAttr<Typeset>('data-typeset', 'keep-all')
   const [shape, setShape] = useRootAttr<Shape>('data-shape', 'm3')
+  const [card, setCard] = useRootAttr<Card>('data-card', 'plain')
+  const [group, setGroup] = useRootAttr<Group>('data-group', 'rule')
   const savedScheme = readStorage(STORAGE_KEYS.scheme)
 
   return (
@@ -103,7 +73,10 @@ export function Controls() {
         />
       </div>
       <p className={styles.controlsTitle}>
-        D-001 비교 <span className={styles.hint}>· 첫 번째가 잠정안</span>
+        D-001 비교{' '}
+        <span className={styles.hint}>
+          · 첫 번째가 확정안 (CONVERGED) · 나머지는 기각안 · 재현용
+        </span>
       </p>
       <div className={styles.controlsRow}>
         <Segmented
@@ -120,17 +93,17 @@ export function Controls() {
         <Segmented
           legend="#4 글꼴"
           options={[
-            { value: 'pretendard', label: 'A Pretendard' },
-            { value: 'system', label: 'B 시스템' },
+            { value: 'pretendard', label: 'Pretendard' },
+            { value: 'system', label: '기각 B 시스템' },
           ]}
           value={font}
           onChange={setFont}
         />
         <Segmented
-          legend="#5 한글 보정"
+          legend="#5 줄바꿈"
           options={[
-            { value: 'adjusted', label: 'A 보정' },
-            { value: 'm3', label: 'B M3 원값' },
+            { value: 'keep-all', label: 'M3 원값 + 어절 단위' },
+            { value: 'normal', label: '어절 단위 끔 (E18 재현)' },
           ]}
           value={typeset}
           onChange={setTypeset}
@@ -138,12 +111,38 @@ export function Controls() {
         <Segmented
           legend="#6 모서리"
           options={[
-            { value: 'm3', label: 'A M3' },
-            { value: 'round', label: 'B 키움' },
-            { value: 'photo-large', label: 'C 큰 사진 카드만 large' },
+            { value: 'm3', label: 'M3 + 큰 사진 카드 large' },
+            { value: 'round', label: '기각 B 키움' },
           ]}
           value={shape}
           onChange={setShape}
+        />
+      </div>
+      <p className={styles.controlsTitle}>
+        D-007 비교{' '}
+        <span className={styles.hint}>
+          · 토론 중 · 첫 번째가 잠정안 · 연한 색 상자는 후보에서 제외
+        </span>
+      </p>
+      <div className={styles.controlsRow}>
+        <Segmented
+          legend="#2 사진 카드"
+          options={[
+            { value: 'plain', label: 'A 상자 없음' },
+            { value: 'overlay', label: 'B 사진 위 글자' },
+            { value: 'row', label: 'C 편집형 목록' },
+          ]}
+          value={card}
+          onChange={setCard}
+        />
+        <Segmented
+          legend="#3 정보 묶음"
+          options={[
+            { value: 'rule', label: 'A 위 가는 선' },
+            { value: 'space', label: 'B 여백만' },
+          ]}
+          value={group}
+          onChange={setGroup}
         />
       </div>
     </section>

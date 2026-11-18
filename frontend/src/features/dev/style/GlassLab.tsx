@@ -15,13 +15,12 @@ import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { Glass } from '../../../design-system/glass/Glass'
 import { GlassLens } from '../../../design-system/glass/GlassLens'
 import { GlassNav } from '../../../design-system/glass/GlassNav'
-import { LensMover, type LensMotionMode } from '../../../design-system/glass/lensMotion'
-import { LENS_OPTICS } from '../../../design-system/glass/refraction'
-import { REDUCED_MOTION } from '../../../design-system/quality/detect'
+import { LENS_FEEL, type LensFeel } from '../../../design-system/glass/lensMotion'
+import { useLensMotionMode, useLensMover } from '../../../design-system/glass/useLensMover'
 import { useQuality } from '../../../design-system/quality/QualityContext'
-import { useMediaQuery } from '../../../design-system/theme/useMediaQuery'
 import { useTheme } from '../../../design-system/theme/ThemeContext'
-import { photo } from './photos'
+import { photo, photoName } from './photos'
+import { Segmented } from './Segmented'
 import styles from './StyleGuide.module.css'
 import { useFrameMeter } from './useFrameMeter'
 
@@ -31,6 +30,27 @@ import { useFrameMeter } from './useFrameMeter'
  */
 
 type Scene = 'motion' | 'detail' | 'home' | 'list' | 'sheet' | 'hero'
+
+type FeelName = keyof typeof LENS_FEEL
+
+/** D-006 #3 렌즈 강도 비교 — A가 잠정 기본 (GPT M-2 후보, 사용자 2026-11-18 "일단 GPT 의견대로") */
+const FEELS = [
+  { value: 'calm', label: 'A 늘어남 18% · 굴절 최대 20 (잠정)' },
+  { value: 'vivid', label: 'B 늘어남 28% · 굴절 최대 24' },
+] as const satisfies readonly { value: FeelName; label: string }[]
+
+/** D-004 남은 비교 — 승자가 정해지면 지운다 (Glass.module.css의 data-glass-trial 규칙과 짝) */
+type DockEdge = 'current' | 'soft'
+type SheetMaterial = 'blur-32' | 'blur-12' | 'solid'
+const DOCK_EDGES = [
+  { value: 'current', label: '현재 (베벨 · 뜬 그림자)' },
+  { value: 'soft', label: '약하게 (윗선만 · 가까운 그림자)' },
+] as const satisfies readonly { value: DockEdge; label: string }[]
+const SHEET_MATERIALS = [
+  { value: 'blur-32', label: 'Dense 80% · 블러 32px (현재)' },
+  { value: 'blur-12', label: 'Dense 80% · 블러 12px' },
+  { value: 'solid', label: 'Solid (불투명)' },
+] as const satisfies readonly { value: SheetMaterial; label: string }[]
 
 const SCENES: { value: Scene; label: string }[] = [
   { value: 'motion', label: '모션 · 내비 렌즈 + 스위치 손잡이' },
@@ -67,10 +87,10 @@ const NAV_ITEMS = [
  * 독(하단 내비 캡슐) — GlassNav: 선택 항목을 따라 움직이는 렌즈 (D-005 Alidoost 필수 사례 · D-006 잠정).
  * 눌러서 렌즈 이동을 본다. 실제 앱 셸에서는 NavLink가 aria-current를 붙인다.
  */
-function Dock({ initial }: { initial: number }) {
+function Dock({ initial, feel }: { initial: number; feel?: LensFeel }) {
   const [active, setActive] = useState(initial)
   return (
-    <GlassNav activeKey={active} className={styles.dock} aria-label="예시 내비게이션">
+    <GlassNav activeKey={active} feel={feel} className={styles.dock} aria-label="예시 내비게이션">
       {NAV_ITEMS.map(([Icon, label], i) => (
         <button
           key={label}
@@ -89,30 +109,24 @@ function Dock({ initial }: { initial: number }) {
 
 /**
  * 테마 스위치 손잡이 시연 (D-005 Switch 필수 사례) — 실제 Switch 컴포넌트는 GPT가 design-system/components/에서
- * GlassLens + LensMover로 만든다. 여기서는 화면 테마를 바꾸지 않고 손잡이 움직임만 본다.
+ * GlassLens + useLensMover로 만든다. 여기서는 화면 테마를 바꾸지 않고 손잡이 움직임만 본다.
  */
 const THUMB = 52
 const THUMB_OVERFLOW = 4
 
-function SwitchDemo() {
+function SwitchDemo({ feel }: { feel?: LensFeel }) {
   const [dark, setDark] = useState(false)
-  const { quality } = useQuality()
-  const reducedMotion = useMediaQuery(REDUCED_MOTION)
   const track = useRef<HTMLButtonElement>(null)
   const [thumb, setThumb] = useState<HTMLSpanElement | null>(null)
   const displacement = useRef<SVGFEDisplacementMapElement>(null)
-  const mover = useRef<LensMover | null>(null)
-  const mode: LensMotionMode =
-    reducedMotion || quality === 'lite' ? 'instant' : quality === 'standard' ? 'ease' : 'spring'
+  // 언마운트 · 느낌 변경 시 진행 중인 애니메이션 정리는 훅이 맡는다 (GPT D-006 M-2 #4)
+  const mover = useLensMover(thumb, displacement, feel)
+  const mode = useLensMotionMode()
 
   useLayoutEffect(() => {
-    if (!track.current || !thumb) return
-    if (mover.current?.el !== thumb) {
-      mover.current?.stop()
-      mover.current = new LensMover(thumb, () => displacement.current, LENS_OPTICS.scale)
-    }
+    if (!track.current || !mover) return
     const width = track.current.clientWidth
-    mover.current.moveTo(
+    mover.moveTo(
       {
         x: dark ? width - THUMB + THUMB_OVERFLOW : -THUMB_OVERFLOW,
         y: -THUMB_OVERFLOW,
@@ -121,7 +135,7 @@ function SwitchDemo() {
       },
       mode,
     )
-  }, [dark, mode, thumb])
+  }, [dark, mode, mover])
 
   return (
     <button
@@ -141,14 +155,14 @@ function SwitchDemo() {
   )
 }
 
-function MotionScene() {
+function MotionScene({ feel }: { feel: LensFeel }) {
   return (
     <>
       <Photo index={3} className={styles.sceneImage} />
       <div className={styles.switchStage}>
-        <SwitchDemo />
+        <SwitchDemo feel={feel} />
       </div>
-      <Dock initial={0} />
+      <Dock initial={0} feel={feel} />
     </>
   )
 }
@@ -192,7 +206,7 @@ function DetailScene() {
   )
 }
 
-function HomeScene() {
+function HomeScene({ feel }: { feel: LensFeel }) {
   return (
     <>
       <div className={styles.scrollContent}>
@@ -206,7 +220,7 @@ function HomeScene() {
         {[2, 3, 4, 5, 0, 1, 2, 3].map((p, i) => (
           <div key={i} className={styles.listCard}>
             <Photo index={p} className={styles.listCardImage} />
-            <span className={styles.listCardTitle}>추천 {i + 1}</span>
+            <span className={styles.listCardTitle}>{photoName(p)}</span>
           </div>
         ))}
       </div>
@@ -218,19 +232,19 @@ function HomeScene() {
         <Sparkles aria-hidden size={22} />
         <span className="kt-visually-hidden">추천 받기</span>
       </Glass>
-      <Dock initial={0} />
+      <Dock initial={0} feel={feel} />
     </>
   )
 }
 
-function ListScene() {
+function ListScene({ feel }: { feel: LensFeel }) {
   return (
     <>
       <div className={styles.scrollContent}>
         {[0, 1, 2, 3, 4, 5, 0, 1, 2, 3].map((p, i) => (
           <div key={i} className={styles.listCard}>
             <Photo index={p} className={styles.listCardImage} />
-            <span className={styles.listCardTitle}>칵테일 {i + 1}</span>
+            <span className={styles.listCardTitle}>{photoName(p)}</span>
           </div>
         ))}
       </div>
@@ -238,7 +252,7 @@ function ListScene() {
         <span className="kt-type-title-large">도감</span>
         <Share2 aria-hidden size={20} />
       </Glass>
-      <Dock initial={1} />
+      <Dock initial={1} feel={feel} />
     </>
   )
 }
@@ -275,6 +289,14 @@ function HeroScene() {
 
 export function GlassLab() {
   const [scene, setScene] = useState<Scene>('motion')
+  const [feelName, setFeelName] = useState<FeelName>('calm')
+  const feel = LENS_FEEL[feelName]
+  const [dockEdge, setDockEdge] = useState<DockEdge>('current')
+  const [sheet, setSheet] = useState<SheetMaterial>('blur-32')
+  const trial =
+    [dockEdge === 'soft' && 'dock-soft', sheet !== 'blur-32' && `sheet-${sheet}`]
+      .filter(Boolean)
+      .join(' ') || undefined
   const meter = useFrameMeter()
   const { quality } = useQuality()
   const { theme } = useTheme()
@@ -320,12 +342,42 @@ export function GlassLab() {
           ))}
         </div>
       </fieldset>
+      <div className={styles.controlsRow}>
+        <Segmented
+          legend="D-006 #3 렌즈 강도"
+          hint="내비 · 스위치"
+          options={FEELS}
+          value={feelName}
+          onChange={setFeelName}
+        />
+        <Segmented
+          legend="D-004 독 가장자리"
+          hint="틴트 · 크기 같음"
+          options={DOCK_EDGES}
+          value={dockEdge}
+          onChange={setDockEdge}
+        />
+        <Segmented
+          legend="D-004 시트 재질"
+          hint="시트 장면"
+          options={SHEET_MATERIALS}
+          value={sheet}
+          onChange={setSheet}
+        />
+      </div>
 
-      <div ref={sceneRef} className={styles.scene} data-scene={scene} data-animate={meter.running}>
-        {scene === 'motion' && <MotionScene />}
+      <div
+        ref={sceneRef}
+        className={styles.scene}
+        data-scene={scene}
+        data-feel={feelName}
+        data-glass-trial={trial}
+        data-animate={meter.running}
+      >
+        {scene === 'motion' && <MotionScene feel={feel} />}
         {scene === 'detail' && <DetailScene />}
-        {scene === 'home' && <HomeScene />}
-        {scene === 'list' && <ListScene />}
+        {scene === 'home' && <HomeScene feel={feel} />}
+        {scene === 'list' && <ListScene feel={feel} />}
         {scene === 'sheet' && <SheetScene />}
         {scene === 'hero' && <HeroScene />}
       </div>
@@ -341,10 +393,11 @@ export function GlassLab() {
         </button>
         {meter.result && (
           <output className={styles.meterResult}>
-            E12 · {quality} · {theme} · {scheme} · 장면 {scene} · 글래스 {census.glass} · 굴절{' '}
-            {census.refract} · 평균 {meter.result.avgMs.toFixed(1)}ms · p95{' '}
-            {meter.result.p95Ms.toFixed(1)}ms · {meter.result.fps.toFixed(0)}fps ·{' '}
-            {meter.result.frames}프레임 · 창 {meter.result.viewport} ·{' '}
+            E12 · {quality} · {theme} · {scheme} · 장면 {scene} · 렌즈 {feelName} · 비교{' '}
+            {trial ?? '없음'} · 글래스 {census.glass} · 굴절 {census.refract} · 평균{' '}
+            {meter.result.avgMs.toFixed(1)}ms · p95 {meter.result.p95Ms.toFixed(1)}ms ·{' '}
+            {meter.result.fps.toFixed(0)}fps · {meter.result.frames}프레임 · 창{' '}
+            {meter.result.viewport} ·{' '}
             {meter.result.focused ? '초점 유지 O' : '초점 이탈 X(스로틀링 가능 — 무효)'} · {ua}
           </output>
         )}
