@@ -11,7 +11,7 @@ import {
   Sun,
   Moon,
 } from 'lucide-react'
-import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Glass } from '../../../design-system/glass/Glass'
 import { GlassLens } from '../../../design-system/glass/GlassLens'
 import { GlassNav } from '../../../design-system/glass/GlassNav'
@@ -29,7 +29,7 @@ import { useFrameMeter } from './useFrameMeter'
  * 사진: TheCocktailDB 공개 이미지 (/dev 전용, 실제 화면은 MSW 목 데이터 경유). 실패하면 토큰 그라데이션이 보인다.
  */
 
-type Scene = 'motion' | 'detail' | 'home' | 'list' | 'sheet' | 'hero'
+type Scene = 'motion' | 'detail' | 'tabs' | 'home' | 'list' | 'sheet' | 'hero'
 
 type FeelName = keyof typeof LENS_FEEL
 
@@ -55,6 +55,7 @@ const SHEET_MATERIALS = [
 const SCENES: { value: Scene; label: string }[] = [
   { value: 'motion', label: '모션 · 내비 렌즈 + 스위치 손잡이' },
   { value: 'detail', label: '상세 · 사진 위 아이콘 + 주 행동' },
+  { value: 'tabs', label: 'D-009 제안 · 상세 고정 탭 렌즈 (스크롤)' },
   { value: 'home', label: '홈 · 앱 바 + 독 + 주 행동' },
   { value: 'list', label: '도감 목록 · 앱 바 + 독' },
   { value: 'sheet', label: '시트 · 거의 불투명한 서리' },
@@ -203,6 +204,166 @@ function DetailScene() {
         <span>비슷한 칵테일 추천</span>
       </Glass>
     </>
+  )
+}
+
+const DETAIL_TABS = [
+  { id: 'ingredients', label: '재료' },
+  { id: 'method', label: '만드는 법' },
+  { id: 'flavor', label: '맛' },
+  { id: 'reviews', label: '리뷰' },
+] as const
+
+/**
+ * D-009 제안 (토론 중) — 상세의 섹션 탭이 스크롤하면 위에 붙어 떠 있는 유리 캡슐이 된다.
+ * 바깥은 독과 같은 dock 재질, 선택 표시는 같은 렌즈(GlassNav) — 앱 안의 두 번째 "렌즈 언어".
+ * 탭이 붙을 때쯤 사진 위 아이콘(control)은 이미 화면 밖이라 굴절은 동시에 최대 2개(control + 렌즈).
+ */
+function DetailTabsScene({ feel }: { feel: LensFeel }) {
+  const [active, setActive] = useState(0)
+  const scroller = useRef<HTMLDivElement>(null)
+  const capsule = useRef<HTMLElement | null>(null)
+  const frame = useRef(0)
+  /** 탭을 눌러 이동하는 동안은 지나가는 섹션으로 렌즈가 되돌아가지 않게 (스크롤이 멈추면 풀린다) */
+  const jumping = useRef(false)
+  const settle = useRef(0)
+
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(frame.current)
+      window.clearTimeout(settle.current)
+    },
+    [],
+  )
+
+  function sections() {
+    return DETAIL_TABS.map((t) =>
+      scroller.current?.querySelector<HTMLElement>(`[data-section="${t.id}"]`),
+    )
+  }
+
+  /** 캡슐 바로 아래를 지나는 섹션이 현재 탭 */
+  function track() {
+    const root = scroller.current
+    if (!root || !capsule.current) return
+    const line = capsule.current.getBoundingClientRect().bottom + 8
+    let index = 0
+    sections().forEach((el, i) => {
+      if (el && el.getBoundingClientRect().top <= line) index = i
+    })
+    setActive(index)
+  }
+
+  function onScroll() {
+    if (jumping.current) {
+      window.clearTimeout(settle.current)
+      settle.current = window.setTimeout(() => {
+        jumping.current = false
+      }, 150)
+      return
+    }
+    cancelAnimationFrame(frame.current)
+    frame.current = requestAnimationFrame(track)
+  }
+
+  function go(i: number) {
+    const root = scroller.current
+    const el = sections()[i]
+    if (!root || !el || !capsule.current) return
+    jumping.current = true
+    // 이미 그 자리라 스크롤이 일어나지 않아도 풀리게
+    window.clearTimeout(settle.current)
+    settle.current = window.setTimeout(() => {
+      jumping.current = false
+    }, 300)
+    setActive(i)
+    const offset = capsule.current.offsetHeight + 20
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    root.scrollTo({
+      top: el.offsetTop - offset,
+      behavior: reduce ? 'auto' : 'smooth',
+    })
+  }
+
+  return (
+    <div ref={scroller} className={styles.tabScroller} onScroll={onScroll}>
+      <div className={styles.tabHero}>
+        <Photo index={1} className={styles.tabHeroImage} />
+        <Glass
+          as="button"
+          type="button"
+          variant="control"
+          className={`${styles.iconChip} ${styles.tabBack}`}
+          aria-label="뒤로"
+        >
+          <ChevronLeft aria-hidden size={22} />
+        </Glass>
+      </div>
+      <div className={styles.tabTitle}>
+        <span className="kt-type-display-small">마가리타</span>
+        <span className={styles.tabTitleEn}>Margarita</span>
+      </div>
+      <GlassNav
+        ref={capsule}
+        activeKey={active}
+        feel={feel}
+        className={styles.tabCapsule}
+        aria-label="상세 섹션"
+      >
+        {DETAIL_TABS.map((t, i) => (
+          <button
+            key={t.id}
+            type="button"
+            className={styles.tabItem}
+            aria-current={i === active ? 'true' : undefined}
+            onClick={() => go(i)}
+          >
+            {t.label}
+          </button>
+        ))}
+      </GlassNav>
+      <section data-section="ingredients" className={styles.tabSection}>
+        <h3 className="kt-type-title-large">재료 · 1잔</h3>
+        <ul className={styles.specimenIngredients}>
+          {[
+            ['블랑코 데킬라', '50ml'],
+            ['라임즙', '25ml'],
+            ['오렌지 리큐어', '20ml'],
+            ['소금', '잔 테두리 반만'],
+          ].map(([n, a]) => (
+            <li key={n}>
+              <span className="kt-type-body-large">{n}</span>
+              <span className={styles.specimenAmount}>{a}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section data-section="method" className={styles.tabSection}>
+        <h3 className="kt-type-title-large">만드는 법</h3>
+        <p className="kt-type-body-large">
+          잔 테두리 절반에만 라임을 바르고 소금을 묻힙니다. 셰이커에 얼음과 재료를 넣고 10초쯤 세게
+          흔든 뒤, 차갑게 식힌 잔에 걸러 따르세요. 소금이 없는 쪽으로 마시면 단맛과 산미가 먼저,
+          소금 쪽으로 마시면 짠맛이 라임을 끌어올립니다.
+        </p>
+      </section>
+      <section data-section="flavor" className={styles.tabSection}>
+        <h3 className="kt-type-title-large">맛</h3>
+        <p className="kt-type-body-large">
+          산미가 가장 앞에 서고 단맛은 뒤에서 받칩니다. 쓴맛은 거의 없고 도수는 중간 정도예요.
+        </p>
+      </section>
+      <section data-section="reviews" className={styles.tabSection}>
+        <h3 className="kt-type-title-large">리뷰</h3>
+        <div className={styles.tabReviewPhotos}>
+          {[2, 4, 5].map((p) => (
+            <Photo key={p} index={p} className={styles.tabReviewImage} />
+          ))}
+        </div>
+        <p className="kt-type-body-medium">
+          소금을 반만 두르니 한 잔으로 두 가지 맛을 볼 수 있어서 좋았어요. 라임은 꼭 생과일로.
+        </p>
+      </section>
+    </div>
   )
 }
 
@@ -376,6 +537,7 @@ export function GlassLab() {
       >
         {scene === 'motion' && <MotionScene feel={feel} />}
         {scene === 'detail' && <DetailScene />}
+        {scene === 'tabs' && <DetailTabsScene feel={feel} />}
         {scene === 'home' && <HomeScene feel={feel} />}
         {scene === 'list' && <ListScene feel={feel} />}
         {scene === 'sheet' && <SheetScene />}

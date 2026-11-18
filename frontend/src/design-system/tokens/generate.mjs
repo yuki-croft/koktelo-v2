@@ -30,6 +30,7 @@ registerHooks({
 const {
   argbFromHex,
   Contrast,
+  DynamicScheme,
   hexFromArgb,
   Hct,
   MaterialDynamicColors,
@@ -45,6 +46,18 @@ const CANDIDATES = {
   fidelity: SchemeFidelity,
   'tonal-spot': SchemeTonalSpot,
   vibrant: SchemeVibrant,
+}
+
+/**
+ * D-009 비교 후보 "조용한 바탕" (토론 중) — `<html data-surface="warm|gray">`.
+ * 강조색(primary · tertiary)은 확정 스킴 그대로 두고, 바탕을 만드는 중립 팔레트와 secondary의 채도만 낮춘다.
+ * 확정 Fidelity는 중립 채도가 시드의 1/8(약 9)이라 바탕 · 패널 · 선택 칸이 모두 살구색을 띤다.
+ *   warm  따뜻한 종이: 채도 1 (톤 98 바탕은 #fef8f6로 거의 그대로, 패널 · 선택 칸에서 차이가 난다)
+ *   gray  무채색: 채도 0 (사진 외 색이 전부 사라지는 극단 — 비교 기준)
+ */
+const QUIET = {
+  warm: { neutral: 1, neutralVariant: 3, secondary: 8 },
+  gray: { neutral: 0, neutralVariant: 0, secondary: 0 },
 }
 
 // prettier-ignore
@@ -94,8 +107,25 @@ const dyn = new MaterialDynamicColors()
 const seedHct = Hct.fromInt(argbFromHex(SEED))
 
 function scheme(name, isDark) {
+  if (name in QUIET) return quietScheme(QUIET[name], isDark)
   const SchemeClass = CANDIDATES[name]
   return new SchemeClass(seedHct, isDark, 0)
+}
+
+function quietScheme(chroma, isDark) {
+  const base = scheme(PROVISIONAL, isDark)
+  const hue = base.neutralPalette.hue
+  return new DynamicScheme({
+    sourceColorHct: seedHct,
+    variant: base.variant,
+    contrastLevel: 0,
+    isDark,
+    primaryPalette: base.primaryPalette,
+    secondaryPalette: TonalPalette.fromHueAndChroma(base.secondaryPalette.hue, chroma.secondary),
+    tertiaryPalette: base.tertiaryPalette,
+    neutralPalette: TonalPalette.fromHueAndChroma(hue, chroma.neutral),
+    neutralVariantPalette: TonalPalette.fromHueAndChroma(hue, chroma.neutralVariant),
+  })
 }
 
 function roleColors(s) {
@@ -242,6 +272,22 @@ function buildCss() {
       }),
     )
   }
+  // 바탕만 바꾸는 후보라 data-scheme(스킴 전체)과 별개 속성. 어두운 테마 블록이 뒤에 와야 이긴다
+  for (const [name, chroma] of Object.entries(QUIET)) {
+    parts.push(`/* D-009 비교 후보: 조용한 바탕 ${name} ${JSON.stringify(chroma)} (토론 중) */`)
+    parts.push(
+      block(`:root[data-surface="${name}"]`, {
+        ...cssVars(name, false),
+        ...glassVars(name, false),
+      }),
+    )
+    parts.push(
+      block(`:root[data-surface="${name}"][data-theme="dark"]`, {
+        ...cssVars(name, true),
+        ...glassVars(name, true),
+      }),
+    )
+  }
   return parts.join('\n')
 }
 
@@ -258,7 +304,7 @@ function report() {
     '| 스킴 | 테마 | primary | on-primary 대비 | primary-container | on-container 대비 | 컨테이너↔시드 (Δ톤/Δ채도) | primary↔surface 대비 | surface 채도 |',
   )
   rows.push('|---|---|---|---|---|---|---|---|---|')
-  for (const name of Object.keys(CANDIDATES)) {
+  for (const name of [...Object.keys(CANDIDATES), ...Object.keys(QUIET)]) {
     for (const isDark of [false, true]) {
       const c = roleColors(scheme(name, isDark))
       const cont = Hct.fromInt(argbFromHex(c.primaryContainer))
@@ -285,7 +331,7 @@ function report() {
   rows.push(
     '\n글래스 재질별 틴트 — 최소 = 검정 · 흰 배경 둘 다에서 글자 4.5:1(아이콘 전용은 3:1)을 넘는 불투명도, 적용 = max(최소 + 4%p, 재질 하한)\n',
   )
-  const names = Object.keys(CANDIDATES)
+  const names = [...Object.keys(CANDIDATES), ...Object.keys(QUIET)]
   rows.push(`| 재질 | 하한 | ${names.flatMap((n) => [`${n} light`, `${n} dark`]).join(' | ')} |`)
   rows.push(`|---|---|${names.flatMap(() => ['---', '---']).join('|')}|`)
   for (const [key, m] of Object.entries(GLASS)) {

@@ -7,28 +7,43 @@ import styles from './StyleGuide.module.css'
  * 연한 색 상자는 쓰지 않는다 (사용자 2026-11-18). 카드 · 묶음 표현 후보는 상단 D-007 스위치로 비교.
  * 긴 한글 · 한영 혼용 · 숫자 · 단위가 섞인 문장을 일부러 넣었다. `data-measure` 요소는 줄 수 · 넘침을 잰다
  * (docs/collab/debates/assets/D-001/capture-specimen.mjs).
+ * D-009 제안(토론 중)은 <html data-refine="quiet">: 원어명 · 메타 한 줄 · 별점 줄은 상세로 · 사진 작은 모서리 · 보조 버튼은 글자 버튼.
  * 내용은 시연용 가상 데이터다 — 실존 인물 · 연락처 없음.
  */
 /** 사진 순서(photos.ts 2~5)와 이름을 맞춘다 */
 const CARDS = [
-  { name: '네그로니', meta: '진 · 도수 24% · 3분', rating: '4.7', count: '1,042', badge: '공식' },
+  {
+    name: '네그로니',
+    en: 'Negroni',
+    meta: '진 · 도수 24% · 3분',
+    short: '진 · 24%',
+    rating: '4.7',
+    count: '1,042',
+    badge: '공식',
+  },
   {
     name: '올드 패션드',
+    en: 'Old Fashioned',
     meta: '버번 · 도수 32% · 4분',
+    short: '버번 · 32%',
     rating: '4.6',
     count: '2,310',
     badge: '전문가 검증',
   },
   {
     name: '피나 콜라다',
+    en: 'Piña Colada',
     meta: '럼 · 도수 13% · 5분',
+    short: '럼 · 13%',
     rating: '4.2',
     count: '418',
     badge: '커뮤니티',
   },
   {
     name: '민트 줄렙',
+    en: 'Mint Julep',
     meta: '버번 · 도수 25% · 4분',
+    short: '버번 · 25%',
     rating: '4.4',
     count: '205',
     badge: '커뮤니티',
@@ -60,6 +75,8 @@ export function SpecimenSection() {
               </span>
               <h3 className="kt-type-display-small" data-measure="display-small 제목">
                 마가리타
+                {/* D-009 제안에서만 보인다 — 자식 수를 늘리면 D-007 B(overlay)의 nth-child 배치가 깨져 제목 안에 둔다 */}
+                <span className={styles.specimenEn}>Margarita</span>
               </h3>
               <p className="kt-type-body-large" data-measure="body-large 소개">
                 Margarita — 블랑코 데킬라 50ml에 라임즙 25ml, 오렌지 리큐어 20ml. 잔 테두리 소금은
@@ -75,9 +92,11 @@ export function SpecimenSection() {
                 <div className={styles.specimenCardBody}>
                   <h4 className="kt-type-title-medium" data-measure={`카드 제목 ${i + 1}`}>
                     {c.name}
+                    <span className={styles.specimenEn}>{c.en}</span>
                   </h4>
                   <p className={styles.specimenMeta} data-measure={`카드 메타 ${i + 1}`}>
-                    {c.meta}
+                    <span className={styles.metaFull}>{c.meta}</span>
+                    <span className={styles.metaShort}>{c.short}</span>
                   </p>
                   <p className={styles.specimenRating}>
                     <Star aria-hidden size={14} className={styles.ratingStar} />

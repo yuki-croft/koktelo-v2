@@ -17,7 +17,15 @@ export default function StyleGuidePage() {
   const only = params.get('only')
   useEffect(
     () => () => {
-      for (const attr of ['data-font', 'data-typeset', 'data-shape', 'data-card', 'data-group']) {
+      for (const attr of [
+        'data-font',
+        'data-typeset',
+        'data-shape',
+        'data-card',
+        'data-group',
+        'data-surface',
+        'data-refine',
+      ]) {
         document.documentElement.removeAttribute(attr)
       }
     },

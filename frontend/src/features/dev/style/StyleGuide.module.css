@@ -74,7 +74,8 @@
   display: inline-flex;
   flex-wrap: wrap;
   border: 1px solid var(--md-sys-color-outline);
-  border-radius: var(--md-sys-shape-corner-full);
+  /* 알약(full)은 줄이 접히면 선택 칸이 둥근 테두리에 잘린다 (390px 글래스 장면 선택) — 작은 모서리 */
+  border-radius: var(--md-sys-shape-corner-small);
   overflow: hidden;
 }
 
@@ -864,4 +865,196 @@
   border: 1px solid var(--md-sys-color-outline);
   background: transparent;
   color: var(--md-sys-color-primary);
+}
+
+/* ---- D-009 제안 (토론 중): 상세 고정 탭 렌즈 장면 ---- */
+.scene[data-scene='tabs'] {
+  background: var(--md-sys-color-surface);
+}
+
+.tabScroller {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 200px;
+}
+
+.tabHero {
+  position: relative;
+}
+
+.tabHeroImage {
+  display: block;
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  background: var(--md-sys-color-surface-container-highest);
+}
+
+.tabBack {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+}
+
+.tabTitle {
+  display: grid;
+  gap: 2px;
+  padding: 16px 16px 12px;
+}
+
+/* 원어명은 한글 이름 뒤 작은 보조 — 장식용 큰 영문으로 한글을 밀어내지 않는다 (GPT D-008 M-4) */
+.tabTitleEn {
+  font: var(--kt-font-label-medium);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* 위에 붙어 떠 있는 캡슐 — 둥근 유리는 조작 부품에만 (D-009 제안) */
+.tabCapsule {
+  position: sticky;
+  top: 12px;
+  z-index: 2;
+  width: max-content;
+  margin-inline: auto;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 4px;
+}
+
+.tabItem {
+  min-width: 64px;
+  padding: 12px;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: none;
+  color: var(--md-sys-color-on-surface);
+  font: var(--kt-font-label-large);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tabItem[aria-current] {
+  font-weight: 700;
+}
+
+/*
+ * 좁은 화면: 같은 너비 칸(렌즈 크기 고정)은 가장 긴 라벨 기준이라 360px 장면(328)에서 넘친다.
+ * 400 미만은 안쪽 여백만, 360 미만(장면 288)은 칸을 글자 폭대로 — 렌즈 크기가 칸마다 바뀌어 변위 맵을 다시 만든다.
+ */
+@media (width < 400px) {
+  .tabItem {
+    min-width: 0;
+    padding-inline: 8px;
+  }
+}
+
+@media (width < 360px) {
+  .tabCapsule {
+    grid-auto-columns: auto;
+  }
+
+  .tabItem {
+    min-width: 44px;
+    padding-inline: 10px;
+  }
+}
+
+.tabItem:focus-visible {
+  outline: var(--kt-focus-ring-width) solid var(--kt-focus-ring-color);
+  outline-offset: calc(var(--kt-focus-ring-width) * -1);
+}
+
+.tabSection {
+  display: grid;
+  gap: 12px;
+  padding: 28px 16px 4px;
+}
+
+.tabReviewPhotos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.tabReviewImage {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-surface-container-highest);
+}
+
+/*
+ * ---- D-009 제안 (토론 중): <html data-refine="quiet"> ----
+ * 덜어내기 + 대비: 사진이 색을 맡고 글자는 조용히, 둥근 알약은 주 행동과 유리 부품에만.
+ */
+.specimenEn,
+.metaShort {
+  display: none;
+}
+
+:global(:root[data-refine='quiet']) .specimenEn {
+  display: block;
+  margin-top: 2px;
+  font: var(--kt-font-label-small);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+:global(:root[data-refine='quiet']) .metaFull {
+  display: none;
+}
+
+:global(:root[data-refine='quiet']) .metaShort {
+  display: inline;
+}
+
+/*
+ * 별점 · 리뷰 수는 목록에서 빼고 상세로 — 카드마다 반복되는 별점 줄은 쇼핑 앱 인상.
+ * 출처 라벨은 남긴다 (D-007 CONVERGED: 출처는 항상 보이는 라벨 한 개)
+ */
+:global(:root[data-refine='quiet']) .specimenRating > :not(.specimenBadge) {
+  display: none;
+}
+
+:global(:root[data-refine='quiet']) .ratingStar {
+  color: var(--md-sys-color-on-surface);
+}
+
+/* 사진: 잔 윤곽이 보이게 세로로, 모서리는 작게 통일 (둥근 것은 조작 부품이 맡는다) */
+:global(:root[data-refine='quiet']) .specimenFeatureImage {
+  aspect-ratio: 4 / 5;
+  max-height: 480px;
+  object-position: center 40%;
+}
+
+:global(:root[data-refine='quiet']) :is(.specimenFeatureImage, .specimenCardImage) {
+  border-radius: var(--md-sys-shape-corner-small);
+}
+
+:global(:root[data-refine='quiet']) .specimenFeatureBody > :first-child {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+:global(:root[data-refine='quiet']) .specimenCards {
+  gap: 24px 12px;
+}
+
+/* 보조 행동은 테두리 알약 대신 글자 버튼 — 알약은 주 행동 하나만 */
+:global(:root[data-refine='quiet']) .specimenButtonOutlined {
+  border: 0;
+  padding-inline: 12px;
+}
+
+:global(:root[data-refine='quiet']) .specimenButtonOutlined:hover {
+  background: color-mix(
+    in srgb,
+    var(--md-sys-color-primary) calc(var(--md-sys-state-hover-state-layer-opacity) * 100%),
+    transparent
+  );
 }

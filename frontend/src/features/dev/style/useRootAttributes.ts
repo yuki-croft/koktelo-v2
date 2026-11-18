@@ -9,6 +9,8 @@ const WATCHED = [
   'data-shape',
   'data-card',
   'data-group',
+  'data-surface',
+  'data-refine',
 ]
 
 /**

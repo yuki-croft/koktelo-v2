@@ -42,6 +42,9 @@ type Shape = 'm3' | 'round'
 /** D-007 (토론 중): 카드 표현 · 정보 묶음 — 첫 번째가 잠정안 */
 type Card = 'plain' | 'overlay' | 'row'
 type Group = 'rule' | 'space'
+/** D-009 (토론 중): 바탕 채도 · 표현(덜어내기 + 대비) — 첫 번째가 현재 */
+type Surface = 'fidelity' | 'warm' | 'gray'
+type Refine = 'current' | 'quiet'
 
 export function Controls() {
   const theme = useTheme()
@@ -52,6 +55,8 @@ export function Controls() {
   const [shape, setShape] = useRootAttr<Shape>('data-shape', 'm3')
   const [card, setCard] = useRootAttr<Card>('data-card', 'plain')
   const [group, setGroup] = useRootAttr<Group>('data-group', 'rule')
+  const [surface, setSurface] = useRootAttr<Surface>('data-surface', 'fidelity')
+  const [refine, setRefine] = useRootAttr<Refine>('data-refine', 'current')
   const savedScheme = readStorage(STORAGE_KEYS.scheme)
 
   return (
@@ -143,6 +148,34 @@ export function Controls() {
           ]}
           value={group}
           onChange={setGroup}
+        />
+      </div>
+      <p className={styles.controlsTitle}>
+        D-009 비교{' '}
+        <span className={styles.hint}>
+          · 토론 중 · 첫 번째가 현재 · 바탕은 강조색을 두고 중립 채도만 바꾼다
+        </span>
+      </p>
+      <div className={styles.controlsRow}>
+        <Segmented
+          legend="#1 바탕"
+          options={[
+            { value: 'fidelity', label: '현재 Fidelity (살구)' },
+            { value: 'warm', label: '따뜻한 종이 (채도 1)' },
+            { value: 'gray', label: '무채색 (채도 0)' },
+          ]}
+          value={surface}
+          onChange={setSurface}
+        />
+        <Segmented
+          legend="#2 표현"
+          hint="표본 · 상세 고정 탭 장면"
+          options={[
+            { value: 'current', label: '현재' },
+            { value: 'quiet', label: '덜어내기 + 대비 (제안)' },
+          ]}
+          value={refine}
+          onChange={setRefine}
         />
       </div>
     </section>
