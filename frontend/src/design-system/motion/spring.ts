@@ -50,7 +50,11 @@ export interface SpringSamples {
  */
 export function springSamples(
   spring: Spring,
-  { velocity = 0, fps = 60, threshold = 0.002 }: { velocity?: number; fps?: number; threshold?: number } = {},
+  {
+    velocity = 0,
+    fps = 60,
+    threshold = 0.002,
+  }: { velocity?: number; fps?: number; threshold?: number } = {},
 ): SpringSamples {
   const w0 = Math.sqrt(spring.stiffness)
   const z = spring.damping
@@ -116,7 +120,10 @@ export function springEasing(spring: Spring): { easing: string; duration: number
 }
 
 /** 경과 시간(ms)의 위치 · 속도 (표본 사이 선형 보간) */
-export function sampleAt(samples: SpringSamples, elapsed: number): { value: number; velocity: number } {
+export function sampleAt(
+  samples: SpringSamples,
+  elapsed: number,
+): { value: number; velocity: number } {
   const last = samples.values.length - 1
   const f = Math.min(Math.max(elapsed / samples.step, 0), last)
   const i = Math.floor(f)

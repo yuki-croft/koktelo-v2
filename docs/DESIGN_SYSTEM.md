@@ -50,7 +50,8 @@
 | body | 16/24/400 | 14/20/400 | 12/16/400 |
 | label | 14/20/500 | 12/16/500 | 11/16/500 |
 
-- **한글 보정**: display/headline 굵기 600, body 행간 +2px, `word-break: keep-all`.
+- **줄바꿈 (D-001 #5 확정)**: 값은 위 M3 원값 그대로. 전역 `word-break: keep-all`(어절 단위) + `overflow-wrap: break-word`(긴 무공백 문자열만 넘칠 때 끊음). 굵기 600 · 행간 +2px 보정은 측정 결과 철회 — 위계는 크기 · 여백 · 사진 배치로 만든다. 사진 옆 제목이 묻힌다는 근거가 D-003에서 나오면 그 역할만 500으로 재검토.
+- **display-large 제한**: 360px에서 한 줄 6자가 한계 [D-001 E19] → 칵테일 이름 · 사용자 제목 같은 **가변 길이 글에 display-large 금지**. 고정 문구("오늘의 칵테일")에만.
 - 변수: `--md-sys-typescale-<role>-<size>-{font|size|line-height|weight|tracking}`. 유틸 클래스 `.kt-type-body-large` 제공.
 
 ## 3. 모양 (Shape) [D-001 #6]
@@ -64,6 +65,8 @@
 | `…-large` | 16px | 큰 카드, 내비게이션 드로어 |
 | `…-extra-large` | 28px | 다이얼로그, 바텀 시트, 히어로 카드 |
 | `…-full` | 9999px | 버튼, FAB, 캡슐 내비게이션 |
+
+- **카드 반경 (D-001 #6 확정)**: 폭 전체 사진 카드(히어로 · 오늘의 칵테일 · 추천 결과) = `large`, 목록 · 그리드 카드 = `medium`. 안쪽 요소 반경 = 바깥 반경 − 안쪽 여백(동심).
 
 ## 4. 고도 (Elevation)
 

@@ -137,7 +137,11 @@ export function Glass<E extends ElementType = 'div'>({
     if (!refracting || variant !== 'control') return
     stopTween.current()
     stopTween.current = pressed
-      ? tweenLensScale(displacement.current, refracting.lens.scale * PRESS_BULGE, SPRINGS.fastEffects)
+      ? tweenLensScale(
+          displacement.current,
+          refracting.lens.scale * PRESS_BULGE,
+          SPRINGS.fastEffects,
+        )
       : tweenLensScale(displacement.current, refracting.lens.scale, SPRINGS.expressiveFastSpatial)
   }
 

@@ -17,16 +17,16 @@ body {
   color: var(--md-sys-color-on-surface);
   font: var(--kt-font-body-large);
   letter-spacing: var(--md-sys-typescale-body-large-tracking);
-  /* D-001 #5 A: 한글 어절 단위 줄바꿈 */
+  /* D-001 #5 확정: 한글 어절 단위 줄바꿈 + 긴 무공백 문자열(URL · 영문 이름)은 넘칠 때만 끊는다 */
   word-break: keep-all;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
   font-synthesis: none;
 }
 
-:root[data-typeset='m3'] body {
+/* /dev/style 비교 전용 — keep-all을 끄면 어절 중간 끊김이 생기는지 재현 (D-001 E18) */
+:root[data-typeset='normal'] body {
   word-break: normal;
-  overflow-wrap: break-word;
 }
 
 h1,

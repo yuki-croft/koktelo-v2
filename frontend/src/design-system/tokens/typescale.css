@@ -1,8 +1,9 @@
 /*
- * 타이포그래피 토큰 — 소유: Claude · 값은 D-001 잠정안
- *   #4 글꼴: A Pretendard Variable   (비교: <html data-font="system">)
- *   #5 한글 보정: A M3 + 보정         (비교: <html data-typeset="m3"> = M3 원값)
- *      보정 = display · headline 굵기 600, body 행간 +2px, word-break: keep-all(base.css)
+ * 타이포그래피 토큰 — 소유: Claude · D-001 CONVERGED (M-9, 2026-11-18)
+ *   #4 글꼴: Pretendard Variable          (기각안 비교: <html data-font="system">)
+ *   #5 M3 원값 + 어절 줄바꿈(base.css)     (E18 재현: <html data-typeset="normal"> = keep-all 끔)
+ *      굵기 600 · 행간 +2px 보정은 철회 — 위계는 크기 · 여백 · 사진 배치로 만든다
+ *      display-large는 가변 길이 글(칵테일 이름 · 사용자 제목)에 쓰지 않는다 (360px 한 줄 6자 한계, E19)
  * 변수: --md-sys-typescale-<role>-<size>-{font|size|line-height|weight|tracking}
  * 단축: --kt-font-<role>-<size> (font 단축 속성용, 자간은 따로 letter-spacing)
  */
@@ -11,42 +12,41 @@
     'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui,
     'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   --md-ref-typeface-plain: var(--md-ref-typeface-brand);
-  --kt-heading-weight: 600;
 
   --md-sys-typescale-display-large-font: var(--md-ref-typeface-brand);
   --md-sys-typescale-display-large-size: 57px;
   --md-sys-typescale-display-large-line-height: 64px;
-  --md-sys-typescale-display-large-weight: var(--kt-heading-weight);
+  --md-sys-typescale-display-large-weight: 400;
   --md-sys-typescale-display-large-tracking: -0.25px;
 
   --md-sys-typescale-display-medium-font: var(--md-ref-typeface-brand);
   --md-sys-typescale-display-medium-size: 45px;
   --md-sys-typescale-display-medium-line-height: 52px;
-  --md-sys-typescale-display-medium-weight: var(--kt-heading-weight);
+  --md-sys-typescale-display-medium-weight: 400;
   --md-sys-typescale-display-medium-tracking: 0;
 
   --md-sys-typescale-display-small-font: var(--md-ref-typeface-brand);
   --md-sys-typescale-display-small-size: 36px;
   --md-sys-typescale-display-small-line-height: 44px;
-  --md-sys-typescale-display-small-weight: var(--kt-heading-weight);
+  --md-sys-typescale-display-small-weight: 400;
   --md-sys-typescale-display-small-tracking: 0;
 
   --md-sys-typescale-headline-large-font: var(--md-ref-typeface-brand);
   --md-sys-typescale-headline-large-size: 32px;
   --md-sys-typescale-headline-large-line-height: 40px;
-  --md-sys-typescale-headline-large-weight: var(--kt-heading-weight);
+  --md-sys-typescale-headline-large-weight: 400;
   --md-sys-typescale-headline-large-tracking: 0;
 
   --md-sys-typescale-headline-medium-font: var(--md-ref-typeface-brand);
   --md-sys-typescale-headline-medium-size: 28px;
   --md-sys-typescale-headline-medium-line-height: 36px;
-  --md-sys-typescale-headline-medium-weight: var(--kt-heading-weight);
+  --md-sys-typescale-headline-medium-weight: 400;
   --md-sys-typescale-headline-medium-tracking: 0;
 
   --md-sys-typescale-headline-small-font: var(--md-ref-typeface-brand);
   --md-sys-typescale-headline-small-size: 24px;
   --md-sys-typescale-headline-small-line-height: 32px;
-  --md-sys-typescale-headline-small-weight: var(--kt-heading-weight);
+  --md-sys-typescale-headline-small-weight: 400;
   --md-sys-typescale-headline-small-tracking: 0;
 
   --md-sys-typescale-title-large-font: var(--md-ref-typeface-brand);
@@ -69,19 +69,19 @@
 
   --md-sys-typescale-body-large-font: var(--md-ref-typeface-plain);
   --md-sys-typescale-body-large-size: 16px;
-  --md-sys-typescale-body-large-line-height: 26px;
+  --md-sys-typescale-body-large-line-height: 24px;
   --md-sys-typescale-body-large-weight: 400;
   --md-sys-typescale-body-large-tracking: 0.5px;
 
   --md-sys-typescale-body-medium-font: var(--md-ref-typeface-plain);
   --md-sys-typescale-body-medium-size: 14px;
-  --md-sys-typescale-body-medium-line-height: 22px;
+  --md-sys-typescale-body-medium-line-height: 20px;
   --md-sys-typescale-body-medium-weight: 400;
   --md-sys-typescale-body-medium-tracking: 0.25px;
 
   --md-sys-typescale-body-small-font: var(--md-ref-typeface-plain);
   --md-sys-typescale-body-small-size: 12px;
-  --md-sys-typescale-body-small-line-height: 18px;
+  --md-sys-typescale-body-small-line-height: 16px;
   --md-sys-typescale-body-small-weight: 400;
   --md-sys-typescale-body-small-tracking: 0.4px;
 
@@ -104,15 +104,7 @@
   --md-sys-typescale-label-small-tracking: 0.5px;
 }
 
-/* D-001 #5 비교: M3 원값 (보정 끔) */
-:root[data-typeset='m3'] {
-  --kt-heading-weight: 400;
-  --md-sys-typescale-body-large-line-height: 24px;
-  --md-sys-typescale-body-medium-line-height: 20px;
-  --md-sys-typescale-body-small-line-height: 16px;
-}
-
-/* D-001 #4 비교: 시스템 글꼴 */
+/* D-001 #4 기각안 비교: 시스템 글꼴 */
 :root[data-font='system'] {
   --md-ref-typeface-brand:
     -apple-system, BlinkMacSystemFont, system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
@@ -120,7 +112,6 @@
 
 /* font 단축 속성 — 위 변수가 바뀌는 요소(:root)에서 함께 다시 계산되도록 같은 선택자에 둔다 */
 :root,
-:root[data-typeset='m3'],
 :root[data-font='system'] {
   --kt-font-display-large: var(--md-sys-typescale-display-large-weight)
     var(--md-sys-typescale-display-large-size) / var(--md-sys-typescale-display-large-line-height)

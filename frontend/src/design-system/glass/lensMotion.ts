@@ -18,17 +18,32 @@ export interface LensBox {
   height: number
 }
 
-/** 속도(px/s) → 늘어남. 한 칸(약 70px) 이동이면 약 9%, 최대 28% */
+/**
+ * 렌즈의 느낌 — 역할마다 상한을 따로 둘 수 있다 (D-006 M-2: 짧은 손잡이와 4칸 내비는 거리 · 문맥이 다르다).
+ *   maxStretch  속도만큼 진행 방향으로 늘어나는 상한 (0.18 = 18%)
+ *   maxBulge    이동 중 굴절 강도 추가분 상한 (정착 14 + 추가분)
+ */
+export interface LensFeel {
+  maxStretch: number
+  maxBulge: number
+}
+
+export const LENS_FEEL = {
+  /** 잠정 기본 — GPT 비교 후보(D-006 M-2), 사용자 "일단 GPT 의견대로" (2026-11-18): 늘어남 18% · 굴절 최대 20 */
+  calm: { maxStretch: 0.18, maxBulge: 6 },
+  /** 비교안 — 첫 구현(823a771): 늘어남 28% · 굴절 최대 24 */
+  vivid: { maxStretch: 0.28, maxBulge: 10 },
+} as const satisfies Record<string, LensFeel>
+
+/** 속도(px/s) → 늘어남. 한 칸(약 70px) 이동이면 약 9% */
 const STRETCH_PER_PX = 0.00015
-const MAX_STRETCH = 0.28
 /** 부피 보존: 진행 방향으로 늘어난 만큼 반대 축은 이 비율로 줄어든다 */
 const SQUASH = 0.3
 /**
  * 속도(px/s) → 굴절 강도 추가분. 최대 강도/2(표본을 끌어오는 거리)가 베젤 폭을 넘으면
- * 베젤 안쪽 아이콘이 가장자리에 한 번 더 비친다(잔상) — 렌즈 베젤 16 기준 정착 14 + 최대 10 = 24
+ * 베젤 안쪽 아이콘이 가장자리에 한 번 더 비친다(잔상) — 렌즈 베젤 16 기준 최대 24를 넘기지 않는다
  */
 const BULGE_PER_PX = 0.006
-const MAX_BULGE = 10
 
 /**
  * 이동 스프링: Expressive default (오버슈트 약 1.5%). fast(약 9%)는 4칸 이동에서 25px을 지나쳐
@@ -53,6 +68,7 @@ export class LensMover {
     readonly el: HTMLElement,
     private readonly displacement: () => SVGFEDisplacementMapElement | null,
     private readonly restScale: number,
+    private readonly feel: LensFeel = LENS_FEEL.calm,
   ) {}
 
   /** 크기는 바로, 위치는 mode대로 */
@@ -96,7 +112,7 @@ export class LensMover {
     const horizontal = Math.abs(dx) >= Math.abs(dy)
     const frames = samples.values.map((p, i) => {
       const speed = Math.abs((samples.velocities[i] ?? 0) * distance)
-      const s = Math.min(MAX_STRETCH, speed * STRETCH_PER_PX)
+      const s = Math.min(this.feel.maxStretch, speed * STRETCH_PER_PX)
       const long = 1 + s
       const short = 1 - s * SQUASH
       return {
@@ -138,7 +154,8 @@ export class LensMover {
   /** 지금 화면상의 위치 · 속도(px/s) */
   private current(): { x: number; y: number; vx: number; vy: number } {
     const animation = this.animation
-    if (!animation || animation.playState !== 'running') {
+    // 일시정지(검증 도구가 시간을 고정한 경우 포함)도 "이동 중"이다 — 목표 위치로 순간 이동하지 않게
+    if (!animation || animation.playState === 'finished' || animation.playState === 'idle') {
       return { x: this.pos.x, y: this.pos.y, vx: 0, vy: 0 }
     }
     const elapsed = Number(animation.currentTime ?? 0)
@@ -165,7 +182,7 @@ export class LensMover {
     const tick = () => {
       if (this.animation !== animation || this.samples !== samples) return
       const { velocity } = sampleAt(samples, Number(animation.currentTime ?? 0))
-      const bulge = Math.min(MAX_BULGE, Math.abs(velocity * distance) * BULGE_PER_PX)
+      const bulge = Math.min(this.feel.maxBulge, Math.abs(velocity * distance) * BULGE_PER_PX)
       el.setAttribute('scale', Math.round(this.restScale + bulge).toString())
       this.frame = requestAnimationFrame(tick)
     }

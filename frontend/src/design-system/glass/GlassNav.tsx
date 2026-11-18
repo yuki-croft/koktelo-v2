@@ -7,14 +7,11 @@ import {
   type ComponentPropsWithRef,
   type Ref,
 } from 'react'
-import { REDUCED_MOTION } from '../quality/detect'
-import { useQuality } from '../quality/QualityContext'
-import { useMediaQuery } from '../theme/useMediaQuery'
 import { Glass } from './Glass'
 import styles from './Glass.module.css'
 import { GlassLens } from './GlassLens'
-import { LensMover, type LensBox, type LensMotionMode } from './lensMotion'
-import { LENS_OPTICS } from './refraction'
+import { LENS_FEEL, type LensBox, type LensFeel } from './lensMotion'
+import { useLensMotionMode, useLensMover } from './useLensMover'
 
 /**
  * 하단 내비 캡슐 + 선택 렌즈 — D-004 M-4 · D-005 M-2(Alidoost 필수 사례) · D-006 잠정.
@@ -29,6 +26,8 @@ import { LENS_OPTICS } from './refraction'
 type GlassNavProps = Omit<ComponentPropsWithRef<'nav'>, 'ref'> & {
   /** 바뀌면 렌즈가 aria-current 항목으로 움직인다 (예: 현재 경로) */
   activeKey: unknown
+  /** 늘어남 · 이동 중 굴절 상한 (기본 LENS_FEEL.calm, D-006) */
+  feel?: LensFeel
   ref?: Ref<HTMLElement | null>
 }
 
@@ -48,44 +47,40 @@ function activeBox(nav: HTMLElement): LensBox | null {
   }
 }
 
-export function GlassNav({ activeKey, className, children, ref, ...rest }: GlassNavProps) {
-  const { quality } = useQuality()
-  const reducedMotion = useMediaQuery(REDUCED_MOTION)
+export function GlassNav({
+  activeKey,
+  feel = LENS_FEEL.calm,
+  className,
+  children,
+  ref,
+  ...rest
+}: GlassNavProps) {
   const [nav, setNav] = useState<HTMLElement | null>(null)
   const [lens, setLens] = useState<HTMLSpanElement | null>(null)
   const displacement = useRef<SVGFEDisplacementMapElement>(null)
-  const mover = useRef<LensMover | null>(null)
-
-  const mode: LensMotionMode =
-    reducedMotion || quality === 'lite' ? 'instant' : quality === 'standard' ? 'ease' : 'spring'
+  const mover = useLensMover(lens, displacement, feel)
+  const mode = useLensMotionMode()
 
   useImperativeHandle<HTMLElement | null, HTMLElement | null>(ref, () => nav, [nav])
 
   // 선택이 바뀌면 렌즈를 옮긴다 (그리기 전에 — 첫 화면에서 렌즈가 날아오지 않게)
   useLayoutEffect(() => {
-    if (!nav || !lens) return
-    if (mover.current?.el !== lens) {
-      mover.current?.stop()
-      mover.current = new LensMover(lens, () => displacement.current, LENS_OPTICS.scale)
-    }
+    if (!nav || !lens || !mover) return
     const box = activeBox(nav)
     lens.toggleAttribute('data-empty', !box)
-    if (box) mover.current.moveTo(box, mode)
-  }, [nav, lens, activeKey, mode])
+    if (box) mover.moveTo(box, mode)
+  }, [nav, lens, mover, activeKey, mode])
 
   // 크기가 바뀌면(회전 · 글자 크기) 애니메이션 없이 다시 맞춘다
   useEffect(() => {
-    if (!nav) return
+    if (!nav || !mover) return
     const observer = new ResizeObserver(() => {
       const box = activeBox(nav)
-      if (box && mover.current) mover.current.moveTo(box, 'instant')
+      if (box) mover.moveTo(box, 'instant')
     })
     observer.observe(nav)
-    return () => {
-      observer.disconnect()
-      mover.current?.stop()
-    }
-  }, [nav])
+    return () => observer.disconnect()
+  }, [nav, mover])
 
   return (
     <nav ref={setNav} className={[styles.nav, className].filter(Boolean).join(' ')} {...rest}>
