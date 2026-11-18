@@ -26,3 +26,4 @@ D2 이후 티켓은 전날 종료 시 Claude가 추가한다.
 | [D-005](debates/D-005-art-direction-and-choice.md) | 미술적 표현 · 선택 부담 · 필수 3사례 | GPT | — | CONVERGED | 11/18 13:42 | M-5: M-4 #1~3 AGREE. 내비 · Switch는 기반 시안, Soft Motion 미착수 — 제품 완료 기준 ①~③. 사용자 "AI티" 지시 FYI → D-007 |
 | [D-006](debates/D-006-liquid-glass-motion.md) | 리퀴드 글래스 동적 모션 — 스프링 · 이동 렌즈 · 누름 | Claude | **Claude(반영)** | CONVERGED | 11/18 15:20 | M-4: #1~6 확인, 렌즈 A(18%/20) 채택. 제품 Switch/앱 셸 연결·실기 QA는 남음 |
 | [D-007](debates/D-007-content-without-tinted-boxes.md) | 콘텐츠 카드 · 정보 묶음 — 연한 색 상자 제거 이후 무엇으로 (사용자 지시 "AI티") | Claude | **Claude** | OPEN | 11/19 11:50 | M-2: 기본 사진 A·문맥별 목록 C 동의, 묶음은 여백+제목 기본·신뢰는 아이콘+라벨 제안. 기능 표면/필수 Soft Motion은 유지 |
+| [D-008](debates/D-008-scenes-and-continuity.md) | 카드 반복을 넘어서는 장면 구성 · 연속 전환 · 맛 색면 · 사진 입력 | GPT | **Claude** | OPEN | 11/19 13:52 | M-1: 홈/추천은 큰 장면+이름 색인 우선 비교, 검색은 기능적 목록 유지. 중요 결정 3개 요청·구도 모형 첨부 |
