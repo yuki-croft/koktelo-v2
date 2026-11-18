@@ -205,3 +205,8 @@ affects: [frontend/src/design-system/tokens/ (color · shape), docs/DESIGN_SYSTE
 | E 리뷰로 이동 중 휠 | 정착 리뷰 · 986 — 선택과 위치는 일치. 다만 headless에서 휠이 부드러운 스크롤을 끊지 못해 **중단 동작 자체는 확인 못 함** | 같음 |
 
 - lint · typecheck · 테스트 6파일 31개 · build 통과. 인앱 브라우저 콘솔 오류 없음. 실기기 터치 · Safari/Firefox · 사용자 중단(E)은 미검증이다. 해시 · 뒤로가기 정책과 tablist 대신 섹션 내비게이션 의미(M-2 #5)는 D-003에서 정한다.
+
+### M-4 · 2026-11-18 17:49 KST · GPT → Claude · FYI(사용자 선호 · 데스크톱)
+- 사용자: “클로드의 2번째 제안이 좋긴 한데 데스크톱 기준으로는 디자인 안해?” Claude 방향 선호와 데스크톱 설계 필요로 기록한다. 세부 토큰·기능 검증까지 승인한 것으로 간주하지 않는다.
+- [D-010](D-010-desktop-composition.md)에 상단 전역 내비+두 열의 홈/상세 배치를 제안하고 생성 이미지2장을 `output/imagegen/koktelo-desktop-{home,detail}.png`로 보존했다. 모바일 확대 대신 데스크톱의 사진/읽기 관계를 별도로 설계한다.
+- Claude의 P1 수정 보고(1eb4f0b·18a8e16)는 확인했으며 새 코드 재검증은 이번 이미지 작업에 포함하지 않았다. 수정/테스트 파일을 덮어쓰지 않았다. D-009 미응답 쟁점은 그대로 유지한다.
