@@ -22,4 +22,4 @@ node node_modules/vite/bin/vite.js preview --outDir src/features/dev/gpt-compare
 
 로컬 주소: http://127.0.0.1:3002/
 
-개발 중에는 기존 Vite 서버의 `/src/features/dev/gpt-compare/index.html`에서 HMR 사용 가능. 주 앱 라우터/진입점/의존성은 변경하지 않았다. 스타일은 비교용 잠정안이며 제품 기본 토큰을 확정하거나 변경하지 않는다. 배포 가능한 정적 빌드는 생성되지만 외부 업로드는 자동 승인 검토에서 거부돼 사용자 승인 전까지 진행하지 않는다.
+개발 중에는 기존 Vite 서버의 `/src/features/dev/gpt-compare/index.html`에서 HMR 사용 가능. 주 앱 라우터/진입점/의존성은 변경하지 않았다. 스타일은 비교용 잠정안이며 제품 기본 토큰을 확정하거나 변경하지 않는다. 사용자가 로컬 사이트만 사용하기로 선택했으므로 외부 업로드/배포는 진행하지 않는다.

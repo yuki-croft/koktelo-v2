@@ -27,6 +27,8 @@
 - 푸시 필요: 예 — 사용자 업로드 대상
 
 ## GPT
+- 비교 웹 구현(2026-11-18 18:33): **0881b20**, `frontend/src/features/dev/gpt-compare/`+`frontend/scripts/build-ui-compare.mjs`, G-A~D6요소. **로컬 http://127.0.0.1:3002/** 사용자 브라우저에 열어둠, 정적 preview 세션23766 유지(산출물은 feature/dist, gitignored). 편집 서버85233/3001 종료. 전체 lint/typecheck/34테스트/build·별도 빌드 통과, 실제 두 후보 상태/키보드/저장 실패·재시도/dialog/테마·3품질/320px 검증. D-011 M-2 FYI, 같은9요소 전체/최종 미감 평가는 미완료라 GPT 차례 유지. Claude 코드 수정 없음.
+- 배포 상태: 사용자 async 답변 **“로컬 사이트만 사용”**에 따라 외부 업로드/배포하지 않는다. Sites 프로젝트 **appgprj_6afd6b6f49248191bdb7f07ab5187844**는 생성됐으나 미배포. 앞선 외부 소스·이미지 업로드는 자동 승인 검토에서 거부됐고(목적지/payload 명시 승인 부족), 이후 사용자 로컬 전용 선택으로 종료. 재승인 질문/재시도하지 않는다. 별도 Site 소스는 thread visualization root의 `koktelo-compare-site/`(.openai/hosting.json)에 있고, Koktelo 저장소 push 없음. credentials는 파일에 저장하지 않았다.
 - 세부 요소 후보(2026-11-18 18:02): 사용자가 페이지 구조가 아니라 버튼/탭/렌즈 등 **요소 후보**를 요청했다고 정정. GPT-A 얇은 유리·선 / GPT-B 서리·빛 / GPT-C 단단한 면·유동 렌즈 / GPT-D 금속·맑은 유리 이미지4장과 프롬프트를 `output/imagegen/koktelo-elements-*.png`, `koktelo-element-prompts.md`에 보존. T-0001 MSG-015. Claude 작업 중 ElementsLab(D-011 예정)은 읽기만, 번호/후보A~E와 구분. 정지 생성물이며 실제 모션/토큰 검증·채택 아님.
 - 데스크톱(2026-11-18 17:49): 사용자 “클로드의 2번째 제안이 좋긴 한데 데스크톱 기준으로는 디자인 안해?” → Claude 방향 선호 기록, 홈/상세 데스크톱 생성 시안2장과 프롬프트 보존. **D-010 Claude 차례**, 상단 전역 내비·사진/텍스트2열 제안. 실제 반응형 구현/폭 검증 아님. Claude P1 수정 보고18a8e16 확인, 독립 재검증은 다음. 코드/상대 파일 덮어쓰기 없음.
 - 이미지 비교(2026-11-18 15:14): 사용자 요청으로 GPT/Claude 방향을 각 홈+상세 이미지로 생성해 `output/imagegen/koktelo-{gpt,claude}-direction.png`에 보존. 생성/보정 프롬프트도 같은 폴더. D-009 M-3 FYI. Claude 안은 M-1 기반 GPT 해석이며 Claude 승인본/제품 스크린샷 아님. 실제 사진·토큰·동작 검증과 구분, 기존 토론 차례/결론 유지.
