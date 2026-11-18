@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8" />
+<title>D-009 · Claude 지향 vs GPT 지향 시안 (정지 모형)</title>
+<!--
+  D-009 정지 모형 — 제품 코드가 아니다. 두 에이전트가 토론에서 밝힌 방향을 같은 데이터 · 같은 바탕(합의된 B 따뜻한 종이)으로 그렸다.
+  Claude: D-009 M-1 / GPT: D-008 M-1~M-4 · D-009 M-2. 값은 color.css의 data-surface="warm" 라이트 토큰을 옮겨 적었다.
+  유리는 blur + 틴트 + 베벨까지만 그렸다 (가장자리 굴절 · 렌즈 이동은 정지 이미지로 표현하지 않음).
+  사진: TheCocktailDB 공개 이미지 (링크만, 저장소에 넣지 않음). 평점 · 후기 수치는 가상.
+-->
+<link rel="stylesheet" href="../../../../../frontend/node_modules/pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css" />
+<style>
+  :root {
+    --ff: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+    --surface: #fef8f6; --c-low: #f8f2f1; --c: #f3edeb; --c-high: #ede7e5; --c-highest: #e7e1e0;
+    --on: #1d1b1a; --on-var: #4c4543; --outline: #7d7572; --outline-var: #cec5c1;
+    --primary: #9c4400; --on-primary: #fff; --primary-c: #ff791b; --on-primary-c: #5e2600;
+    --sec-c: #f1dbd1; --on-sec-c: #6f5f57;
+    --sweet: #ba528d; --sour: #757d00; --bitter: #986e4b; --rating: #be8600; --official: #465f86;
+    --glass-tint: color-mix(in srgb, var(--surface) 57%, transparent);
+    --bevel: inset 0 1px 0 rgb(255 255 255 / .7), inset 0 -1px 0 rgb(0 0 0 / .06);
+    --float: 0 6px 24px rgb(0 0 0 / .12), 0 1px 3px rgb(0 0 0 / .08);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px; background: #d6d3d1; font-family: 'Pretendard Variable', Pretendard, system-ui, sans-serif; color: var(--on); word-break: keep-all; overflow-wrap: break-word; }
+  h1, h2, h3, p { margin: 0; }
+  .sheet-title { font: 600 22px/1.3 var(--ff); margin-bottom: 4px; }
+  .sheet-sub { font: 400 14px/1.5 var(--ff); color: #44403c; margin-bottom: 20px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 390px); gap: 28px; align-items: start; }
+  .colhead { font: 700 17px/1.3 var(--ff); margin-bottom: 2px; }
+  .colhead small { display: block; font: 400 13px/1.4 var(--ff); color: #44403c; margin-top: 2px; }
+  .colhead.c { color: #7c2d00; } .colhead.g { color: #1e3a5f; }
+  .phone { position: relative; width: 390px; overflow: hidden; background: var(--surface); border-radius: 28px; box-shadow: 0 2px 12px rgb(0 0 0 / .15); margin-top: 10px; }
+  .home { height: 1100px; } .detail { height: 844px; }
+  .notes { margin: 14px 4px 0; padding: 0 0 0 18px; font: 400 13.5px/1.55 var(--ff); color: #292524; }
+  .notes li { margin-bottom: 3px; } .notes b { font-weight: 650; }
+  img { display: block; object-fit: cover; background: var(--c-highest); }
+  svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .label { font: 500 12px/16px var(--ff); letter-spacing: .5px; color: var(--on-var); }
+  .body-l { font: 400 16px/24px var(--ff); letter-spacing: .3px; }
+  .body-m { font: 400 14px/20px var(--ff); letter-spacing: .25px; }
+  .title-l { font: 400 22px/28px var(--ff); }
+  .title-m { font: 500 16px/24px var(--ff); }
+  .display-s { font: 400 36px/44px var(--ff); }
+  .muted { color: var(--on-var); }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* 공통: 유리 (정지 모형) */
+  .glass { background: var(--glass-tint); backdrop-filter: blur(24px) saturate(1.4); -webkit-backdrop-filter: blur(24px) saturate(1.4); box-shadow: var(--bevel), var(--float); }
+  .dock { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: grid; grid-auto-flow: column; padding: 6px 4px; border-radius: 999px; }
+  .dock .it { white-space: nowrap; position: relative; display: grid; justify-items: center; gap: 2px; min-width: 64px; padding: 6px 10px; font: 500 12px/16px var(--ff); color: var(--on); }
+  .dock .it.on { font-weight: 600; }
+  .lens { position: absolute; inset: -2px 0; border-radius: 999px; background: rgb(255 255 255 / .35); box-shadow: inset 0 1px 1px rgb(255 255 255 / .9), inset 0 -1px 2px rgb(0 0 0 / .08), 0 2px 8px rgb(0 0 0 / .10); }
+  .dock .it > :not(.lens) { position: relative; }
+  .fab { position: absolute; right: 16px; bottom: 20px; display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 20px 0 16px; border-radius: 16px; background: var(--primary-c); color: var(--on-primary-c); font: 500 15px/20px var(--ff); box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), inset 0 -2px 0 rgb(0 0 0 / .12), var(--float); }
+
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 24px; border-radius: 999px; font: 500 14px/20px var(--ff); letter-spacing: .1px; border: 0; }
+  .btn.filled { background: var(--primary); color: var(--on-primary); }
+  .btn.outlined { border: 1px solid var(--outline); color: var(--primary); background: none; }
+  .btn.text { color: var(--primary); padding: 0 12px; background: none; }
+  .btn svg { width: 18px; height: 18px; }
+
+  .bars { display: grid; gap: 8px; }
+  .bar { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 10px; font: 500 12px/16px var(--ff); color: var(--on-var); }
+  .bar i { display: block; height: 6px; background: var(--c-high); position: relative; overflow: hidden; }
+  .bar i::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--v); background: var(--col); }
+  .ingredients { list-style: none; margin: 0; padding: 0; }
+  .ingredients li { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--outline-var); }
+  .ingredients li span:last-child { color: var(--on-var); font-variant-numeric: tabular-nums; }
+  .steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+
+  /* ===== Claude 지향: 덜어내기 + 대비 ===== */
+  .c .top { display: flex; justify-content: space-between; align-items: baseline; padding: 18px 16px 12px; }
+  .c .wordmark { font: 600 17px/24px var(--ff); letter-spacing: -.2px; }
+  .c .hero { width: 358px; height: 448px; margin: 0 16px; border-radius: 8px; object-position: center 40%; }
+  .c .copy { display: grid; gap: 4px; padding: 16px 16px 0; }
+  .c .en { font: 500 11px/16px var(--ff); letter-spacing: .12em; text-transform: uppercase; color: var(--on-var); }
+  .c .bars { margin: 16px 16px 0; }
+  .c .bar i { height: 4px; }
+  .c .actions { display: flex; gap: 4px; padding: 18px 16px 0; }
+  .c .sect { padding: 32px 16px 0; }
+  .c .index { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid var(--on); }
+  .c .index li { display: grid; grid-template-columns: 32px 1fr auto; align-items: baseline; gap: 4px; padding: 14px 0; border-bottom: 1px solid var(--outline-var); }
+  .c .index .n { font: 500 12px/16px var(--ff); color: var(--on-var); font-variant-numeric: tabular-nums; }
+  .c .index .nm { font: 400 18px/24px var(--ff); }
+  .c .index .nm small { display: block; margin-top: 2px; }
+  .c .index .meta { font: 400 13px/18px var(--ff); color: var(--on-var); }
+  .c .chrome { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 8px; z-index: 2; }
+  .c .ctl { width: 44px; height: 44px; border-radius: 999px; display: grid; place-items: center; }
+  .c .capsule { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 70px; padding: 4px; border-radius: 999px; margin-left: auto; }
+  .c .capsule > span { position: relative; display: grid; place-items: center; height: 44px; font: 500 14px/20px var(--ff); }
+  .c .capsule .lens { inset: 0; }
+  .c .detail-body { padding: 76px 16px 0; display: grid; gap: 0; }
+  .c .detail-body h3 { font: 400 22px/28px var(--ff); padding: 28px 0 8px; }
+  .c .detail-body h3:first-child { padding-top: 4px; }
+  .c .reviews { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 10px; }
+  .c .reviews img { width: 100%; aspect-ratio: 1; border-radius: 8px; }
+
+  /* ===== GPT 지향: 찾기 · 읽기 · 이동 우선, 합의값 유지 ===== */
+  .g .appbar { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 12px 0 16px; background: var(--surface); }
+  .g .hero { width: 358px; height: 239px; margin: 4px 16px 0; border-radius: 16px; object-position: center 30%; }
+  .g .copy { display: grid; gap: 4px; padding: 16px 16px 0; }
+  .g .namerow { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .g .namerow .en { font: 400 15px/20px var(--ff); color: var(--on-var); }
+  .g .bars { margin: 16px 16px 0; padding: 14px 0; border-top: 1px solid var(--outline-var); border-bottom: 1px solid var(--outline-var); }
+  .g .bars .cap { font: 500 12px/16px var(--ff); color: var(--on-var); margin-bottom: 2px; }
+  .g .bar i { height: 8px; border-radius: 4px; }
+  .g .bar i::after { border-radius: 4px; }
+  .g .actions { display: flex; gap: 8px; padding: 18px 16px 0; }
+  .g .sect { padding: 32px 16px 0; }
+  .g .next { list-style: none; margin: 8px 0 0; padding: 0; }
+  .g .next li { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--outline-var); }
+  .g .next li:first-child { border-top: 1px solid var(--outline-var); }
+  .g .next .nm { font: 500 16px/24px var(--ff); }
+  .g .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 12px; margin-top: 12px; }
+  .g .cards img { width: 100%; aspect-ratio: 1; border-radius: 12px; }
+  .g .cards .t { font: 500 16px/24px var(--ff); margin-top: 8px; }
+  .g .cards .r { display: flex; align-items: center; gap: 4px; font: 500 13px/18px var(--ff); }
+  .g .cards .r svg { width: 14px; height: 14px; fill: var(--rating); stroke: none; }
+  .g .header { position: absolute; top: 0; left: 0; right: 0; z-index: 2; border-radius: 0; box-shadow: inset 0 -1px 0 var(--outline-var); }
+  .g .header .row { display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 8px; }
+  .g .header .ib { width: 44px; height: 44px; display: grid; place-items: center; }
+  .g .tabs { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .g .tabs span { display: grid; place-items: center; height: 44px; font: 500 14px/20px var(--ff); color: var(--on-var); position: relative; }
+  .g .tabs span.on { color: var(--primary); }
+  .g .tabs span.on::after { content: ''; position: absolute; left: 20%; right: 20%; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--primary); }
+  .g .detail-body { padding: 112px 16px 0; }
+  .g .detail-body h3 { font: 400 22px/28px var(--ff); padding: 28px 0 8px; }
+  .g .detail-body h3:first-child { padding-top: 8px; }
+  .g .reviews { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .g .reviews img { width: 100%; aspect-ratio: 1; border-radius: 12px; }
+  .g .split { display: flex; gap: 14px; align-items: center; font: 500 14px/20px var(--ff); }
+  .g .split svg { width: 16px; height: 16px; fill: var(--rating); stroke: none; }
+</style>
+
+<p class="sheet-title">D-009 · Claude 지향 vs GPT 지향 — 정지 모형 (390px · 라이트 · 같은 데이터)</p>
+<p class="sheet-sub">공통 합의: 바탕 B 따뜻한 종이 · 연한 콘텐츠 상자 없음(D-007) · 홈 = 큰 장면 + 이름 색인, 맛 색면 한 곳(D-008) · 하단 독 + 이동 렌즈(D-006). 유리는 블러 · 틴트 · 베벨만 그렸고 굴절은 표현하지 않았다. 평점 · 후기는 가상 수치.</p>
+
+<div class="grid">
+  <!-- ========== 1. Claude 홈 ========== -->
+  <section>
+    <p class="colhead c">Claude 지향 · 홈<small>덜어내기 + 대비 — 사진이 색을 맡고, 둥근 것은 조작 부품에만</small></p>
+    <div class="phone home c">
+      <div class="top"><span class="wordmark">콕텔로</span><span class="label num">11.18 수</span></div>
+      <img class="hero" src="https://www.thecocktaildb.com/images/media/drink/5noda61589575158.jpg" alt="" />
+      <div class="copy">
+        <span class="label">오늘의 칵테일</span>
+        <h2 class="display-s">마가리타</h2>
+        <span class="en">Margarita</span>
+        <p class="body-l" style="margin-top:6px">라임의 산미 뒤에서 소금 한 꼬집이 한 번 더 깨운다.</p>
+      </div>
+      <div class="bars">
+        <div class="bar"><span>산미 4/5</span><i style="--v:80%;--col:var(--sour)"></i></div>
+        <div class="bar"><span>단맛 2/5</span><i style="--v:40%;--col:var(--sweet)"></i></div>
+        <div class="bar"><span>쓴맛 1/5</span><i style="--v:20%;--col:var(--bitter)"></i></div>
+      </div>
+      <div class="actions">
+        <span class="btn filled">레시피 보기</span>
+        <span class="btn text">다른 칵테일</span>
+      </div>
+      <div class="sect">
+        <span class="label">다음 발견</span>
+        <ol class="index">
+          <li><span class="n">02</span><span class="nm">네그로니<small class="en">Negroni</small></span><span class="meta">진 · 24%</span></li>
+          <li><span class="n">03</span><span class="nm">올드 패션드<small class="en">Old Fashioned</small></span><span class="meta">버번 · 32%</span></li>
+          <li><span class="n">04</span><span class="nm">민트 줄렙<small class="en">Mint Julep</small></span><span class="meta">버번 · 25%</span></li>
+        </ol>
+      </div>
+      <nav class="dock glass">
+        <span class="it on"><span class="lens"></span><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg><span>홈</span></span>
+        <span class="it"><svg viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><span>도감</span></span>
+        <span class="it"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><span>추천</span></span>
+        <span class="it"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8"/><path d="M22 21a7 7 0 0 0-4-6.3"/></svg><span>커뮤니티</span></span>
+        <span class="it"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>내 정보</span></span>
+      </nav>
+    </div>
+    <ul class="notes">
+      <li><b>대표 사진 4:5 · 모서리 8px</b> — 잔 윤곽 전체, 각진 사진</li>
+      <li><b>앱 바 없음</b> — 글자 로고만, 첫 화면은 사진과 이름</li>
+      <li><b>원어명 작은 대문자</b>(MARGARITA) · 맛 막대 4px 직선</li>
+      <li><b>색인 = 번호 · 이름 · 원어명 · 기주·도수</b>, 별점 없음, 굵은 윗선 하나</li>
+      <li><b>알약은 주 행동 하나</b> · 보조는 글자 버튼</li>
+    </ul>
+  </section>
+
+  <!-- ========== 2. GPT 홈 ========== -->
+  <section>
+    <p class="colhead g">GPT 지향 · 홈<small>찾기 · 읽기 · 이동 우선 — 이름 · 문장 · 주 행동을 첫 화면에, 합의 반경 유지</small></p>
+    <div class="phone home g">
+      <div class="appbar"><span class="title-l">콕텔로</span><span style="width:44px;height:44px;display:grid;place-items:center"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span></div>
+      <img class="hero" src="https://www.thecocktaildb.com/images/media/drink/5noda61589575158.jpg" alt="" />
+      <div class="copy">
+        <span class="label">오늘의 칵테일 · 11월 18일 (수)</span>
+        <div class="namerow"><h2 class="display-s">마가리타</h2><span class="en">Margarita</span></div>
+        <p class="body-l">라임의 산미 뒤에서 소금 한 꼬집이 한 번 더 깨운다.</p>
+      </div>
+      <div class="bars">
+        <p class="cap">맛의 인상 · 검수된 값</p>
+        <div class="bar"><span>단맛 2/5</span><i style="--v:40%;--col:var(--sweet)"></i></div>
+        <div class="bar"><span>산미 4/5</span><i style="--v:80%;--col:var(--sour)"></i></div>
+        <div class="bar"><span>쓴맛 1/5</span><i style="--v:20%;--col:var(--bitter)"></i></div>
+      </div>
+      <div class="actions">
+        <span class="btn filled">레시피 보기</span>
+        <span class="btn outlined"><svg viewBox="0 0 24 24"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>저장</span>
+      </div>
+      <div class="sect">
+        <span class="title-m">다음 발견</span>
+        <ul class="next">
+          <li><span><span class="nm">네그로니</span><br /><span class="body-m muted">쌉쌀한 오렌지 껍질 향</span></span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></li>
+          <li><span><span class="nm">올드 패션드</span><br /><span class="body-m muted">버번에 설탕 한 조각</span></span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></li>
+        </ul>
+      </div>
+      <div class="sect" style="padding-top:28px">
+        <span class="title-m">평점 높은 칵테일</span>
+        <div class="cards">
+          <div><img src="https://www.thecocktaildb.com/images/media/drink/upgsue1668419912.jpg" alt="" /><p class="t">피나 콜라다</p><p class="r num"><svg viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg>4.7 · 커뮤니티</p></div>
+          <div><img src="https://www.thecocktaildb.com/images/media/drink/squyyq1439907312.jpg" alt="" /><p class="t">민트 줄렙</p><p class="r num"><svg viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg>4.6 · 공식</p></div>
+        </div>
+      </div>
+      <nav class="dock glass">
+        <span class="it on"><span class="lens"></span><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg><span>홈</span></span>
+        <span class="it"><svg viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><span>도감</span></span>
+        <span class="it"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><span>추천</span></span>
+        <span class="it"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8"/><path d="M22 21a7 7 0 0 0-4-6.3"/></svg><span>커뮤니티</span></span>
+        <span class="it"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>내 정보</span></span>
+      </nav>
+    </div>
+    <ul class="notes">
+      <li><b>홈 대표 사진 3:2 · 모서리 16px</b> — 이름 · 문장 · 주 행동이 첫 화면 안</li>
+      <li><b>불투명 앱 바 + 검색</b> — 찾기 진입점을 위에</li>
+      <li><b>원어명은 원래 표기</b>(Margarita), 이름 옆 작은 보조</li>
+      <li><b>평점이 선택 근거인 구역은 별점 표시</b> · 카드 모서리 12px</li>
+      <li><b>보조 행동 outlined</b>(독립 행동) · 맛 막대 8px 둥근 끝, 출처 캡션</li>
+    </ul>
+  </section>
+
+  <!-- ========== 3. Claude 상세 ========== -->
+  <section>
+    <p class="colhead c">Claude 지향 · 상세 (스크롤 중)<small>섹션 이동을 떠 있는 유리 캡슐 + 렌즈로 — 독과 같은 렌즈 언어</small></p>
+    <div class="phone detail c">
+      <div class="chrome">
+        <span class="ctl glass"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></span>
+        <span class="capsule glass"><span><span class="lens"></span><span style="position:relative">재료</span></span><span>만드는 법</span><span>맛</span><span>리뷰</span></span>
+      </div>
+      <div class="detail-body">
+        <h3>재료 · 1잔</h3>
+        <ul class="ingredients body-l">
+          <li><span>블랑코 데킬라</span><span>50ml</span></li>
+          <li><span>라임즙</span><span>25ml</span></li>
+          <li><span>오렌지 리큐어</span><span>20ml</span></li>
+          <li><span>소금</span><span>잔 테두리 반만</span></li>
+        </ul>
+        <h3>만드는 법</h3>
+        <ol class="steps body-l">
+          <li>잔 테두리 절반에만 라임을 바르고 소금을 묻힌다.</li>
+          <li>셰이커에 얼음과 재료를 넣고 10초쯤 세게 흔든다.</li>
+          <li>차갑게 식힌 잔에 걸러 따른다.</li>
+        </ol>
+        <h3>리뷰 <span class="body-m muted num">★ 4.6 · 전문가 4.8 · 일반 4.5</span></h3>
+        <div class="reviews">
+          <img src="https://www.thecocktaildb.com/images/media/drink/5noda61589575158.jpg" alt="" />
+          <img src="https://www.thecocktaildb.com/images/media/drink/5noda61589575158.jpg" alt="" style="object-position:30% 70%" />
+          <img src="https://www.thecocktaildb.com/images/media/drink/5noda61589575158.jpg" alt="" style="object-position:80% 20%" />
+        </div>
+      </div>
+      <span class="fab"><svg viewBox="0 0 24 24"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>레시피 저장</span>
+    </div>
+    <ul class="notes">
+      <li><b>위에 떠 있는 유리 2개</b> — 뒤로(control) + 섹션 캡슐(dock 재질 + 렌즈)</li>
+      <li>본문이 캡슐 아래로 지나가며 비침 · <b>굴절 동시 최대 2</b></li>
+      <li>사진 모서리 8px, 목록은 가는 선만</li>
+      <li>열린 문제(GPT M-2): 선택 · 도착 위치 불일치 P1, 독 · 앱 바와 화면 점유</li>
+    </ul>
+  </section>
+
+  <!-- ========== 4. GPT 상세 ========== -->
+  <section>
+    <p class="colhead g">GPT 지향 · 상세 (스크롤 중)<small>뒤로 · 제목 · 섹션 이동을 한 통합 헤더에 — 밑줄 표시, 굴절 없음</small></p>
+    <div class="phone detail g">
+      <header class="header glass">
+        <div class="row">
+          <span class="ib"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></span>
+          <span class="title-l" style="flex:1">마가리타</span>
+          <span class="ib"><svg viewBox="0 0 24 24"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></span>
+        </div>
+        <div class="tabs"><span class="on">재료</span><span>만드는 법</span><span>맛</span><span>리뷰</span></div>
+      </header>
+      <div class="detail-body">
+        <h3>재료 · 1잔</h3>
+        <ul class="ingredients body-l">
+          <li><span>블랑코 데킬라</span><span>50ml</span></li>
+          <li><span>라임즙</span><span>25ml</span></li>
+          <li><span>오렌지 리큐어</span><span>20ml</span></li>
+          <li><span>소금</span><span>잔 테두리 반만</span></li>
+        </ul>
+        <div style="padding-top:14px"><span class="btn outlined"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>내 바에 재료 추가</span></div>
+        <h3>만드는 법</h3>
+        <ol class="steps body-l">
+          <li>잔 테두리 절반에만 라임을 바르고 소금을 묻힌다.</li>
+          <li>셰이커에 얼음과 재료를 넣고 10초쯤 세게 흔든다.</li>
+        </ol>
+        <h3>리뷰</h3>
+        <p class="split num"><span><svg viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg> 4.6</span><span class="muted">전문가 4.8</span><span class="muted">일반 4.5</span></p>
+        <div class="reviews">
+          <img src="https://www.thecocktaildb.com/images/media/drink/5noda61589575158.jpg" alt="" />
+          <img src="https://www.thecocktaildb.com/images/media/drink/5noda61589575158.jpg" alt="" style="object-position:30% 70%" />
+          <img src="https://www.thecocktaildb.com/images/media/drink/5noda61589575158.jpg" alt="" style="object-position:80% 20%" />
+        </div>
+      </div>
+      <span class="fab"><svg viewBox="0 0 24 24"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>레시피 저장</span>
+    </div>
+    <ul class="notes">
+      <li><b>통합 헤더 하나</b>(bar 재질 서리, 굴절 없음) — 뒤로 · 제목 · 저장 · 섹션</li>
+      <li><b>현재 위치 = 밑줄</b> · 앵커 이동(탭 패널 아님), 키보드 · 뒤로가기 정책 우선</li>
+      <li>필수 이동 렌즈는 하단 독에만, 추가 유리는 장점이 확인될 때</li>
+      <li>사진 · 후기 모서리 12px(합의값) · 보조 행동 outlined</li>
+    </ul>
+  </section>
+</div>
+</html>
