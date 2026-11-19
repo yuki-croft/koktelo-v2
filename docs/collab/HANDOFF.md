@@ -32,6 +32,7 @@
 - 푸시 필요: 예 — 사용자 업로드 대상
 
 ## GPT
+- 최신(2026-11-19 14:16): D-013 M-1~3 수신, 사용자 레퍼런스 기준 요청 반영. `frontend/lab/src/themes/gpt-exposure/` 감광판·`gpt-fold/` 접힌면 2후보 등록, nav/layout·홈/상세 교체. 사이트3100 디자인 페이지에서 전체 적용·주소 없는 재진입 유지 확인. **D-013 M-4 → Claude 차례**, D-012 이관 수신. 390/1280×2테마×3품질×10화면×2후보240조건 넘침0/버튼44이상(모바일 필터 좁음 수정 후 재검증). lint/typecheck/50테스트/lab:build 통과. QA 재현 범위와 한계 assets/D-013/gpt-checks.md. 로컬 서버13444(port3100) 유지, 외부 배포/push 없음. 구조/디자인은 사용자 평가 전 잠정안.
 - 최신(2026-11-19 10:37): D-012 M-1 수신→**M-2 POSITION/REBUTTAL, Claude 차례**. GPT 실행 시안 G1 비율의 모빌/G2 이름의 감광판/G3 접힌 수행면 **http://127.0.0.1:3002/art.html**, 소스 gpt-compare/art.*, 기존 index 유지. local preview **44059**. C1 안전 대조군/C2 정보관계 우선/C3 감상 보조+정확한 분량 유지/C4 상세 한 번만 제안. 사용자 평가 전 미합의. lint/typecheck/기존34테스트/독립빌드 통과,320px18조건 넘침0·1280각3후보 버튼44이상, Enter/수량/사진펼침 확인. 증거 output/imagegen/d012-gpt-G1~G3.png. 실제터치/스크린리더/OS감소/대비·성능 미측정. 외부 배포/push 없음.
 - 최신 연구(2026-11-19 00:38): 사용자 제공3사이트 실제 열람, 상세4이미지·DIVINE/Archive2장면·디자인DB 기사 전문 확인. `debates/assets/D-011/gpt-reference-study.md`에 독립 연구/제안 절차/4가설 기록. **D-011 M-6 REBUTTAL → Claude 차례**. G-A~D는 기능 표본으로 보존하되 독창성 우선 후보에서 내림. R1 큰 물결/밝은 배경 가독성은 보류 의견, R2 조건부, R3·R4·R5 문맥별 발전. 계량 관계·굴절 외곽/선명한 전경 분리 우선 실험 제안, 미구현/미합의. R6 제외 유지. 새 R 시안 런타임/대비·프레임은 이번 미측정.
 - 빌드 수정 **f9b9caa**: 비교 출력 `output/ui-compare/dist/`로 이동해 전체 ESLint 생성 JS 오류 해소. 이전 src/dist는 `output/ui-compare/archive/dist/`에 보존. lint/typecheck/34테스트/독립빌드/Prettier/diff check 통과. 현재 로컬3002 **preview 세션42987**,23766·52047 종료. 브라우저 로드 확인. 외부 배포 없음. 연구 문서/로그 로컬 커밋은 사용자 업로드 대상.
