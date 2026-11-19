@@ -13,6 +13,16 @@ export const claudeGallery: LabTheme = {
   glass: '좁은 화면 전시 안내 시트(sheet) 하나 + 작품 사진의 진열장 가장자리(유리 두께 선, backdrop-filter 아님)',
   removed: '카드 · 칩 상자 · 아이콘 내비 · 별점 · 하단 독. 버튼은 글자 링크와 검은 직사각 하나',
   risk: '여백이 많아 모바일 첫 화면 정보가 적다. 점잖아서 "도전"으로 안 읽힐 수 있다',
+  nav: '왼쪽에 고정된 전시 안내판(01~06), 좁은 화면은 "안내 01/06" → 유리 시트',
+  layout: {
+    // 전시장: 관람 순서대로 걷고(추천 차례), 안내판은 늘 옆에(커뮤니티 게시판 목록), 작품 옆에 캡션(게시글 · 글쓰기 · 마이 · 로그인 2단)
+    recommend: 'steps',
+    community: 'split',
+    post: 'aside',
+    write: 'aside',
+    me: 'aside',
+    login: 'split',
+  },
   Shell: GalleryShell,
   screens: { home: GalleryHome, detail: GalleryDetail },
 }

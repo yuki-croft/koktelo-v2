@@ -11,6 +11,7 @@ describe('사이트 디자인 상태', () => {
       scheme: 'dark',
       quality: 'lite',
       tweaks: { radius: 40, gap: null, max: null, ratio: null },
+      layout: {},
     })
     const s = loadDesign('?theme=claude-score', IDS, saved)
     expect(s.theme).toBe('claude-score')

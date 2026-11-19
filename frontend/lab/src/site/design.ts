@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import { layoutParam, readLayoutParam, sanitizeLayout, type SiteLayout } from './layout'
 import {
   NO_TWEAKS,
   isQuality,
@@ -18,6 +19,8 @@ import {
  */
 export interface DesignState extends SiteState {
   tweaks: Tweaks
+  /** 구조 바꿔 보기 — 후보 구조 위에 잠깐 덮어쓴 페이지 구조 (비면 후보 구조 그대로) */
+  layout: Partial<SiteLayout>
 }
 
 export const DESIGN_KEY = 'koktelo-lab-design-v1'
@@ -34,6 +37,7 @@ export function loadDesign(search: string, ids: readonly string[], stored: strin
           scheme: typeof r.scheme === 'string' && isScheme(r.scheme) ? r.scheme : undefined,
           quality: typeof r.quality === 'string' && isQuality(r.quality) ? r.quality : undefined,
           tweaks: sanitizeTweaks(r.tweaks),
+          layout: sanitizeLayout(r.layout),
         }
       }
     } catch {
@@ -49,6 +53,7 @@ export function loadDesign(search: string, ids: readonly string[], stored: strin
     scheme: q.has('scheme') ? fromUrl.scheme : (saved.scheme ?? fromUrl.scheme),
     quality: q.has('q') ? fromUrl.quality : (saved.quality ?? fromUrl.quality),
     tweaks: anyTweakInUrl ? urlTweaks : (saved.tweaks ?? NO_TWEAKS),
+    layout: q.has('ly') ? readLayoutParam(q.get('ly')) : (saved.layout ?? {}),
   }
 }
 
@@ -56,6 +61,8 @@ export function loadDesign(search: string, ids: readonly string[], stored: strin
 export function designSearch(state: DesignState): string {
   const q = new URLSearchParams({ theme: state.theme, scheme: state.scheme, q: state.quality })
   writeTweaks(q, state.tweaks)
+  const ly = layoutParam(state.layout)
+  if (ly) q.set('ly', ly)
   return `?${q.toString()}`
 }
 

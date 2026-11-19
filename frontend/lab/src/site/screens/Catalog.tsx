@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router'
 import { BASES, COCKTAILS, findCocktail, MOODS, totalSeconds, type Cocktail } from '../../data/cocktails'
 import { POSTS } from '../../data/community'
 import { CardGrid, Photo, PostRow, RatioBar, Screen, SectionHead, TasteMeter } from '../kit'
+import { usePageLayout } from '../usePageLayout'
 
 /** 기본 화면 — 후보가 screens로 바꾸지 않으면 이 마크업을 후보 CSS가 다시 그린다 */
 export function HomeScreen() {
@@ -61,6 +62,7 @@ export function HomeScreen() {
 type Sort = '인기' | '도수' | '이름'
 
 export function CocktailsScreen() {
+  const layout = usePageLayout('cocktails')
   const [query, setQuery] = useState('')
   const [base, setBase] = useState<string | null>(null)
   const [sort, setSort] = useState<Sort>('인기')
@@ -77,7 +79,7 @@ export function CocktailsScreen() {
   }, [query, base, sort])
 
   return (
-    <Screen name="cocktails">
+    <Screen name="cocktails" layout={layout}>
       <header className="k-page-head">
         <h1 className="k-page-title">도감</h1>
         <p className="k-page-sub">클래식 칵테일 {COCKTAILS.length}잔 · 이름 · 기주 · 도수로 찾기</p>

@@ -161,6 +161,11 @@ export function DemoForm({ className, children }: { className: string; children:
   )
 }
 
-export function Screen({ name, children }: { name: string; children: ReactNode }) {
-  return <div className={`k-screen k-screen--${name}`}>{children}</div>
+/** 화면 틀 — layout은 이 페이지의 구조(site/layout.ts). CSS는 [data-layout]으로 배치를 바꾼다 */
+export function Screen({ name, layout, children }: { name: string; layout?: string; children: ReactNode }) {
+  return (
+    <div className={`k-screen k-screen--${name}`} data-layout={layout}>
+      {children}
+    </div>
+  )
 }

@@ -7,7 +7,9 @@ import { NO_TWEAKS, RATIOS, tweakCss, type Measured, type QualityMode, type Sche
 import { THEMES } from '../../themes/registry'
 import { useDesign } from '../design'
 import { Screen } from '../kit'
+import { LAYOUT_OPTIONS, LAYOUT_PAGES, PAGE_LABEL, PAGE_PATH, layoutCode, layoutLabel, resolveLayout, type LayoutPage, type SiteLayout } from '../layout'
 import { measure } from '../measure'
+import { useSiteLayout } from '../usePageLayout'
 import { useLabTheme, type LabTheme } from '../theme'
 
 const AUTHOR: Record<LabTheme['author'], string> = { base: '기준', claude: 'Claude', gpt: 'GPT' }
@@ -88,6 +90,68 @@ function Description({ theme }: { theme: LabTheme }) {
  */
 let justPicked: string | null = null
 
+/**
+ * 사이트 구조 표 — 골격(내비) + 페이지마다 어떤 구조인가. 구조는 디자인 후보의 내용이다.
+ * 홈 · 상세는 후보가 화면을 통째로 새로 짤 수 있고, 나머지는 구조 선택지 중 하나.
+ */
+function StructureTable({ theme, layout, trying }: { theme: LabTheme; layout: SiteLayout; trying: Partial<SiteLayout> }) {
+  const own = (key: 'home' | 'detail') => (theme.screens?.[key] ? '이 디자인 전용으로 새로 짠 화면' : '기본 화면을 이 디자인 CSS로')
+  const rows: { area: string; how: string; to?: string; note?: string }[] = [
+    { area: '골격 · 내비', how: theme.nav },
+    { area: '홈', how: own('home'), to: '/' },
+    { area: '상세', how: own('detail'), to: '/cocktails/negroni' },
+    ...LAYOUT_PAGES.map((page) => {
+      const option = LAYOUT_OPTIONS[page].find((o) => o.key === layout[page])
+      return {
+        area: PAGE_LABEL[page],
+        how: `${option?.label ?? layout[page]} — ${option?.hint ?? ''}`,
+        to: PAGE_PATH[page],
+        note: trying[page] !== undefined ? '바꿔 보는 중' : undefined,
+      }
+    }),
+  ]
+  return (
+    <table className="k-design-structure-table">
+      <caption className="k-sr">{theme.name}의 사이트 구조</caption>
+      <thead>
+        <tr>
+          <th scope="col">자리</th>
+          <th scope="col">구조</th>
+          <th scope="col">
+            <span className="k-sr">보기</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.area}>
+            <th scope="row">{r.area}</th>
+            <td>
+              {r.how}
+              {r.note && <span className="k-design-trying">{r.note}</span>}
+            </td>
+            <td>
+              {r.to && (
+                <Link className="k-more" to={r.to}>
+                  보기
+                </Link>
+              )}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+/** 디자인 고르기 목록의 구조 요약 한 줄 */
+function structureSummary(t: LabTheme): string {
+  const l = resolveLayout(t.layout, {})
+  const pages = LAYOUT_PAGES.map((p) => `${PAGE_LABEL[p]} ${layoutLabel(p, l[p])}`)
+  const own = (['home', 'detail'] as const).filter((k) => t.screens?.[k]).map((k) => (k === 'home' ? '홈' : '상세'))
+  return [own.length ? `${own.join(' · ')} 전용 화면` : '홈 · 상세 기본 화면', ...pages].join(' · ')
+}
+
 /** ① 디자인 고르기 — 이 페이지의 주인공 */
 function Picker() {
   const { state, change } = useDesign()
@@ -105,7 +169,9 @@ function Picker() {
         <h2 id="k-design-pick" className="k-section-title">
           디자인 고르기
         </h2>
-        <p className="k-section-sub">고르면 이 사이트의 모든 페이지가 바로 그 디자인으로 바뀝니다. 구조(내비 위치 · 화면 배치)까지 바뀝니다.</p>
+        <p className="k-section-sub">
+          디자인 하나 = 골격(내비 위치) + 페이지마다의 구조 + 테마 · 요소. 고르면 이 사이트의 모든 페이지가 바로 그 디자인으로 바뀝니다.
+        </p>
       </header>
       <ol className="k-design-list">
         {THEMES.map((t, i) => {
@@ -118,7 +184,12 @@ function Picker() {
                   {t.name} <span className="k-design-author">{AUTHOR[t.author]}</span>
                 </span>
                 <span className="k-design-origin">{t.origin}</span>
-                <span className="k-design-structure">{t.structure}</span>
+                <span className="k-design-structure">
+                  <strong>골격</strong> {t.nav}
+                </span>
+                <span className="k-design-structure">
+                  <strong>페이지</strong> {structureSummary(t)}
+                </span>
               </span>
               <button
                 ref={on ? currentButton : undefined}
@@ -128,7 +199,8 @@ function Picker() {
                 aria-pressed={on}
                 onClick={() => {
                   justPicked = t.id
-                  change({ theme: t.id })
+                  // 구조는 디자인의 내용이다 — 다른 디자인을 고르면 바꿔 보던 구조는 버리고 그 디자인의 구조로
+                  change({ theme: t.id, layout: {} })
                 }}
               >
                 {on ? '지금 디자인' : '이 디자인으로'}
@@ -161,13 +233,85 @@ function Picker() {
   )
 }
 
-/** ② 보기 — 라이트/다크 · 품질 */
+/** ② 구조 바꿔 보기 — 지금 디자인 위에서 페이지 구조만 바꿔 보고, 고른 구조를 디자인 index.ts로 */
+function TryStructure({ theme }: { theme: LabTheme }) {
+  const { state, change } = useDesign()
+  const layout = useSiteLayout()
+  const ownLayout = resolveLayout(theme.layout, {})
+  const [copied, copy] = useCopy()
+  const trying = Object.keys(state.layout).length > 0
+  const code = layoutCode(layout)
+
+  function pick(page: LayoutPage, key: string) {
+    const next: Record<string, string> = { ...state.layout }
+    if (key === ownLayout[page]) delete next[page]
+    else next[page] = key
+    change({ layout: next as Partial<SiteLayout> })
+  }
+
+  return (
+    <section className="k-section" aria-labelledby="k-design-try">
+      <header className="k-section-head">
+        <span className="k-section-no">02</span>
+        <h2 id="k-design-try" className="k-section-title">
+          구조 바꿔 보기
+        </h2>
+        <p className="k-section-sub">
+          {theme.name} 위에서 페이지 구조만 바꿔 봅니다. 사이트 전체에 바로 적용되고, 마음에 든 구조는 복사해 디자인의 index.ts(layout)에
+          붙이면 그 디자인의 내용이 됩니다. 골격(내비)과 홈 · 상세는 디자인마다 새로 짠 화면이라 디자인을 골라서 바꿉니다.
+        </p>
+      </header>
+      <ol className="k-design-eval">
+        {LAYOUT_PAGES.map((page) => (
+          <li key={page} className="k-design-eval-row">
+            <span className="k-design-eval-label">
+              <span>
+                {PAGE_LABEL[page]}{' '}
+                <Link className="k-more" to={PAGE_PATH[page]}>
+                  보기
+                </Link>
+                <span className="k-design-eval-hint">{LAYOUT_OPTIONS[page].find((o) => o.key === layout[page])?.hint}</span>
+              </span>
+            </span>
+            <span className="k-chips" role="group" aria-label={`${PAGE_LABEL[page]} 구조`}>
+              {LAYOUT_OPTIONS[page].map((o) => (
+                <button
+                  key={o.key}
+                  type="button"
+                  className="k-chip"
+                  aria-pressed={layout[page] === o.key}
+                  title={o.hint}
+                  onClick={() => pick(page, o.key)}
+                >
+                  {o.label}
+                  {ownLayout[page] === o.key && <span className="k-design-own"> · 디자인 기본</span>}
+                </button>
+              ))}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <pre className="k-design-code">{code}</pre>
+      <div className="k-actions">
+        <button type="button" className="k-btn" data-tone="quiet" disabled={!trying} onClick={() => change({ layout: {} })}>
+          <RotateCcw aria-hidden="true" size={16} /> 디자인 구조로
+        </button>
+        <button type="button" className="k-btn" data-tone="quiet" onClick={() => copy(code)}>
+          {copied ? <Check aria-hidden="true" size={16} /> : <Copy aria-hidden="true" size={16} />}
+          {copied ? '복사됨' : '구조 복사 (index.ts)'}
+        </button>
+      </div>
+    </section>
+  )
+}
+
+/** ③ 보기 — 라이트/다크 · 품질 */
 function View() {
   const { state, change } = useDesign()
   return (
     <section className="k-section" aria-labelledby="k-design-view">
       <header className="k-section-head">
-        <span className="k-section-no">02</span>
+        <span className="k-section-no">03</span>
         <h2 id="k-design-view" className="k-section-title">
           보기
         </h2>
@@ -217,7 +361,7 @@ function Adjust() {
   return (
     <section className="k-section" aria-labelledby="k-design-adjust">
       <header className="k-section-head">
-        <span className="k-section-no">03</span>
+        <span className="k-section-no">04</span>
         <h2 id="k-design-adjust" className="k-section-title">
           값 조정
         </h2>
@@ -304,7 +448,7 @@ function Evaluate({ theme }: { theme: LabTheme }) {
   return (
     <section className="k-section" aria-labelledby="k-design-eval">
       <header className="k-section-head">
-        <span className="k-section-no">04</span>
+        <span className="k-section-no">05</span>
         <h2 id="k-design-eval" className="k-section-title">
           평가 — {theme.name}
         </h2>
@@ -363,7 +507,7 @@ function Guide() {
   return (
     <section className="k-section" aria-labelledby="k-design-guide">
       <header className="k-section-head">
-        <span className="k-section-no">05</span>
+        <span className="k-section-no">06</span>
         <h2 id="k-design-guide" className="k-section-title">
           새 디자인 만들기
         </h2>
@@ -391,6 +535,7 @@ function Guide() {
 export function DesignScreen() {
   const theme = useLabTheme()
   const { state, inFrame } = useDesign()
+  const siteLayout = useSiteLayout()
   const other = THEMES.find((t) => t.id !== state.theme)?.id ?? state.theme
   return (
     <Screen name="design">
@@ -398,7 +543,7 @@ export function DesignScreen() {
         <p className="k-eyebrow">디자인 실험</p>
         <h1 className="k-page-title">이 사이트는 디자인 실험장입니다</h1>
         <p className="k-page-sub">
-          아래에서 디자인을 고르면 홈부터 로그인까지 모든 페이지의 구조 · 테마 · 요소가 한 번에 바뀝니다. 고른 디자인은 다음에 와도 그대로입니다.
+          아래에서 디자인을 고르면 홈부터 로그인까지 모든 페이지의 구조(내비 위치 · 페이지 배치) · 테마 · 요소가 한 번에 바뀝니다. 고른 디자인은 다음에 와도 그대로입니다.
         </p>
       </header>
 
@@ -410,9 +555,12 @@ export function DesignScreen() {
           </h2>
         </header>
         <Description theme={theme} />
+        <h3 className="k-design-subtitle">사이트 구조</h3>
+        <StructureTable theme={theme} layout={siteLayout} trying={state.layout} />
       </section>
 
       <Picker />
+      <TryStructure theme={theme} />
       <View />
       <Adjust />
       <Evaluate theme={theme} />
@@ -421,7 +569,7 @@ export function DesignScreen() {
       {!inFrame && (
         <section className="k-section" aria-labelledby="k-design-compare">
           <header className="k-section-head">
-            <span className="k-section-no">06</span>
+            <span className="k-section-no">07</span>
             <h2 id="k-design-compare" className="k-section-title">
               두 디자인 나란히 보기
             </h2>

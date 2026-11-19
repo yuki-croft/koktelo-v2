@@ -11,5 +11,7 @@ export const base: LabTheme = {
   glass: '모바일 하단 독(GlassNav) 하나 — 선택 렌즈만 굴절',
   removed: '카드 상자 · 그림자 · 색 틴트 면',
   risk: '틀린 곳은 없지만 어느 앱에나 있을 법하다 — 다른 후보를 재는 기준으로만 쓴다',
+  nav: '넓은 화면은 위 막대 메뉴, 좁은 화면은 아래 유리 독',
+  layout: {},
   Shell: BaseShell,
 }

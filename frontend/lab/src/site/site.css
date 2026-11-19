@@ -1001,6 +1001,62 @@ button {
   color: var(--md-sys-color-on-surface-variant);
 }
 
+.k-design-structure strong {
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
+}
+
+/* 사이트 구조 표 — 선만, 바탕 없음 */
+.k-design-subtitle {
+  margin: 24px 0 8px;
+  font: var(--kt-font-title-small);
+  font-weight: 500;
+}
+
+.k-design-structure-table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--kt-font-body-medium);
+}
+
+.k-design-structure-table th,
+.k-design-structure-table td {
+  padding: 10px 12px 10px 0;
+  border-block-end: 1px solid var(--md-sys-color-outline-variant);
+  text-align: start;
+  vertical-align: top;
+}
+
+.k-design-structure-table thead th {
+  font: var(--kt-font-label-medium);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.k-design-structure-table tbody th {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.k-design-structure-table td:last-child {
+  padding-inline-end: 0;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.k-design-trying {
+  display: inline-block;
+  margin-inline-start: 8px;
+  font: var(--kt-font-label-small);
+  color: var(--md-sys-color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.k-design-own {
+  font: var(--kt-font-label-small);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
 .k-design-tour {
   display: flex;
   flex-wrap: wrap;
@@ -1148,4 +1204,259 @@ button {
 .k-design-step-body {
   font: var(--kt-font-body-medium);
   color: var(--md-sys-color-on-surface-variant);
+}
+
+/* ── 페이지 구조 (site/layout.ts) ─────────────────────────────
+   구조 = 배치(무엇이 어디에 · 몇 단 · 어떤 순서). 후보가 index.ts의 layout으로 고르고,
+   디자인 페이지 "구조 바꿔 보기"로 잠깐 바꿀 수 있다. 색 · 모양은 후보 CSS 몫.
+   2단 구조는 900px 이상에서 옆으로, 좁으면 같은 순서로 위아래. */
+
+.k-tab-sub {
+  display: block;
+  font: var(--kt-font-label-small);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* 도감 · 한 줄 목록 */
+.k-screen--cocktails[data-layout='rows'] > .k-grid--catalog {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+
+  & .k-card-link {
+    grid-template-columns: 2em 56px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'no photo name meta'
+      'no photo en meta';
+    align-items: center;
+    gap: 2px 16px;
+    min-height: 44px;
+    padding-block: 12px;
+    border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  }
+
+  & .k-card-photo {
+    grid-area: photo;
+    --ratio: 1 / 1;
+  }
+
+  & .k-card-no {
+    grid-area: no;
+    display: block;
+  }
+
+  & .k-card-name {
+    grid-area: name;
+  }
+
+  & .k-card-en {
+    grid-area: en;
+  }
+
+  & .k-card-meta {
+    grid-area: meta;
+    display: grid;
+    justify-items: end;
+    gap: 0;
+  }
+
+  & .k-card-era,
+  & .k-ratio {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  /* 도감 · 찾기 · 목록 2단 */
+  .k-screen--cocktails[data-layout='index'] {
+    grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+    column-gap: clamp(24px, 4vw, 56px);
+    row-gap: 20px;
+    align-items: start;
+
+    & > .k-page-head {
+      grid-column: 1 / -1;
+    }
+
+    & > .k-toolbar {
+      grid-column: 1;
+      grid-row: 2 / span 2;
+      position: sticky;
+      top: 96px;
+      align-content: start;
+    }
+
+    & > .k-toolbar .k-segment {
+      flex-wrap: wrap;
+    }
+
+    & > :is(.k-count, .k-grid, .k-empty) {
+      grid-column: 2;
+    }
+  }
+
+  /* 추천 · 방법 · 결과 2단 */
+  .k-screen--recommend[data-layout='split'] {
+    grid-template-columns: minmax(200px, 240px) minmax(0, 1fr);
+    column-gap: clamp(24px, 4vw, 56px);
+    align-items: start;
+
+    & > .k-page-head {
+      grid-column: 1 / -1;
+    }
+
+    & > .k-tabs {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      border-bottom: 0;
+      border-right: 1px solid var(--md-sys-color-outline-variant);
+      position: sticky;
+      top: 96px;
+    }
+
+    & > .k-tabs .k-tab {
+      text-align: start;
+      padding-block: 10px;
+    }
+  }
+
+  /* 커뮤니티 · 게시판 · 글 2단 */
+  .k-screen--community[data-layout='split'] {
+    grid-template-columns: minmax(180px, 220px) minmax(0, 1fr);
+    column-gap: clamp(24px, 4vw, 56px);
+    align-items: start;
+
+    & > .k-page-head {
+      grid-column: 1 / -1;
+    }
+
+    & > .k-board-nav {
+      position: sticky;
+      top: 96px;
+    }
+
+    & > .k-board-nav .k-tabs {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      border-bottom: 0;
+      border-right: 1px solid var(--md-sys-color-outline-variant);
+    }
+
+    & > .k-board-nav .k-tab {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: start;
+    }
+  }
+
+  /* 게시글 · 본문 옆 칵테일과 댓글 */
+  .k-screen--post[data-layout='aside'] {
+    grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+    column-gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+
+    & > .k-back {
+      grid-column: 1 / -1;
+    }
+
+    & > .k-article {
+      grid-column: 1;
+      grid-row: 2 / span 2;
+    }
+
+    & > .k-section {
+      grid-column: 2;
+    }
+  }
+
+  /* 글쓰기 · 양식 · 미리보기 */
+  .k-screen--write[data-layout='aside'] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+
+    & > .k-page-head {
+      grid-column: 1 / -1;
+    }
+
+    & > .k-write-preview {
+      position: sticky;
+      top: 96px;
+    }
+  }
+
+  /* 마이 · 프로필 고정 · 내용 */
+  .k-screen--me[data-layout='aside'] {
+    grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+    column-gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+
+    & > .k-profile {
+      grid-column: 1;
+      grid-row: 1 / span 3;
+      position: sticky;
+      top: 96px;
+      grid-template-columns: 1fr;
+      justify-items: start;
+    }
+
+    & > .k-section {
+      grid-column: 2;
+    }
+  }
+
+  /* 로그인 · 사진 · 양식 2단 */
+  .k-screen--login[data-layout='split'] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(32px, 5vw, 72px);
+    align-items: center;
+  }
+}
+
+/* 추천 · 2단이 아닐 때도 입력 → 결과 순서는 같다 */
+.k-recommend-body {
+  display: grid;
+  gap: min(var(--k-gap), 32px);
+  min-width: 0;
+}
+
+/* 커뮤니티 · 게시판별 열 */
+.k-board-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 32px clamp(20px, 3vw, 40px);
+  align-items: start;
+}
+
+.k-board-column {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--md-sys-color-on-surface);
+}
+
+.k-board-main {
+  display: grid;
+  gap: min(var(--k-gap), 40px);
+  min-width: 0;
+}
+
+/* 글쓰기 미리보기 — 줄로만 나눈다(색 면 없음) */
+.k-write-preview {
+  display: grid;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+  min-width: 0;
+}
+
+/* 로그인 사진 — 2단에서 한쪽 */
+.k-auth-photo {
+  --ratio: 4 / 5;
+  max-height: 70svh;
 }

@@ -109,9 +109,14 @@ export function SiteApp() {
       next.theme === now.theme &&
       next.scheme === now.scheme &&
       next.quality === now.quality &&
-      JSON.stringify(next.tweaks) === JSON.stringify(now.tweaks)
+      JSON.stringify(next.tweaks) === JSON.stringify(now.tweaks) &&
+      JSON.stringify(next.layout) === JSON.stringify(now.layout)
     if (same) return
-    const whole = next.theme !== now.theme || next.scheme !== now.scheme || next.quality !== now.quality
+    const whole =
+      next.theme !== now.theme ||
+      next.scheme !== now.scheme ||
+      next.quality !== now.quality ||
+      JSON.stringify(next.layout) !== JSON.stringify(now.layout)
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (whole && document.startViewTransition && !reduce) {
       document.startViewTransition(() => flushSync(() => setState(next)))

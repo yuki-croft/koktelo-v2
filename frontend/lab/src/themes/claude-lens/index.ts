@@ -13,6 +13,14 @@ export const claudeLens: LabTheme = {
   glass: '주인공. 위 캡슐(bar) · 아래 독(dock, 렌즈 굴절 1) · 상세 시트(sheet) + 사진 복사본 렌즈(구슬 · 돋보기, backdrop-filter 아님)',
   removed: '앱 바 · 카드 테두리 · 사진 모서리 · 사진 사이 여백 · 목록의 메타 정보(이름만)',
   risk: '구슬을 움직일 줄 모를 수 있다(발견성). 작은 화면에서 손가락이 렌즈를 가린다. 사진 위 글자 대비가 사진마다 다르다',
+  nav: '앱 바 없이 위에 떠 있는 유리 캡슐(이름 · 찾기) + 아래 유리 독(모든 폭)',
+  layout: {
+    // 렌즈: 사진이 화면을 채우고 글은 옆으로 비켜선다(추천 · 게시글 · 마이 2단, 로그인 사진 2단)
+    recommend: 'split',
+    post: 'aside',
+    me: 'aside',
+    login: 'split',
+  },
   Shell: LensShell,
   screens: { home: LensHome, detail: LensDetail },
 }

@@ -560,13 +560,13 @@
     border-radius: 0;
   }
 
-  /* 도감 = 악보 목록: 격자를 줄로 */
-  & .k-grid--catalog {
+  /* 도감 = 악보 목록 (구조 rows일 때 — 줄을 오선처럼) */
+  & [data-layout='rows'] .k-grid--catalog {
     grid-template-columns: 1fr;
     gap: 0;
   }
 
-  & .k-grid--catalog .k-card-link {
+  & [data-layout='rows'] .k-grid--catalog .k-card-link {
     grid-template-columns: 1.8em 44px minmax(0, 1fr) auto;
     grid-template-areas:
       'no photo name meta'
@@ -579,7 +579,7 @@
   }
 
   @media (min-width: 760px) {
-    & .k-grid--catalog .k-card-link {
+    & [data-layout='rows'] .k-grid--catalog .k-card-link {
       grid-template-columns: 2em 56px minmax(9em, 1.2fr) minmax(0, 2fr) auto;
       grid-template-areas:
         'no photo name ratio meta'
@@ -588,35 +588,35 @@
     }
   }
 
-  & .k-grid--catalog .k-card-photo {
+  & [data-layout='rows'] .k-grid--catalog .k-card-photo {
     grid-area: photo;
     margin: 0;
     --ratio: 1 / 1;
   }
 
-  & .k-grid--catalog .k-card-no {
+  & [data-layout='rows'] .k-grid--catalog .k-card-no {
     grid-area: no;
     display: block;
     font: var(--kt-font-label-medium);
     color: var(--md-sys-color-on-surface-variant);
   }
 
-  & .k-grid--catalog .k-card-name {
+  & [data-layout='rows'] .k-grid--catalog .k-card-name {
     grid-area: name;
   }
 
-  & .k-grid--catalog .k-card-en {
+  & [data-layout='rows'] .k-grid--catalog .k-card-en {
     grid-area: en;
   }
 
-  & .k-grid--catalog .k-card-meta {
+  & [data-layout='rows'] .k-grid--catalog .k-card-meta {
     grid-area: meta;
     display: grid;
     justify-items: end;
     gap: 0;
   }
 
-  & .k-grid--catalog .k-ratio {
+  & [data-layout='rows'] .k-grid--catalog .k-ratio {
     grid-area: ratio;
     display: flex;
     gap: 0;
@@ -624,7 +624,7 @@
     height: 18px;
   }
 
-  & .k-grid--catalog .k-ratio-part {
+  & [data-layout='rows'] .k-grid--catalog .k-ratio-part {
     padding: 0;
     border-top: 0;
     border-right: 1px solid var(--s-ink);

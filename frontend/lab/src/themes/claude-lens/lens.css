@@ -303,43 +303,43 @@
   }
 
   /* ── 기본 화면: 사진은 끝까지, 모서리 없음 ───────── */
-  & .k-grid--catalog {
+  & :is([data-layout='grid'], [data-layout='index']) > .k-grid--catalog {
     gap: 2px;
     margin-inline: calc(var(--k-gutter) * -1);
   }
 
   @media (min-width: 900px) {
-    & .k-grid--catalog {
+    & :is([data-layout='grid'], [data-layout='index']) > .k-grid--catalog {
       grid-template-columns: repeat(3, 1fr);
       margin-inline: 0;
     }
   }
 
-  & .k-grid--catalog .k-card-link {
+  & :is([data-layout='grid'], [data-layout='index']) > .k-grid--catalog .k-card-link {
     position: relative;
     gap: 0;
   }
 
-  & .k-grid--catalog .k-card-photo {
+  & :is([data-layout='grid'], [data-layout='index']) > .k-grid--catalog .k-card-photo {
     margin: 0;
   }
 
-  & .k-grid--catalog :is(.k-card-name, .k-card-en, .k-card-meta) {
+  & :is([data-layout='grid'], [data-layout='index']) > .k-grid--catalog :is(.k-card-name, .k-card-en, .k-card-meta) {
     position: absolute;
     left: 12px;
     color: var(--l-on-photo);
     text-shadow: 0 1px 14px var(--l-photo-shade);
   }
 
-  & .k-grid--catalog .k-card-name {
+  & :is([data-layout='grid'], [data-layout='index']) > .k-grid--catalog .k-card-name {
     bottom: 26px;
   }
 
-  & .k-grid--catalog .k-card-en {
+  & :is([data-layout='grid'], [data-layout='index']) > .k-grid--catalog .k-card-en {
     bottom: 10px;
   }
 
-  & .k-grid--catalog .k-card-meta {
+  & :is([data-layout='grid'], [data-layout='index']) > .k-grid--catalog .k-card-meta {
     display: none;
   }
 
