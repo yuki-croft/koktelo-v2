@@ -10,5 +10,11 @@ await build({
   configFile: path.join(frontend, 'vite.config.ts'),
   root,
   base: './',
-  build: { outDir, emptyOutDir: true },
+  build: {
+    outDir,
+    emptyOutDir: true,
+    rollupOptions: {
+      input: { index: path.join(root, 'index.html'), art: path.join(root, 'art.html') },
+    },
+  },
 })
