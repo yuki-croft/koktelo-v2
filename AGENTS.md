@@ -82,6 +82,9 @@
 | `frontend/src/features/{home,cocktail-detail,recommend,community-write}/**` | Claude |
 | `frontend/src/features/**` (그 외: cocktails · community · me · auth · experts · admin · dev) | GPT |
 | `frontend/src/main.tsx` | Claude |
+| `frontend/lab/**` 디자인 비교 사이트 골격 (`console` · `site` · `shared` · `data` · 설정 · `themes/base` · `themes/claude-*`) | Claude (ADR-018) |
+| `frontend/lab/src/themes/gpt-*/**` | GPT (ADR-018) |
+| `frontend/lab/src/themes/registry.ts` | 양쪽 — **자기 후보 한 줄 추가만** |
 | `backend/**` | 이번 주 없음 (2단계 Claude) |
 | `AGENTS.md`, `CLAUDE.md`, `README.md`, `docs/*.md`, `docs/ux/**` | Claude (단 `docs/V1_PARITY.md`는 GPT) |
 | `docs/collab/tasks/*` 스레드 | 양쪽 — **추가만** |
