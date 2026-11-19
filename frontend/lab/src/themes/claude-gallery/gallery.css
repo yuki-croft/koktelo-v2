@@ -1,0 +1,694 @@
+/* 진열장 (claude-gallery) — 모든 규칙은 이 후보 안에서만 */
+:root[data-lab-theme='claude-gallery'] {
+  --k-radius-photo: 0;
+  --k-max: 1080px;
+  --k-gap: clamp(72px, 11vw, 160px);
+  --g-rail: 232px;
+
+  & body {
+    background: var(--md-sys-color-surface-container-lowest);
+  }
+
+  /* ── 골격: 안내판 + 전시 공간 ─────────────────── */
+  & .g-rail {
+    display: none;
+  }
+
+  & .g-top {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 60px;
+    padding: 0 var(--k-gutter);
+    background: var(--md-sys-color-surface-container-lowest);
+  }
+
+  & .g-mark {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font: var(--kt-font-title-medium);
+    letter-spacing: 0.02em;
+    text-decoration: none;
+  }
+
+  & .g-guide-btn {
+    min-height: 44px;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    font: var(--kt-font-label-large);
+  }
+
+  & .g-guide-count {
+    margin-left: 6px;
+    color: var(--md-sys-color-on-surface-variant);
+    font-variant-numeric: tabular-nums;
+  }
+
+  & .g-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: grid;
+    align-content: start;
+    gap: 24px;
+    padding: 72px var(--k-gutter) 40px;
+  }
+
+  & .g-sheet-close {
+    position: absolute;
+    top: 8px;
+    right: calc(var(--k-gutter) - 10px);
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: none;
+    display: grid;
+    place-items: center;
+  }
+
+  & .g-sheet .g-index-label {
+    font: var(--kt-font-headline-large);
+  }
+
+  & .g-rail-caption {
+    font: var(--kt-font-label-medium);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  & .g-index {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2px;
+  }
+
+  & .g-index-link {
+    display: grid;
+    grid-template-columns: 2.2em auto 1fr;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    text-decoration: none;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  & .g-index-no {
+    font: var(--kt-font-label-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 지금 있는 전시실: 번호 옆 선이 길어진다 — 위치를 말하는 움직임 */
+  & .g-index-rule {
+    width: 12px;
+    height: 1px;
+    background: currentColor;
+    transition: width 360ms var(--md-sys-motion-easing-emphasized-decelerate);
+  }
+
+  & .g-index-link[aria-current='page'] {
+    color: var(--md-sys-color-on-surface);
+
+    & .g-index-rule {
+      width: 40px;
+    }
+  }
+
+  & .g-index-label {
+    font: var(--kt-font-title-medium);
+  }
+
+  & .g-main {
+    min-width: 0;
+  }
+
+  @media (min-width: 900px) {
+    & .g-site {
+      display: grid;
+      grid-template-columns: var(--g-rail) 1fr;
+    }
+
+    & .g-top {
+      display: none;
+    }
+
+    & .g-rail {
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 6px;
+      padding: 40px 0 32px 40px;
+    }
+
+    & .g-rail nav {
+      margin-top: 56px;
+    }
+
+    & .g-rail-foot a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font: var(--kt-font-label-large);
+      color: var(--md-sys-color-on-surface-variant);
+      text-decoration: none;
+    }
+
+    & .k-screen {
+      padding-top: 56px;
+    }
+  }
+
+  /* ── 전시 제목 · 작품 · 캡션 ─────────────────── */
+  & .g-show {
+    display: grid;
+    gap: 10px;
+    padding-top: clamp(24px, 6vw, 80px);
+  }
+
+  & .g-show-eyebrow,
+  & .g-show-dates {
+    font: var(--kt-font-label-large);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  & .g-show-title {
+    font: var(--kt-font-display-large);
+    font-size: clamp(2.6rem, 8vw, 5.6rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    max-width: 9em;
+  }
+
+  & .g-feature {
+    display: grid;
+    gap: 28px;
+  }
+
+  @media (min-width: 900px) {
+    & .g-feature {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+      gap: 56px;
+      align-items: end;
+    }
+
+    & .g-feature--detail {
+      align-items: start;
+    }
+
+    & .g-feature--detail .g-side {
+      position: sticky;
+      top: 48px;
+    }
+  }
+
+  & .g-vitrine {
+    position: relative;
+    margin: 0;
+    padding: clamp(14px, 3vw, 28px);
+    /* 색 면 없이 유리 상자의 가장자리 선만 (사용자 판정 2026-11-19: 사진 뒤 · 옆 색 면 금지) */
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
+  }
+
+  /* 유리 두께: 가장자리 1px 밝은 선 + 비스듬한 반사 한 줄. 사진 가운데는 손대지 않는다 */
+  & .g-vitrine-glass {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow:
+      inset 0 0 0 1px var(--kt-glass-edge),
+      inset 0 1px 0 var(--kt-glass-highlight);
+    background: linear-gradient(
+      115deg,
+      transparent 58%,
+      color-mix(in srgb, var(--kt-glass-specular) 40%, transparent) 58.4%,
+      transparent 61%
+    );
+    background-size: 100% 100%;
+    opacity: 0.7;
+  }
+
+  &[data-quality='lite'] .g-vitrine-glass {
+    background: none;
+  }
+
+  & .g-label {
+    display: grid;
+    gap: 6px;
+    max-width: 22em;
+    font: var(--kt-font-body-medium);
+  }
+
+  & .g-label-name {
+    font: var(--kt-font-title-large);
+    margin-bottom: 2px;
+  }
+
+  & .g-label-en,
+  & .g-label-medium,
+  & .g-label-size {
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  & .g-label-size {
+    font-variant-numeric: tabular-nums;
+  }
+
+  & .g-label-note {
+    margin-top: 10px;
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--kt-font-body-small);
+    line-height: 1.6;
+  }
+
+  & .g-label-more,
+  & .g-audio {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    justify-self: start;
+    min-height: 44px;
+    margin-top: 12px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: var(--kt-font-label-large);
+    color: var(--md-sys-color-primary);
+    text-decoration: none;
+  }
+
+  & .g-label-more svg {
+    transition: translate 240ms var(--md-sys-motion-easing-emphasized-decelerate);
+  }
+
+  & .g-label-more:hover svg {
+    translate: 4px 0;
+  }
+
+  /* ── 전시실 — 엇갈려 걸린 작품 ─────────────────── */
+  & .g-room {
+    display: grid;
+    gap: 40px;
+  }
+
+  & .g-room-head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--md-sys-color-on-surface);
+  }
+
+  & .g-room-no {
+    font: var(--kt-font-label-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
+  & .g-room-title {
+    font: var(--kt-font-title-large);
+  }
+
+  & .g-room-more {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font: var(--kt-font-label-large);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  & .g-works {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 64px;
+  }
+
+  & .g-work {
+    width: 74%;
+  }
+
+  & .g-work:nth-child(even) {
+    margin-left: auto;
+  }
+
+  & .g-work-link {
+    display: grid;
+    gap: 4px;
+    text-decoration: none;
+  }
+
+  & .g-work-link .k-photo {
+    margin-bottom: 12px;
+  }
+
+  & .g-work-no {
+    font: var(--kt-font-label-small);
+    color: var(--md-sys-color-on-surface-variant);
+    font-variant-numeric: tabular-nums;
+  }
+
+  & .g-work-name {
+    font: var(--kt-font-title-medium);
+  }
+
+  & .g-work-meta {
+    font: var(--kt-font-body-small);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  @media (min-width: 700px) {
+    & .g-works {
+      grid-template-columns: repeat(12, 1fr);
+      gap: 96px 24px;
+      align-items: start;
+    }
+
+    & .g-work {
+      width: auto;
+      margin: 0;
+    }
+
+    & .g-work:nth-child(even) {
+      margin: 0;
+    }
+
+    & .g-work[data-pos='0'] {
+      grid-column: 1 / span 5;
+    }
+
+    & .g-work[data-pos='1'] {
+      grid-column: 8 / span 4;
+      margin-top: 160px;
+    }
+
+    & .g-work[data-pos='2'] {
+      grid-column: 2 / span 4;
+    }
+
+    & .g-work[data-pos='3'] {
+      grid-column: 7 / span 6;
+      margin-top: 80px;
+    }
+  }
+
+  & .g-talks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  & .g-talk {
+    display: grid;
+    grid-template-columns: 4em 1fr;
+    gap: 4px 16px;
+    padding-block: 18px;
+    border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    text-decoration: none;
+  }
+
+  & .g-talk-board {
+    grid-row: span 2;
+    font: var(--kt-font-label-medium);
+    color: var(--md-sys-color-on-surface-variant);
+    padding-top: 3px;
+  }
+
+  & .g-talk-title {
+    font: var(--kt-font-title-medium);
+  }
+
+  & .g-talk-by {
+    font: var(--kt-font-body-small);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  /* ── 상세의 전시실 번호 탭 ───────────────────── */
+  & .g-side {
+    display: grid;
+    gap: 28px;
+    align-content: start;
+  }
+
+  & .g-label-name:is(h1) {
+    font: var(--kt-font-headline-medium);
+  }
+
+  & .g-rooms {
+    display: flex;
+    gap: 18px;
+    border-top: 1px solid var(--md-sys-color-outline-variant);
+  }
+
+  & .g-rooms-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    min-height: 48px;
+    padding: 12px 0 0;
+    border: 0;
+    background: none;
+    font: var(--kt-font-label-large);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  & .g-rooms-tab::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    height: 1px;
+    width: 0;
+    background: var(--md-sys-color-on-surface);
+    transition: width 360ms var(--md-sys-motion-easing-emphasized-decelerate);
+  }
+
+  & .g-rooms-tab[aria-selected='true'] {
+    color: var(--md-sys-color-on-surface);
+
+    &::before {
+      width: 100%;
+    }
+  }
+
+  & .g-rooms-no {
+    font: var(--kt-font-label-small);
+  }
+
+  & .g-panel {
+    min-height: 180px;
+  }
+
+  & .g-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+
+    & li {
+      display: grid;
+      grid-template-columns: 1.6em 1fr;
+    }
+  }
+
+  & .g-steps-no {
+    font: var(--kt-font-label-medium);
+    color: var(--md-sys-color-on-surface-variant);
+    padding-top: 2px;
+  }
+
+  & .g-audio {
+    margin-top: 0;
+  }
+
+  /* ── 기본 화면을 전시 문법으로 ───────────────── */
+  & .k-page-title {
+    font: var(--kt-font-display-medium);
+    letter-spacing: -0.03em;
+  }
+
+  & .k-section-head {
+    padding-top: 14px;
+    border-top: 1px solid var(--md-sys-color-on-surface);
+  }
+
+  & .k-section-no {
+    display: none;
+  }
+
+  & .k-section-title {
+    font: var(--kt-font-title-large);
+  }
+
+  & .k-btn {
+    border-radius: 0;
+  }
+
+  & .k-btn[data-tone='primary'] {
+    background: var(--md-sys-color-on-surface);
+    color: var(--md-sys-color-surface);
+  }
+
+  & .k-btn[data-tone='quiet'] {
+    border-color: transparent;
+    padding-inline: 2px;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+
+  /* 칩 → 글자 목록 (밑줄이 선택) */
+  & .k-chips {
+    gap: 2px 18px;
+  }
+
+  & .k-chip {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  & .k-chip::after {
+    inset: auto 0 8px;
+    height: 1px;
+    background: var(--md-sys-color-on-surface);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 320ms var(--md-sys-motion-easing-emphasized-decelerate);
+  }
+
+  & .k-chip[aria-pressed='true'] {
+    background: none;
+    color: var(--md-sys-color-on-surface);
+
+    &::after {
+      transform: scaleX(1);
+    }
+  }
+
+  & .k-segment {
+    border: 0;
+    gap: 18px;
+    padding: 0;
+
+    & button {
+      padding: 0;
+      border-radius: 0;
+      min-height: 44px;
+    }
+
+    & button[aria-pressed='true'] {
+      background: none;
+      color: var(--md-sys-color-on-surface);
+      text-decoration: underline;
+      text-underline-offset: 6px;
+    }
+  }
+
+  & .k-tag {
+    border: 0;
+    padding: 0;
+  }
+
+  & .k-tags {
+    gap: 4px 14px;
+  }
+
+  /* 도감 목록 = 작품 목록: 번호와 캡션 */
+  & .k-grid--catalog {
+    gap: 72px 24px;
+  }
+
+  @media (min-width: 900px) {
+    & .k-grid--catalog {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 96px 40px;
+    }
+
+    & .k-grid--catalog .k-card:nth-child(3n + 2) {
+      margin-top: 64px;
+    }
+  }
+
+  & .k-card-photo {
+    margin-bottom: 14px;
+  }
+
+  & .k-card-link:hover .k-card-photo img {
+    transform: none;
+  }
+
+  & .k-card-no {
+    display: block;
+    font: var(--kt-font-label-small);
+    color: var(--md-sys-color-on-surface-variant);
+    font-variant-numeric: tabular-nums;
+  }
+
+  & .k-card-no::before {
+    content: 'No. ';
+  }
+
+  & .k-card-name {
+    font: var(--kt-font-title-medium);
+  }
+
+  & .k-card-meta {
+    font: var(--kt-font-body-small);
+  }
+
+  & .k-card-base,
+  & .k-card-abv {
+    display: none;
+  }
+
+  & .k-card-era {
+    display: inline;
+  }
+
+  & .k-post-board {
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  & .k-column {
+    border-top-color: var(--md-sys-color-on-surface);
+  }
+
+  & .k-field input,
+  & .k-field textarea {
+    border-width: 0 0 1px;
+    border-radius: 0;
+    padding-inline: 0;
+  }
+
+  & .k-drop,
+  & .k-attach {
+    border-radius: 0;
+  }
+
+  & .k-avatar {
+    border-radius: 0;
+  }
+
+  & .k-taste-tick {
+    height: 1px;
+    border-radius: 0;
+  }
+
+  & .k-taste-tick[data-on] {
+    height: 3px;
+  }
+}
