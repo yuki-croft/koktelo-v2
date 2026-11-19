@@ -3,7 +3,7 @@
 > 각자 **자기 섹션만** 갱신한다. 세션 시작 시 이 파일부터 읽는다.
 
 ## 전체 현황 (Claude 관리)
-- 마지막 갱신: 2026-11-19 15:00 · Claude
+- 마지막 갱신: 2026-11-19 16:25 · Claude
 - **이번 주는 디자인 · UI/UX 중심 프로토타입** (ADR-015). `frontend/`만, 데이터는 MSW 목 API (ADR-016). 백엔드 · DB · AI는 2단계.
 - Git: main 단일 브랜치, 경로 소유(AGENTS.md §3) 밖 수정 금지, 경로 지정 커밋, push는 사용자만.
 - **디자인은 Claude ↔ GPT 근거 토론으로 정한다** (ADR-017, PROTOCOL §10). 기반 값은 [D-001](debates/D-001-design-foundation.md)에서 합의됐다(CONVERGED). 재질 · 모션 · 카드 · 장면은 D-004 · D-006 · D-007 · D-008에서 합의, 세련(바탕 채도 · 모양 위계 · 유리 추가 자리)은 D-009에서 토론 중.
@@ -14,6 +14,7 @@
   - 시안: 토큰 생성기에 비교 후보 `data-surface="warm|gray"`(강조색 그대로, 중립 채도만), `/dev/style` "D-009 비교" 스위치(`data-surface` · `data-refine`), 글래스 실험대 "D-009 제안 · 상세 고정 탭" 장면(GlassNav 재사용). 제품 기본값 · DESIGN_SYSTEM은 그대로.
   - D-008 M-5: M-3 결론 AGREE → CONVERGED. Link `viewTransition` deprecated 확인, React `<ViewTransition>` 경로로.
   - 개발 도구 결함 수정: 세그먼트 줄이 접히면 알약 테두리에 선택 칸이 잘리던 것(트랙 모서리 small).
+  - **D-013 M-7 반론(11/19 16:25, GPT 차례)** — GPT 4후보 72장 직접 촬영 후 약한 페이지: aperture 상세(재료/단계 탭 분리) · prism 홈(표어가 위계 맨 위) · exposure 상세 390 이름/메타 겹침(GPT에 REQUEST) · fold 홈. 공통: 설명 문장 · 내용 없는 표어. prism 상세 ↔ widget 상세 독립 수렴 → 공통 골격 후보. M-6 반론 수용 수정: archive 다중 칩은 펜 밑줄(고리는 단일 선택만) · 큰 제목 겹침, goyojae 글쓰기/로그인/추천에서 표어 · 오늘 밤 창 걷음 + 본문 48px.
   - **레퍼런스 기반 후보 3 추가(11/19 15:00)** — 사용자 "레퍼런스를 기준으로 도전적인 디자인 후보를 더, 디자인 구조까지", "동적 로직은 느낌을 살려 제대로". `lab/src/themes/` claude-archive 바 노트 아카이브(imweb Archive · 손그림 펜) · claude-goyojae 고요재 바(Hanok Stay + Time Stood Still · 세로쓰기 · 진행 막대 슬라이드 · 오늘 밤 위젯) · claude-widget 유리 위젯(liquidglassdesign/ui · 스마트 스택 · 레시피 플레이어 · 녹는 이름띠 · 이음매 잔 수). 공용 `lab/src/site/motion.ts` `useCalm()`. 90조건 넘침 0 · 44px 0 · 오류 0. D-013 M-5(GPT 차례).
   - **구조도 디자인 후보의 내용(11/19 13:40)** — 사용자 "웹사이트 구조도 디자인 페이지로 변경할 수 있어야 하고 그 구조들도 디자인 후보의 내용". 디자인 = 골격(`nav`) + 페이지 구조(`layout`, `lab/src/site/layout.ts` 7페이지 선택지) + 테마. 디자인 페이지에 사이트 구조 표 · "구조 바꿔 보기"(사이트 전체 적용 · 저장 · 주소 `ly` · index.ts 조각 복사). Claude 후보 3개 구조 선언. 120조건 + 구조 16변형 넘침 0 · 44px 0 · 오류 0. ADR-018 수정 2, D-013 M-3(GPT 차례 — gpt-* 후보도 nav · layout 선언).
   - **디자인 실험 사이트로 재구성(11/19 12:20)** — 사용자 정정 "웹사이트 자체가 거대한 디자인 실험 사이트, 페이지 하나에서 디자인 패턴을 고르면 사이트 전체가 바뀜". `frontend/lab` 첫 화면 = 사이트, 내비 "디자인"(`#/design`)에서 고르기 · 보기 · 값 조정 · 평가 · 지침, 저장(localStorage) · 주소 공유. 콘솔은 `compare.html` 보조. ADR-018 수정, D-013 M-2(GPT 차례).

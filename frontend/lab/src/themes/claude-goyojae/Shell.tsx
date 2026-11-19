@@ -20,6 +20,9 @@ const EN: Record<string, string> = {
  * 고요재 바 — 골격은 Time Stood Still(왼쪽 세로 글자 메뉴 + 오른쪽 넓은 전시 칸)과
  * Hanok Stay(가운데 이름과 부제, 화면 구석에 떠 있는 예약 창)를 합쳤다.
  */
+/** 입력이 목적인 페이지 — 느린 관람 장식(세로 표어 · 오늘 밤 창)을 걷는다 */
+const INPUT_PATHS = ['/community/write', '/login', '/recommend']
+
 export function GoyojaeShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
   const [menu, setMenu] = useState(false)
@@ -70,9 +73,12 @@ export function GoyojaeShell({ children }: { children: ReactNode }) {
       <div className="y-body">
         <nav className="y-rail" aria-label="주 메뉴">
           {list}
-          <p className="y-rail-motto" aria-hidden="true">
-            고요한 한 잔의 집
-          </p>
+          {/* 표어는 둘러보는 페이지에만 — 입력하는 페이지(글쓰기 · 로그인 · 추천)에서는 폼 곁을 비운다 (D-013 M-6 반론 수용) */}
+          {!INPUT_PATHS.includes(pathname) && (
+            <p className="y-rail-motto" aria-hidden="true">
+              고요한 한 잔의 집
+            </p>
+          )}
         </nav>
         <main className="y-main">{children}</main>
       </div>
@@ -135,7 +141,8 @@ function TonightWidget() {
     }
   }, [])
 
-  if (pathname === '/design' || pathname === '/login') return null
+  // 디자인 페이지와 입력 페이지에서는 띄우지 않는다 — 추천은 이 창과 같은 내용을 본문이 이미 보여 준다
+  if (pathname === '/design' || INPUT_PATHS.includes(pathname)) return null
 
   return (
     <Glass variant="sheet" as="aside" className="y-tonight" data-open={open || undefined} aria-label="오늘 밤 만들 수 있는 잔">
