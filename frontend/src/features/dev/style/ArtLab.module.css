@@ -1,0 +1,715 @@
+/*
+ * D-012 (토론 중) — 현대미술 방향 후보 C1~C4 (Claude 안).
+ * 토큰 색만 · 굵기 400/500 · 색 면 없음 · backdrop-filter는 Glass(C2 재생 헤드)만.
+ * 사진 위 굴절 · 확대는 사진 자신의 복사본(filter · transform)으로 만든다.
+ */
+
+@property --sheen {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 30%;
+}
+
+@property --ox {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0.5;
+}
+
+@property --oy {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0.5;
+}
+
+.lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 56px;
+}
+
+.labHead {
+  display: grid;
+  gap: 6px;
+}
+
+.labTitle {
+  font: var(--kt-font-headline-small);
+}
+
+.labLead {
+  font: var(--kt-font-body-medium);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* ---- 후보 틀 (설명 | 실행 장면) ---- */
+.candidate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+
+@media (min-width: 880px) {
+  .candidate {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    gap: 48px;
+    align-items: start;
+  }
+}
+
+.brief {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.briefNo {
+  font: var(--kt-font-label-medium);
+  letter-spacing: 0.12em;
+  color: var(--md-sys-color-primary);
+}
+
+.briefTitle {
+  font: var(--kt-font-headline-medium);
+  font-weight: 400;
+}
+
+.briefArtist {
+  font: var(--kt-font-body-medium);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.briefList {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin: 16px 0 0;
+}
+
+.briefList dt {
+  font: var(--kt-font-label-medium);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.briefList dd {
+  margin: 0 0 10px;
+  font: var(--kt-font-body-medium);
+}
+
+.stage {
+  width: 100%;
+  min-width: 0;
+  max-width: 420px;
+  justify-self: center;
+}
+
+.stage button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage button:focus-visible {
+  outline: var(--kt-focus-ring-width) solid var(--kt-focus-ring-color);
+  outline-offset: var(--kt-focus-ring-offset);
+}
+
+/* =====================================================================
+ * C1 진열장
+ * ===================================================================== */
+.vitrine {
+  display: grid;
+  gap: 22px;
+  padding: 36px 28px 16px;
+}
+
+.case {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: 0 28px 40px -28px color-mix(in srgb, var(--md-sys-color-shadow) 55%, transparent);
+}
+
+.caseImage,
+.caseEdge {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 유리 두께 12px — 그 띠에서만 사진이 휜다 */
+.caseEdge {
+  clip-path: polygon(
+    evenodd,
+    0 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 0,
+    12px 12px,
+    12px calc(100% - 12px),
+    calc(100% - 12px) calc(100% - 12px),
+    calc(100% - 12px) 12px,
+    12px 12px
+  );
+}
+
+.caseSheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent calc(var(--sheen) - 22%),
+    color-mix(in srgb, var(--kt-fixed-light) 24%, transparent) var(--sheen),
+    transparent calc(var(--sheen) + 9%)
+  );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--kt-fixed-light) 40%, transparent),
+    var(--kt-glass-bevel-thick);
+  transition: --sheen 900ms var(--md-sys-motion-easing-emphasized-decelerate);
+  animation: sweep 1600ms var(--md-sys-motion-easing-emphasized-decelerate) 300ms backwards;
+}
+
+@keyframes sweep {
+  from {
+    --sheen: -30%;
+  }
+}
+
+.wallLabel {
+  display: grid;
+  gap: 2px;
+  justify-self: end;
+  max-width: 230px;
+}
+
+.labelName {
+  font: var(--kt-font-title-medium);
+}
+
+.labelOrigin,
+.labelSize {
+  font: var(--kt-font-body-small);
+}
+
+.labelMedium,
+.labelNote {
+  margin-top: 6px;
+  font: var(--kt-font-body-small);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.rooms {
+  display: flex;
+  gap: 22px;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.room {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 0 0;
+  border: 0;
+  background: none;
+  font: var(--kt-font-label-large);
+  color: var(--md-sys-color-on-surface-variant);
+  cursor: pointer;
+}
+
+.room::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--md-sys-color-on-surface);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 420ms var(--md-sys-motion-easing-emphasized-decelerate);
+}
+
+.room[aria-current] {
+  color: var(--md-sys-color-on-surface);
+}
+
+.room[aria-current]::after {
+  transform: scaleX(1);
+}
+
+.roomNo {
+  font: var(--kt-font-label-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.guide {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: var(--kt-font-label-large);
+  color: var(--md-sys-color-primary);
+  cursor: pointer;
+}
+
+/* =====================================================================
+ * C2 지시문 악보
+ * ===================================================================== */
+.score {
+  display: grid;
+  gap: 18px;
+  padding: 28px 4px 8px;
+}
+
+.scoreTitle {
+  font: var(--kt-font-title-medium);
+  font-weight: 400;
+}
+
+.scoreTitle span {
+  font: var(--kt-font-body-small);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.steps {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stepJump {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  text-align: start;
+  color: var(--md-sys-color-on-surface-variant);
+  cursor: pointer;
+  transition: color 300ms var(--md-sys-motion-easing-standard);
+}
+
+.stepNo,
+.stepSec {
+  font: var(--kt-font-label-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.stepText {
+  font: var(--kt-font-body-large);
+}
+
+.steps li[aria-current] .stepJump {
+  color: var(--md-sys-color-on-surface);
+}
+
+.steps li[aria-current] .stepText {
+  font: var(--kt-font-headline-small);
+}
+
+.staff {
+  position: relative;
+  padding: 18px 0;
+}
+
+.staffMarks {
+  display: flex;
+  gap: 8px;
+  height: 24px;
+  color: var(--md-sys-color-on-surface);
+}
+
+.staffSeg {
+  display: block;
+  flex-basis: 0;
+  min-width: 0;
+  transition: opacity 400ms var(--md-sys-motion-easing-standard);
+}
+
+.staffSeg[data-past] {
+  opacity: 0.28;
+}
+
+.staffSeg svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.staffSeg :is(path, rect) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.staff::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 calc(var(--p) * 100%);
+  width: 1px;
+  background: var(--md-sys-color-primary);
+}
+
+.score .playhead {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--p) * 100%);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  translate: -50% -50%;
+  cursor: pointer;
+}
+
+.scoreClock {
+  font: var(--kt-font-label-medium);
+  font-variant-numeric: tabular-nums;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.scoreClock span {
+  margin-inline-start: 8px;
+  color: var(--md-sys-color-outline);
+}
+
+/* =====================================================================
+ * C3 유리 구슬
+ * ===================================================================== */
+.orbWrap {
+  display: grid;
+  gap: 10px;
+}
+
+.orbStage {
+  --d: 132px;
+
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  transition:
+    --ox var(--kt-motion-spring-expressive-slow-spatial-duration)
+      var(--kt-motion-spring-expressive-slow-spatial),
+    --oy var(--kt-motion-spring-expressive-slow-spatial-duration)
+      var(--kt-motion-spring-expressive-slow-spatial);
+}
+
+.orbStage[data-dragging] {
+  cursor: grabbing;
+  transition: none;
+}
+
+.orbPhoto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.orb {
+  position: absolute;
+  top: calc(var(--oy) * var(--h));
+  left: calc(var(--ox) * var(--w));
+  width: var(--d);
+  height: var(--d);
+  overflow: hidden;
+  border-radius: 50%;
+  translate: -50% -50%;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--kt-fixed-light) 55%, transparent),
+    inset 0 -16px 26px color-mix(in srgb, var(--md-sys-color-shadow) 45%, transparent),
+    inset 0 10px 18px color-mix(in srgb, var(--kt-fixed-light) 35%, transparent),
+    0 24px 36px -16px color-mix(in srgb, var(--md-sys-color-shadow) 65%, transparent);
+}
+
+/* 구슬 속 상 — 1.8배 확대 + 180° 회전 (구체 렌즈처럼 거꾸로) */
+.orbInner {
+  position: absolute;
+  inset: 0;
+  rotate: 180deg;
+}
+
+.orbInner img {
+  position: absolute;
+  top: calc(var(--d) / 2 - var(--oy) * var(--h) * 1.8);
+  left: calc(var(--d) / 2 - var(--ox) * var(--w) * 1.8);
+  width: calc(var(--w) * 1.8);
+  max-width: none;
+  height: calc(var(--h) * 1.8);
+  object-fit: cover;
+}
+
+.orb::after {
+  content: '';
+  position: absolute;
+  top: 10%;
+  left: 18%;
+  z-index: 1;
+  width: 36%;
+  height: 18%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--kt-fixed-light) 75%, transparent),
+    transparent 70%
+  );
+  rotate: -24deg;
+}
+
+.orbNote {
+  position: absolute;
+  top: calc(var(--oy) * var(--h) + var(--d) / 2 + 10px);
+  left: calc(var(--ox) * var(--w));
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  max-width: 220px;
+  font: var(--kt-font-body-small);
+  text-align: center;
+  color: var(--kt-fixed-light);
+  text-shadow: 0 1px 10px color-mix(in srgb, var(--kt-fixed-on-light) 70%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% 4px;
+  transition:
+    opacity 260ms var(--md-sys-motion-easing-standard),
+    translate 260ms var(--md-sys-motion-easing-standard);
+}
+
+.orbNote[data-above] {
+  top: calc(var(--oy) * var(--h) - var(--d) / 2 - 10px);
+  translate: -50% calc(-100% - 4px);
+}
+
+.orbNote[data-on] {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+.orbNote[data-on][data-above] {
+  translate: -50% -100%;
+}
+
+.orbNote b {
+  font: var(--kt-font-label-large);
+}
+
+.orbHint {
+  font: var(--kt-font-body-small);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.orbList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.orbList button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  font: var(--kt-font-label-large);
+  color: var(--md-sys-color-on-surface-variant);
+  cursor: pointer;
+}
+
+.orbList button[aria-pressed='true'] {
+  border-bottom-color: var(--md-sys-color-on-surface);
+  color: var(--md-sys-color-on-surface);
+}
+
+/* =====================================================================
+ * C4 절개
+ * ===================================================================== */
+.cut {
+  display: grid;
+  gap: 14px;
+  padding: 28px 8px 8px;
+}
+
+.cutName {
+  display: grid;
+  font: var(--kt-font-headline-small);
+}
+
+.cutName span {
+  font: var(--kt-font-label-medium);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.cutField {
+  --slit: polygon(60.5% 8%, 63% 8%, 40% 92%, 37.5% 92%);
+
+  position: relative;
+  aspect-ratio: 4 / 5;
+}
+
+.cutField:has(.cutOpen:is(:hover, :focus-visible)) {
+  --slit: polygon(59.5% 8%, 64.5% 8%, 41% 92%, 36% 92%);
+}
+
+.cut[data-open] .cutField {
+  --slit: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.cutPhoto,
+.cutDepth {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  clip-path: var(--slit);
+  transition: clip-path 900ms var(--md-sys-motion-easing-emphasized);
+}
+
+.cutPhoto {
+  object-fit: cover;
+  animation: open-once 1200ms var(--md-sys-motion-easing-emphasized-decelerate) 400ms backwards;
+}
+
+/* 틈 안쪽의 깊이 — 왼쪽 입술은 그늘, 오른쪽 입술은 빛을 받는다 */
+.cutDepth {
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--md-sys-color-shadow) 60%, transparent) 36%,
+    transparent 44%,
+    transparent 58%,
+    color-mix(in srgb, var(--kt-fixed-light) 30%, transparent) 64%
+  );
+  transition:
+    clip-path 900ms var(--md-sys-motion-easing-emphasized),
+    opacity 400ms var(--md-sys-motion-easing-standard);
+}
+
+.cut[data-open] .cutDepth {
+  opacity: 0;
+}
+
+@keyframes open-once {
+  from {
+    clip-path: polygon(61.7% 8%, 61.8% 8%, 38.8% 92%, 38.7% 92%);
+  }
+}
+
+.cutOpen {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.cutInfo {
+  position: absolute;
+  inset: auto 16px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: var(--kt-font-body-medium);
+  color: var(--kt-fixed-light);
+  text-shadow: 0 1px 10px color-mix(in srgb, var(--kt-fixed-on-light) 70%, transparent);
+  animation: rise 500ms var(--md-sys-motion-easing-emphasized-decelerate) 500ms backwards;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+.cutClose {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font: var(--kt-font-label-large);
+  color: inherit;
+  cursor: pointer;
+}
+
+.cutMeta {
+  display: flex;
+  justify-content: space-between;
+  font: var(--kt-font-label-medium);
+  font-variant-numeric: tabular-nums;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* ---- 움직임 · 비싼 필터 끄기 ---- */
+@media (prefers-reduced-motion: reduce) {
+  .lab *,
+  .lab *::before,
+  .lab *::after {
+    transition-duration: 0s !important;
+    animation: none !important;
+  }
+}
+
+:root[data-quality='lite'] .lab *,
+:root[data-quality='lite'] .lab *::before,
+:root[data-quality='lite'] .lab *::after {
+  transition-duration: 0s !important;
+  animation: none !important;
+}
+
+:root[data-quality='lite'] .caseEdge {
+  display: none;
+}

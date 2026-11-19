@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useSearchParams } from 'react-router'
+import { ArtLab } from './ArtLab'
 import { ColorSection } from './ColorSection'
 import { Controls } from './Controls'
 import { ElementsLab } from './ElementsLab'
@@ -12,6 +13,7 @@ import { ShapeElevationSection, TypeSection } from './TypeShapeSection'
 /**
  * /dev/style — 디자인 토큰 확인 + D-001 토론의 시안 비교(근거4 E13) · 측정(근거2 E12) 도구.
  * 글꼴 · 한글 보정 · 모서리 비교는 이 화면을 떠나면 원래대로 돌린다 (스킴만 저장).
+ * `?only=art`: D-012 현대미술 후보만 — 사용자 평가용.
  * `?only=specimen`: 표본만 — 화면 하나 분량의 글꼴 전송량 측정 · 촬영용 (D-001 #4 조건).
  */
 export default function StyleGuidePage() {
@@ -33,6 +35,14 @@ export default function StyleGuidePage() {
     },
     [],
   )
+
+  if (only === 'art') {
+    return (
+      <div className={styles.page}>
+        <ArtLab />
+      </div>
+    )
+  }
 
   if (only === 'specimen') {
     return (
@@ -56,6 +66,7 @@ export default function StyleGuidePage() {
       <GlassLab />
       <ElementsLab />
       <ReferenceLab />
+      <ArtLab />
       <ColorSection />
       <SpecimenSection />
       <TypeSection />
