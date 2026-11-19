@@ -15,7 +15,7 @@ const send = (method, params = {}) => new Promise((r) => { const i = ++id; p.set
 const ev = async (expression) => { const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.result?.exceptionDetails) console.error('EVAL', JSON.stringify(r.result.exceptionDetails).slice(0, 300)); return r.result?.result?.value }
 const shot = async (name) => { const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 78 }); writeFileSync(`${out}/${name}`, Buffer.from(r.result.data, 'base64')) }
 const size = (width, height) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
-const go = async (q, wait = 4000) => { await send('Page.navigate', { url: `http://localhost:3100/${q}` }); await sleep(wait) }
+const go = async (q, wait = 4000) => { await send('Page.navigate', { url: `http://localhost:3100/compare.html${q}` }); await sleep(wait) }
 const frames = `[...document.querySelectorAll('iframe')]`
 const state = () => ev(`(()=>${frames}.map(f=>({theme:f.contentDocument.documentElement.dataset.labTheme, scheme:f.contentDocument.documentElement.dataset.theme, hash:f.contentWindow.location.hash, marker:f.contentWindow.__marker})))()`)
 const layout = () => ev(`(()=>{const r=(s)=>{const e=document.querySelector(s);if(!e)return null;const b=e.getBoundingClientRect();return [Math.round(b.x),Math.round(b.y),Math.round(b.width),Math.round(b.height)]};return {bar:r('.c-bar'),stage:r('.c-stage'),side:r('.c-side'),frame:r('.c-frame-box'),overflowX:document.documentElement.scrollWidth>innerWidth}})()`)

@@ -19,7 +19,7 @@ for (const w of widthsCsv.split(',')) {
   await send('Emulation.setDeviceMetricsOverride', { width: +w, height: 900, deviceScaleFactor: 1, mobile: +w < 600 })
   for (const theme of themesCsv.split(',')) for (const page of pagesCsv.split(',')) {
     errors.length = 0
-    const url = `http://localhost:3100/site.html?theme=${theme}&scheme=${scheme}&q=liquid&frame=shot#${page}`
+    const url = `http://localhost:3100/index.html?theme=${theme}&scheme=${scheme}&q=liquid&frame=shot#${page}`
     await send('Page.navigate', { url: 'about:blank' }); await sleep(200)
     await send('Page.navigate', { url }); await sleep(2200)
     const info = await ev(`(async()=>{for(const im of document.querySelectorAll('img')){im.loading='eager'; await im.decode().catch(()=>{})} await new Promise(q=>setTimeout(q,600));
