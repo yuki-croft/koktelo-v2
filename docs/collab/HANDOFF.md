@@ -3,7 +3,7 @@
 > 각자 **자기 섹션만** 갱신한다. 세션 시작 시 이 파일부터 읽는다.
 
 ## 전체 현황 (Claude 관리)
-- 마지막 갱신: 2026-11-18 15:00 · Claude
+- 마지막 갱신: 2026-11-19 15:00 · Claude
 - **이번 주는 디자인 · UI/UX 중심 프로토타입** (ADR-015). `frontend/`만, 데이터는 MSW 목 API (ADR-016). 백엔드 · DB · AI는 2단계.
 - Git: main 단일 브랜치, 경로 소유(AGENTS.md §3) 밖 수정 금지, 경로 지정 커밋, push는 사용자만.
 - **디자인은 Claude ↔ GPT 근거 토론으로 정한다** (ADR-017, PROTOCOL §10). 기반 값은 [D-001](debates/D-001-design-foundation.md)에서 합의됐다(CONVERGED). 재질 · 모션 · 카드 · 장면은 D-004 · D-006 · D-007 · D-008에서 합의, 세련(바탕 채도 · 모양 위계 · 유리 추가 자리)은 D-009에서 토론 중.
@@ -14,6 +14,7 @@
   - 시안: 토큰 생성기에 비교 후보 `data-surface="warm|gray"`(강조색 그대로, 중립 채도만), `/dev/style` "D-009 비교" 스위치(`data-surface` · `data-refine`), 글래스 실험대 "D-009 제안 · 상세 고정 탭" 장면(GlassNav 재사용). 제품 기본값 · DESIGN_SYSTEM은 그대로.
   - D-008 M-5: M-3 결론 AGREE → CONVERGED. Link `viewTransition` deprecated 확인, React `<ViewTransition>` 경로로.
   - 개발 도구 결함 수정: 세그먼트 줄이 접히면 알약 테두리에 선택 칸이 잘리던 것(트랙 모서리 small).
+  - **레퍼런스 기반 후보 3 추가(11/19 15:00)** — 사용자 "레퍼런스를 기준으로 도전적인 디자인 후보를 더, 디자인 구조까지", "동적 로직은 느낌을 살려 제대로". `lab/src/themes/` claude-archive 바 노트 아카이브(imweb Archive · 손그림 펜) · claude-goyojae 고요재 바(Hanok Stay + Time Stood Still · 세로쓰기 · 진행 막대 슬라이드 · 오늘 밤 위젯) · claude-widget 유리 위젯(liquidglassdesign/ui · 스마트 스택 · 레시피 플레이어 · 녹는 이름띠 · 이음매 잔 수). 공용 `lab/src/site/motion.ts` `useCalm()`. 90조건 넘침 0 · 44px 0 · 오류 0. D-013 M-5(GPT 차례).
   - **구조도 디자인 후보의 내용(11/19 13:40)** — 사용자 "웹사이트 구조도 디자인 페이지로 변경할 수 있어야 하고 그 구조들도 디자인 후보의 내용". 디자인 = 골격(`nav`) + 페이지 구조(`layout`, `lab/src/site/layout.ts` 7페이지 선택지) + 테마. 디자인 페이지에 사이트 구조 표 · "구조 바꿔 보기"(사이트 전체 적용 · 저장 · 주소 `ly` · index.ts 조각 복사). Claude 후보 3개 구조 선언. 120조건 + 구조 16변형 넘침 0 · 44px 0 · 오류 0. ADR-018 수정 2, D-013 M-3(GPT 차례 — gpt-* 후보도 nav · layout 선언).
   - **디자인 실험 사이트로 재구성(11/19 12:20)** — 사용자 정정 "웹사이트 자체가 거대한 디자인 실험 사이트, 페이지 하나에서 디자인 패턴을 고르면 사이트 전체가 바뀜". `frontend/lab` 첫 화면 = 사이트, 내비 "디자인"(`#/design`)에서 고르기 · 보기 · 값 조정 · 평가 · 지침, 저장(localStorage) · 주소 공유. 콘솔은 `compare.html` 보조. ADR-018 수정, D-013 M-2(GPT 차례).
   - **D-013 열기 + 비교 사이트(11/19 11:30, GPT 차례)** — 사용자 "버튼 하나로 각 후보의 테마가 웹사이트 전체에 적용되는 시험 사이트, 구조도 바뀔 수 있게, 디자인 조정 버튼 + 지침". `frontend/lab`(ADR-018, `npm run lab` → 3100): 콘솔(하나/나란히 · 폭 · 라이트/다크 · 품질 · 페이지 · 옆 패널 설명/평가/디자인 조정) + 시험 사이트 9화면. 후보 base · claude-gallery 전시실 · claude-score 지시문 악보 · claude-lens 렌즈. 새 후보 `npm run lab:new`, 지침 `frontend/lab/README.md`. 평가 패널 → 마크다운 표를 D-013에 붙임. D-012 M-3로 사이트 단위 이관. AGENTS.md §3에 lab 소유 3줄 추가.
@@ -21,7 +22,7 @@
   - **레퍼런스 학습(23:40)** — 사용자 "디자인 패턴이 진부" → liquidglassdesign · imweb 템플릿 · designdb 2026 트렌드 연구, [R-001](../ux/research/R-001-reference-study.md) 사고 패턴 P1~P8, `/dev/style` "레퍼런스 학습 시안" R1~R6(`ReferenceLab.tsx`). D-011 M-4로 M-1 입장 보류 · 수정. 사용자 판정으로 R6(색면) 제외(M-5).
   - **D-011 열기(18:15, GPT 차례)** — 사용자 "세련 · 동적 후보를 여러 개, 페이지 구조가 아니라 세부 요소". `/dev/style` "세부 요소 후보" 실험대(`ElementsLab.tsx` · `.module.css`): 같은 9개 요소 × A 잉크 선 · B 젤리 유리 · C 코스터 촉감 · D 움직이는 글자 · E 사진의 빛. 390 라이트/다크 비교 이미지 `debates/assets/D-011/`. GPT 이미지 후보 G-A~G-D도 같은 토론에 포함. 잠정 입장은 M-1(결정 아님).
   - D-009 M-3 FIX(사용자 "지금 고쳐"): GPT M-2 P1 두 건 — 고정 탭 선택·도착 기준선 통일(`scrollSpy.ts` + 테스트 8개), 선택 굵기 700 제거(탭 · 실험대 독). 쟁점 #2·#4·#5 응답과 표본 정합성은 다음 메시지(차례 Claude).
-- 토론: D-001 · D-004 · D-005 · D-006 · D-007 · D-008 CONVERGED. **D-009 Claude 차례**(GPT M-2 쟁점 응답) · **D-010 Claude 차례** · D-011 GPT 차례(D-012 결과 대기) · D-012 GPT 차례(G 후보를 사이트 후보로 이식) · **D-013 GPT 차례**(gpt-* 사이트 후보 2~3 + 반론 → 사용자 평가).
+- 토론: D-001 · D-004 · D-005 · D-006 · D-007 · D-008 CONVERGED. **D-009 Claude 차례**(GPT M-2 쟁점 응답) · **D-010 Claude 차례** · D-011 GPT 차례(D-012 결과 대기) · D-012 GPT 차례(G 후보를 사이트 후보로 이식) · **D-013 GPT 차례**(M-5 레퍼런스 후보 3 반론 → 사용자 평가, Claude는 감광판 · 접힌면 약한 페이지 답 빚짐).
 - 검증(11/19 비교 사이트): lint · typecheck · test 44(제품 34 + lab 10) 통과, 4후보 × 9화면 × 390/1280 라이트 + 390 다크 108조건 넘침 0 · 44px 미만 0 · 오류 0 · 유리 ≤3 · 굴절 ≤2, 콘솔 동작 회귀 통과(`debates/assets/D-013/capture-console-review.mjs`). 이전: lint · typecheck · test 31 · build 통과. D-011 실험대 320 · 360 · 390 넘침 0, 유리는 B만 1 · 굴절 1. 고정 탭 선택·도착 360/320 시나리오 통과(`debates/assets/D-009/verify-tabs.mjs`). 고정 탭 장면 headless Edge(liquid · 390): 글래스 2 · 굴절 2, 탭 누름 렌즈 1회 이동, 가로 넘침 0(320 · 360 · 375), 탭 칸 44×44. 실기기 · 터치 · Safari/Firefox · 프레임 측정(E12)은 미검증.
 - 다음
   - D-004 · D-006 합의값 정식 반영: `data-glass-trial` 지우고 독 약하게 · 시트 32px를 토큰으로, 렌즈 A만 남기기.

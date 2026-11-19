@@ -1,8 +1,11 @@
 import type { LabTheme } from '../site/theme'
 import { base } from './base'
+import { claudeArchive } from './claude-archive'
 import { claudeGallery } from './claude-gallery'
+import { claudeGoyojae } from './claude-goyojae'
 import { claudeLens } from './claude-lens'
 import { claudeScore } from './claude-score'
+import { claudeWidget } from './claude-widget'
 import { gptExposure } from './gpt-exposure'
 import { gptFold } from './gpt-fold'
 
@@ -11,7 +14,7 @@ import { gptFold } from './gpt-fold'
  * 새 후보: `themes/<작성자>-<이름>/index.tsx`를 만들고 여기에 import 한 줄 + 배열 한 칸을 **추가만** 한다 (ADR-018).
  * id는 `base` · `claude-*` · `gpt-*` (작성자 접두사 필수).
  */
-export const THEMES: LabTheme[] = [base, claudeGallery, claudeScore, claudeLens, gptExposure, gptFold]
+export const THEMES: LabTheme[] = [base, claudeGallery, claudeScore, claudeLens, gptExposure, gptFold, claudeArchive, claudeGoyojae, claudeWidget]
 
 export const THEME_IDS: readonly string[] = THEMES.map((t) => t.id)
 
