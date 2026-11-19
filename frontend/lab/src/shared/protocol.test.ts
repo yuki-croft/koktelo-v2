@@ -23,7 +23,7 @@ describe('비교 사이트 상태', () => {
 
   it('사이트 주소는 상태를 쿼리에, 경로를 해시에 담는다', () => {
     const url = siteUrl({ theme: 'base', scheme: 'dark', quality: 'standard' }, 'a', '/cocktails/negroni')
-    expect(url).toBe('site.html?theme=base&scheme=dark&q=standard&frame=a#/cocktails/negroni')
+    expect(url).toBe('index.html?theme=base&scheme=dark&q=standard&frame=a#/cocktails/negroni')
   })
 
   it('경로가 비었거나 슬래시로 시작하지 않으면 홈', () => {

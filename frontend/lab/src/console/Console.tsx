@@ -340,9 +340,12 @@ export function Console() {
       <header className="c-bar">
         <div className="c-bar-row">
           <h1 className="c-title">
-            콕텔로 디자인 비교{' '}
+            <a className="c-back" href={`index.html#/design`}>
+              ← 디자인 실험 사이트
+            </a>{' '}
+            나란히 비교{' '}
             <span className="c-dim">
-              후보 {THEMES.length}개 · 버튼 하나로 사이트 전체가 바뀝니다 · ← → 넘기기 · 1~9 고르기
+              디자인 {THEMES.length}개 · 두 디자인을 같은 페이지 · 폭으로 · ← → 넘기기 · 1~9 고르기
             </span>
           </h1>
           <div className="c-controls">

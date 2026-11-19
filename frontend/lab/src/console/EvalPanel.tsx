@@ -1,7 +1,7 @@
 import { Check, Copy } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { LabTheme } from '../site/theme'
-import { CRITERIA, EMPTY_EVAL, GRADES, STORAGE_KEY, hasContent, parseBook, setGrade, setNote, toMarkdown, type EvalBook } from './evaluation'
+import { CRITERIA, EMPTY_EVAL, GRADES, STORAGE_KEY, hasContent, parseBook, setGrade, setNote, toMarkdown, type EvalBook } from '../shared/evaluation'
 
 function load(): EvalBook {
   try {

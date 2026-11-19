@@ -1,18 +1,36 @@
-import { createElement, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { createHashRouter, Outlet, RouterProvider, useLocation } from 'react-router'
 import { QualityContext, type QualityContextValue } from '@ds/quality/QualityContext'
-import { isLabMessage, normalizeRatio, readState, tweakVars, type Measured, type SiteState, type Tweaks } from '../shared/protocol'
+import { isLabMessage } from '../shared/protocol'
 import { THEME_IDS, findTheme } from '../themes/registry'
+import { DESIGN_KEY, DesignContext, designSearch, loadDesign, type DesignControl, type DesignState } from './design'
+import { applyTweaks, measure } from './measure'
 import { DEFAULT_SCREENS } from './screens/defaults'
 import { LabThemeContext, useLabTheme, type ScreenKey } from './theme'
 
 const params = new URLSearchParams(window.location.search)
+/** 비교 도구(compare.html)의 칸 안이면 'a' · 'b', 그냥 열었으면 'solo' */
 const FRAME = params.get('frame') ?? 'solo'
+const IN_FRAME = FRAME !== 'solo' && window.parent !== window
+
+function readStored(): string | null {
+  if (IN_FRAME) return null
+  try {
+    return window.localStorage.getItem(DESIGN_KEY)
+  } catch {
+    return null
+  }
+}
 
 function report(path: string) {
-  if (window.parent === window) return
+  if (!IN_FRAME) return
   window.parent.postMessage({ type: 'lab:route', frame: FRAME, path }, window.location.origin)
+}
+
+function reportMeasure(theme: string) {
+  if (!IN_FRAME) return
+  window.parent.postMessage({ type: 'lab:measure', frame: FRAME, theme, values: measure() }, window.location.origin)
 }
 
 function Layout() {
@@ -44,62 +62,27 @@ const router = createHashRouter([
       { path: 'community/write', element: <ScreenFor name="write" /> },
       { path: 'me', element: <ScreenFor name="me" /> },
       { path: 'login', element: <ScreenFor name="login" /> },
+      { path: 'design', element: <ScreenFor name="design" /> },
       { path: '*', element: <ScreenFor name="home" /> },
     ],
   },
 ])
 
-/** 디자인 조정 값을 루트 변수로 — 지난번 값은 지우고 다시 넣는다 */
-const TWEAK_VARS = ['--k-radius-photo', '--k-gap', '--k-max', '--k-photo-ratio']
-function applyTweaks(tweaks: Tweaks) {
-  const style = document.documentElement.style
-  for (const name of TWEAK_VARS) style.removeProperty(name)
-  for (const [name, value] of tweakVars(tweaks)) style.setProperty(name, value)
-}
-
-/**
- * 후보가 원래 쓰는 값을 잰다 — 조정 값(인라인)을 잠깐 떼고 재서 다시 붙인다(그리기 전이라 깜빡이지 않는다).
- * clamp() · 토큰 참조도 실제 px로 풀리도록 보이지 않는 측정용 요소에 걸어 읽는다.
- */
-function measure(): Measured {
-  const root = document.documentElement
-  const saved = TWEAK_VARS.map((name) => [name, root.style.getPropertyValue(name)] as const)
-  for (const name of TWEAK_VARS) root.style.removeProperty(name)
-  const probe = document.createElement('div')
-  probe.setAttribute('aria-hidden', 'true')
-  probe.style.cssText =
-    'position:absolute;visibility:hidden;pointer-events:none;inset:0 auto auto 0;width:var(--k-gap);height:var(--k-max);border-top-left-radius:var(--k-radius-photo)'
-  document.body.append(probe)
-  const cs = getComputedStyle(probe)
-  const values: Measured = {
-    gap: parseFloat(cs.width) || 0,
-    max: parseFloat(cs.height) || 0,
-    radius: parseFloat(cs.borderTopLeftRadius) || 0,
-    ratio: normalizeRatio(getComputedStyle(root).getPropertyValue('--k-photo-ratio')),
-  }
-  probe.remove()
-  for (const [name, value] of saved) if (value) root.style.setProperty(name, value)
-  return values
-}
-
-function reportMeasure(theme: string) {
-  if (window.parent === window) return
-  window.parent.postMessage({ type: 'lab:measure', frame: FRAME, theme, values: measure() }, window.location.origin)
-}
-
-function apply(state: SiteState) {
+function apply(state: DesignState) {
   const root = document.documentElement
   root.dataset.theme = state.scheme
   root.dataset.quality = state.quality
   root.dataset.labTheme = state.theme
+  applyTweaks(state.tweaks)
 }
 
 /**
- * 시험 사이트 — 콘솔이 보내는 상태로 후보 · 라이트/다크 · 품질을 바꾼다.
- * 후보가 바뀌면 View Transition으로 사이트 전체가 한 번에 넘어간다(지원 브라우저 · 동작 줄이기 아닐 때).
+ * 시험 사이트 = 디자인 실험 사이트. 사이트 안의 "디자인" 페이지에서 후보를 고르면
+ * 모든 페이지가 그 후보의 구조 · 테마 · 요소로 바뀌고, 이 브라우저에 남는다(주소에도 남아 공유 가능).
+ * 비교 도구의 칸 안에서는 도구가 보내는 메시지가 상태를 정한다.
  */
 export function SiteApp() {
-  const [state, setState] = useState<SiteState>(() => readState(window.location.search, THEME_IDS))
+  const [state, setState] = useState<DesignState>(() => loadDesign(window.location.search, THEME_IDS, readStored()))
 
   const current = useRef(state)
   useLayoutEffect(() => {
@@ -108,8 +91,38 @@ export function SiteApp() {
     reportMeasure(state.theme)
   }, [state])
 
-  // 간격(clamp · vw)은 폭에 따라 달라진다 — 폭이 바뀌면 다시 재서 알린다
+  // 그냥 연 사이트면 저장하고 주소에도 남긴다 (해시 경로는 그대로)
   useEffect(() => {
+    if (IN_FRAME) return
+    try {
+      window.localStorage.setItem(DESIGN_KEY, JSON.stringify(state))
+    } catch {
+      // 저장 공간이 막혀 있어도 이번 방문 동안은 그대로 쓴다
+    }
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${designSearch(state)}${window.location.hash}`)
+  }, [state])
+
+  const change = useCallback((patch: Partial<DesignState>) => {
+    const now = current.current
+    const next = { ...now, ...patch }
+    const same =
+      next.theme === now.theme &&
+      next.scheme === now.scheme &&
+      next.quality === now.quality &&
+      JSON.stringify(next.tweaks) === JSON.stringify(now.tweaks)
+    if (same) return
+    const whole = next.theme !== now.theme || next.scheme !== now.scheme || next.quality !== now.quality
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (whole && document.startViewTransition && !reduce) {
+      document.startViewTransition(() => flushSync(() => setState(next)))
+    } else {
+      setState(next)
+    }
+  }, [])
+
+  // 간격(clamp · vw)은 폭에 따라 달라진다 — 비교 도구에 다시 재서 알린다
+  useEffect(() => {
+    if (!IN_FRAME) return
     let frame = 0
     function onResize() {
       cancelAnimationFrame(frame)
@@ -126,42 +139,28 @@ export function SiteApp() {
     function onMessage(event: MessageEvent) {
       if (event.origin !== window.location.origin || !isLabMessage(event.data)) return
       const message = event.data
-      if (message.type === 'lab:navigate') {
-        void router.navigate(message.path)
-        return
-      }
-      if (message.type === 'lab:tweak') {
-        applyTweaks(message.tweaks)
-        return
-      }
-      if (message.type === 'lab:route' || message.type === 'lab:measure') return
-      if (message.type !== 'lab:state') return
-      const next = message.state
-      const now = current.current
-      if (now.theme === next.theme && now.scheme === next.scheme && now.quality === next.quality) return
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      if (document.startViewTransition && !reduce) {
-        document.startViewTransition(() => flushSync(() => setState(next)))
-      } else {
-        setState(next)
-      }
+      if (message.type === 'lab:navigate') void router.navigate(message.path)
+      else if (message.type === 'lab:tweak') change({ tweaks: message.tweaks })
+      else if (message.type === 'lab:state') change(message.state)
     }
     window.addEventListener('message', onMessage)
     return () => window.removeEventListener('message', onMessage)
-  }, [])
+  }, [change])
 
   const quality = useMemo<QualityContextValue>(
-    () => ({ pref: state.quality, quality: state.quality, setPref: () => undefined }),
-    [state.quality],
+    () => ({ pref: state.quality, quality: state.quality, setPref: (pref) => change({ quality: pref === 'auto' ? 'liquid' : pref }) }),
+    [state.quality, change],
   )
+  const control = useMemo<DesignControl>(() => ({ state, change, inFrame: IN_FRAME }), [state, change])
   const theme = findTheme(state.theme)
 
   return (
     <QualityContext value={quality}>
-      <LabThemeContext value={theme}>
-        <RouterProvider router={router} />
-      </LabThemeContext>
+      <DesignContext value={control}>
+        <LabThemeContext value={theme}>
+          <RouterProvider router={router} />
+        </LabThemeContext>
+      </DesignContext>
     </QualityContext>
   )
 }
-

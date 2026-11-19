@@ -11,6 +11,8 @@ export type ScreenKey =
   | 'write'
   | 'me'
   | 'login'
+  /** 디자인 실험 페이지 (디자인 고르기 · 보기 · 값 조정 · 평가 · 지침) */
+  | 'design'
 
 export type Author = 'base' | 'claude' | 'gpt'
 

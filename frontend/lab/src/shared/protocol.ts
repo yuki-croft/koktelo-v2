@@ -1,5 +1,5 @@
 /**
- * 비교 콘솔(index.html) ↔ 시험 사이트(site.html, iframe) 사이의 약속.
+ * 나란히 비교 도구(compare.html) ↔ 디자인 실험 사이트(index.html, iframe) 사이의 약속.
  * 콘솔이 상태(후보 · 라이트/다크 · 품질)를 보내고, 사이트는 경로가 바뀌면 알린다.
  * 같은 출처의 iframe이라 postMessage의 origin을 자기 출처로 고정한다.
  */
@@ -71,7 +71,7 @@ export function readState(search: string, ids: readonly string[], keys = { theme
 
 export function siteUrl(state: SiteState, frame: string, path: string): string {
   const q = new URLSearchParams({ theme: state.theme, scheme: state.scheme, q: state.quality, frame })
-  return `site.html?${q.toString()}#${normalizePath(path)}`
+  return `index.html?${q.toString()}#${normalizePath(path)}`
 }
 
 export function normalizePath(path: string | null | undefined): string {
@@ -133,6 +133,21 @@ export function readTweaks(search: string): Tweaks {
     max: num('tm', 640, 1600),
     ratio: ratio !== null && (RATIOS as readonly string[]).includes(ratio) ? ratio : null,
   }
+}
+
+/** 저장된 값(모양을 믿을 수 없음)을 주소 규칙과 같은 범위로 다듬는다 */
+export function sanitizeTweaks(value: unknown): Tweaks {
+  if (typeof value !== 'object' || value === null) return NO_TWEAKS
+  const v = value as Record<string, unknown>
+  const q = new URLSearchParams()
+  const put = (key: string, raw: unknown) => {
+    if (typeof raw === 'number' || typeof raw === 'string') q.set(key, String(raw))
+  }
+  put('tr', v.radius)
+  put('tg', v.gap)
+  put('tm', v.max)
+  put('tp', v.ratio)
+  return readTweaks(`?${q.toString()}`)
 }
 
 export function writeTweaks(q: URLSearchParams, t: Tweaks) {

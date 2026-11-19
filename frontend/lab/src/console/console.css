@@ -171,6 +171,16 @@ button {
 .c-title {
   font: var(--kt-font-title-medium);
 
+  & .c-back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    margin-right: 8px;
+    font: var(--kt-font-label-large);
+    color: var(--md-sys-color-primary);
+    text-decoration: none;
+  }
+
   & .c-dim {
     margin-left: 8px;
   }

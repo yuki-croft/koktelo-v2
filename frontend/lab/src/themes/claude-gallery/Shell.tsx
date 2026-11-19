@@ -62,7 +62,9 @@ export function GalleryShell({ children }: { children: ReactNode }) {
           콕텔로
         </Link>
         <button type="button" className="g-guide-btn" aria-expanded={open} onClick={() => setOpen(true)}>
-          안내 <span className="g-guide-count">{current?.no ?? '01'} / 05</span>
+          안내 <span className="g-guide-count">
+            {current?.no ?? '01'} / {String(NAV.length).padStart(2, '0')}
+          </span>
         </button>
       </header>
 

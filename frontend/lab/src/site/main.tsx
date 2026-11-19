@@ -6,7 +6,7 @@ import './site.css'
 import { SiteApp } from './SiteApp'
 
 const container = document.getElementById('root')
-if (!container) throw new Error('#root 요소가 없습니다 (site.html 확인)')
+if (!container) throw new Error('#root 요소가 없습니다 (index.html 확인)')
 
 createRoot(container).render(
   <StrictMode>
