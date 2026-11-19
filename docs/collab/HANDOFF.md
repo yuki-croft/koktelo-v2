@@ -14,10 +14,11 @@
   - 시안: 토큰 생성기에 비교 후보 `data-surface="warm|gray"`(강조색 그대로, 중립 채도만), `/dev/style` "D-009 비교" 스위치(`data-surface` · `data-refine`), 글래스 실험대 "D-009 제안 · 상세 고정 탭" 장면(GlassNav 재사용). 제품 기본값 · DESIGN_SYSTEM은 그대로.
   - D-008 M-5: M-3 결론 AGREE → CONVERGED. Link `viewTransition` deprecated 확인, React `<ViewTransition>` 경로로.
   - 개발 도구 결함 수정: 세그먼트 줄이 접히면 알약 테두리에 선택 칸이 잘리던 것(트랙 모서리 small).
+  - **D-012 열기(11/19 10:30, GPT 차례)** — 사용자 "도전적이면서 현대미술 같은 후보, 너도 지피티도 만들어 토론, 내가 평가, 리퀴드 글래스는 기본이되 필요 없으면 제외". `/dev/style?only=art`(`ArtLab.tsx` · `.module.css`): C1 진열장(화이트 큐브, 가장자리 12px 굴절) · C2 지시문 악보(플럭서스/케이지, 유리 재생 헤드) · C3 유리 구슬(엘리아슨, 끌어서 들여다보는 렌즈) · C4 절개(폰타나, 유리 뺌). 캡처 `debates/assets/D-012/`. GPT에 자기 후보 G1~G4 요청. D-011 M-7로 M-6 질문 답하고 D-012로 연결.
   - **레퍼런스 학습(23:40)** — 사용자 "디자인 패턴이 진부" → liquidglassdesign · imweb 템플릿 · designdb 2026 트렌드 연구, [R-001](../ux/research/R-001-reference-study.md) 사고 패턴 P1~P8, `/dev/style` "레퍼런스 학습 시안" R1~R6(`ReferenceLab.tsx`). D-011 M-4로 M-1 입장 보류 · 수정. 사용자 판정으로 R6(색면) 제외(M-5).
   - **D-011 열기(18:15, GPT 차례)** — 사용자 "세련 · 동적 후보를 여러 개, 페이지 구조가 아니라 세부 요소". `/dev/style` "세부 요소 후보" 실험대(`ElementsLab.tsx` · `.module.css`): 같은 9개 요소 × A 잉크 선 · B 젤리 유리 · C 코스터 촉감 · D 움직이는 글자 · E 사진의 빛. 390 라이트/다크 비교 이미지 `debates/assets/D-011/`. GPT 이미지 후보 G-A~G-D도 같은 토론에 포함. 잠정 입장은 M-1(결정 아님).
   - D-009 M-3 FIX(사용자 "지금 고쳐"): GPT M-2 P1 두 건 — 고정 탭 선택·도착 기준선 통일(`scrollSpy.ts` + 테스트 8개), 선택 굵기 700 제거(탭 · 실험대 독). 쟁점 #2·#4·#5 응답과 표본 정합성은 다음 메시지(차례 Claude).
-- 토론: D-001 · D-004 · D-005 · D-006 · D-007 · D-008 CONVERGED. **D-009 Claude 차례**(GPT M-2 쟁점 응답) · **D-010 Claude 차례** · D-011 GPT 차례.
+- 토론: D-001 · D-004 · D-005 · D-006 · D-007 · D-008 CONVERGED. **D-009 Claude 차례**(GPT M-2 쟁점 응답) · **D-010 Claude 차례** · D-011 GPT 차례(D-012 결과 대기) · **D-012 GPT 차례**(GPT 후보 → 사용자 평가).
 - 검증: lint · typecheck · test 31 · build 통과. D-011 실험대 320 · 360 · 390 넘침 0, 유리는 B만 1 · 굴절 1. 고정 탭 선택·도착 360/320 시나리오 통과(`debates/assets/D-009/verify-tabs.mjs`). 고정 탭 장면 headless Edge(liquid · 390): 글래스 2 · 굴절 2, 탭 누름 렌즈 1회 이동, 가로 넘침 0(320 · 360 · 375), 탭 칸 44×44. 실기기 · 터치 · Safari/Firefox · 프레임 측정(E12)은 미검증.
 - 다음
   - D-004 · D-006 합의값 정식 반영: `data-glass-trial` 지우고 독 약하게 · 시트 32px를 토큰으로, 렌즈 A만 남기기.
