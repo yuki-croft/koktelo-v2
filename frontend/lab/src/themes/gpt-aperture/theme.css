@@ -527,3 +527,42 @@
     line-height: 1.3;
   }
 }
+:root[data-lab-theme='gpt-aperture'] {
+  .ap-choices > a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    min-width: 44px;
+    padding: 10px 12px;
+    font-size: 13px;
+    text-decoration: none;
+  }
+  .ap-recipe-section {
+    padding-block: 24px;
+  }
+  .ap-recipe-section h2 {
+    font-size: 28px;
+    line-height: 1.35;
+    margin-bottom: 20px;
+    scroll-margin-top: 24px;
+  }
+  .ap-recipe-section + .ap-recipe-section {
+    border-top: 1px solid var(--md-sys-color-outline-variant);
+  }
+  @media (max-width: 899px) {
+    .ap-still .ap-choices {
+      position: fixed;
+      left: 50%;
+      bottom: 12px;
+      translate: -50% 0;
+      width: calc(100% - 32px);
+      max-width: 500px;
+      z-index: 20;
+      margin: 0;
+    }
+    .ap-reading-paper {
+      padding-bottom: 80px;
+    }
+  }
+}

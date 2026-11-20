@@ -284,4 +284,19 @@
   transition: none !important;
   animation: none !important;
 }
-:root[data-lab-theme='gpt-exposure'] button { min-width:44px; }
+:root[data-lab-theme='gpt-exposure'] button {
+  min-width: 44px;
+}
+:root[data-lab-theme='gpt-exposure'] {
+  .ex-detail-title {
+    display: grid;
+    gap: 12px;
+    line-height: 1.15;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .ex-detail-title small {
+    line-height: 1.6;
+    font-weight: 400;
+  }
+}

@@ -1,0 +1,1332 @@
+{
+  "screens": [
+    {
+      "width": 320,
+      "scheme": "light",
+      "q": "liquid",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/negroni",
+      "gap": 11.20001220703125,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "light",
+      "q": "liquid",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/espresso-martini",
+      "gap": 11.199981689453123,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "light",
+      "q": "liquid",
+      "theme": "gpt-aperture",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "light",
+      "q": "liquid",
+      "theme": "gpt-aperture",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "light",
+      "q": "liquid",
+      "theme": "gpt-aperture",
+      "path": "/cocktails",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "light",
+      "q": "liquid",
+      "theme": "gpt-prism",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "light",
+      "q": "liquid",
+      "theme": "gpt-prism",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "light",
+      "q": "standard",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/negroni",
+      "gap": 11.20001220703125,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "light",
+      "q": "standard",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/espresso-martini",
+      "gap": 11.199981689453123,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "light",
+      "q": "standard",
+      "theme": "gpt-aperture",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "light",
+      "q": "standard",
+      "theme": "gpt-aperture",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "light",
+      "q": "standard",
+      "theme": "gpt-aperture",
+      "path": "/cocktails",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "light",
+      "q": "standard",
+      "theme": "gpt-prism",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "light",
+      "q": "standard",
+      "theme": "gpt-prism",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "light",
+      "q": "lite",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/negroni",
+      "gap": 11.20001220703125,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "light",
+      "q": "lite",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/espresso-martini",
+      "gap": 11.199981689453123,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "light",
+      "q": "lite",
+      "theme": "gpt-aperture",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "light",
+      "q": "lite",
+      "theme": "gpt-aperture",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "light",
+      "q": "lite",
+      "theme": "gpt-aperture",
+      "path": "/cocktails",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "light",
+      "q": "lite",
+      "theme": "gpt-prism",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "light",
+      "q": "lite",
+      "theme": "gpt-prism",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "dark",
+      "q": "liquid",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/negroni",
+      "gap": 11.20001220703125,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "dark",
+      "q": "liquid",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/espresso-martini",
+      "gap": 11.199981689453123,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "dark",
+      "q": "liquid",
+      "theme": "gpt-aperture",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "dark",
+      "q": "liquid",
+      "theme": "gpt-aperture",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "dark",
+      "q": "liquid",
+      "theme": "gpt-aperture",
+      "path": "/cocktails",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "dark",
+      "q": "liquid",
+      "theme": "gpt-prism",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "dark",
+      "q": "liquid",
+      "theme": "gpt-prism",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "dark",
+      "q": "standard",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/negroni",
+      "gap": 11.20001220703125,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "dark",
+      "q": "standard",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/espresso-martini",
+      "gap": 11.199981689453123,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "dark",
+      "q": "standard",
+      "theme": "gpt-aperture",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "dark",
+      "q": "standard",
+      "theme": "gpt-aperture",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "dark",
+      "q": "standard",
+      "theme": "gpt-aperture",
+      "path": "/cocktails",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "dark",
+      "q": "standard",
+      "theme": "gpt-prism",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "dark",
+      "q": "standard",
+      "theme": "gpt-prism",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "dark",
+      "q": "lite",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/negroni",
+      "gap": 11.20001220703125,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "dark",
+      "q": "lite",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/espresso-martini",
+      "gap": 11.199981689453123,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "dark",
+      "q": "lite",
+      "theme": "gpt-aperture",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "dark",
+      "q": "lite",
+      "theme": "gpt-aperture",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "dark",
+      "q": "lite",
+      "theme": "gpt-aperture",
+      "path": "/cocktails",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "dark",
+      "q": "lite",
+      "theme": "gpt-prism",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 320,
+      "scheme": "dark",
+      "q": "lite",
+      "theme": "gpt-prism",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "light",
+      "q": "liquid",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/negroni",
+      "gap": 11.20001220703125,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "light",
+      "q": "liquid",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/espresso-martini",
+      "gap": 11.199981689453123,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "light",
+      "q": "liquid",
+      "theme": "gpt-aperture",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "light",
+      "q": "liquid",
+      "theme": "gpt-aperture",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "light",
+      "q": "liquid",
+      "theme": "gpt-aperture",
+      "path": "/cocktails",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "light",
+      "q": "liquid",
+      "theme": "gpt-prism",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "light",
+      "q": "liquid",
+      "theme": "gpt-prism",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "light",
+      "q": "standard",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/negroni",
+      "gap": 11.20001220703125,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "light",
+      "q": "standard",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/espresso-martini",
+      "gap": 11.199981689453123,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "light",
+      "q": "standard",
+      "theme": "gpt-aperture",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "light",
+      "q": "standard",
+      "theme": "gpt-aperture",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "light",
+      "q": "standard",
+      "theme": "gpt-aperture",
+      "path": "/cocktails",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "light",
+      "q": "standard",
+      "theme": "gpt-prism",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "light",
+      "q": "standard",
+      "theme": "gpt-prism",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "light",
+      "q": "lite",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/negroni",
+      "gap": 11.20001220703125,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "light",
+      "q": "lite",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/espresso-martini",
+      "gap": 11.199981689453123,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "light",
+      "q": "lite",
+      "theme": "gpt-aperture",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "light",
+      "q": "lite",
+      "theme": "gpt-aperture",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "light",
+      "q": "lite",
+      "theme": "gpt-aperture",
+      "path": "/cocktails",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "light",
+      "q": "lite",
+      "theme": "gpt-prism",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "light",
+      "q": "lite",
+      "theme": "gpt-prism",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "dark",
+      "q": "liquid",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/negroni",
+      "gap": 11.20001220703125,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "dark",
+      "q": "liquid",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/espresso-martini",
+      "gap": 11.199981689453123,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "dark",
+      "q": "liquid",
+      "theme": "gpt-aperture",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "dark",
+      "q": "liquid",
+      "theme": "gpt-aperture",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "dark",
+      "q": "liquid",
+      "theme": "gpt-aperture",
+      "path": "/cocktails",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "dark",
+      "q": "liquid",
+      "theme": "gpt-prism",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "dark",
+      "q": "liquid",
+      "theme": "gpt-prism",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "dark",
+      "q": "standard",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/negroni",
+      "gap": 11.20001220703125,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "dark",
+      "q": "standard",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/espresso-martini",
+      "gap": 11.199981689453123,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "dark",
+      "q": "standard",
+      "theme": "gpt-aperture",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "dark",
+      "q": "standard",
+      "theme": "gpt-aperture",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "dark",
+      "q": "standard",
+      "theme": "gpt-aperture",
+      "path": "/cocktails",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "dark",
+      "q": "standard",
+      "theme": "gpt-prism",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "dark",
+      "q": "standard",
+      "theme": "gpt-prism",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "dark",
+      "q": "lite",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/negroni",
+      "gap": 11.20001220703125,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "dark",
+      "q": "lite",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/espresso-martini",
+      "gap": 11.199981689453123,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "dark",
+      "q": "lite",
+      "theme": "gpt-aperture",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "dark",
+      "q": "lite",
+      "theme": "gpt-aperture",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "dark",
+      "q": "lite",
+      "theme": "gpt-aperture",
+      "path": "/cocktails",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "dark",
+      "q": "lite",
+      "theme": "gpt-prism",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 390,
+      "scheme": "dark",
+      "q": "lite",
+      "theme": "gpt-prism",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "light",
+      "q": "liquid",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/negroni",
+      "gap": 10.237518310546877,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "light",
+      "q": "liquid",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/espresso-martini",
+      "gap": 10.237518310546877,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "light",
+      "q": "liquid",
+      "theme": "gpt-aperture",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "light",
+      "q": "liquid",
+      "theme": "gpt-aperture",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "light",
+      "q": "liquid",
+      "theme": "gpt-aperture",
+      "path": "/cocktails",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "light",
+      "q": "liquid",
+      "theme": "gpt-prism",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "light",
+      "q": "liquid",
+      "theme": "gpt-prism",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "light",
+      "q": "standard",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/negroni",
+      "gap": 10.237518310546877,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "light",
+      "q": "standard",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/espresso-martini",
+      "gap": 10.237518310546877,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "light",
+      "q": "standard",
+      "theme": "gpt-aperture",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "light",
+      "q": "standard",
+      "theme": "gpt-aperture",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "light",
+      "q": "standard",
+      "theme": "gpt-aperture",
+      "path": "/cocktails",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "light",
+      "q": "standard",
+      "theme": "gpt-prism",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "light",
+      "q": "standard",
+      "theme": "gpt-prism",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "light",
+      "q": "lite",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/negroni",
+      "gap": 10.237518310546877,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "light",
+      "q": "lite",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/espresso-martini",
+      "gap": 10.237518310546877,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "light",
+      "q": "lite",
+      "theme": "gpt-aperture",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "light",
+      "q": "lite",
+      "theme": "gpt-aperture",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "light",
+      "q": "lite",
+      "theme": "gpt-aperture",
+      "path": "/cocktails",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "light",
+      "q": "lite",
+      "theme": "gpt-prism",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "light",
+      "q": "lite",
+      "theme": "gpt-prism",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "dark",
+      "q": "liquid",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/negroni",
+      "gap": 10.237518310546877,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "dark",
+      "q": "liquid",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/espresso-martini",
+      "gap": 10.237518310546877,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "dark",
+      "q": "liquid",
+      "theme": "gpt-aperture",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "dark",
+      "q": "liquid",
+      "theme": "gpt-aperture",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "dark",
+      "q": "liquid",
+      "theme": "gpt-aperture",
+      "path": "/cocktails",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "dark",
+      "q": "liquid",
+      "theme": "gpt-prism",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "dark",
+      "q": "liquid",
+      "theme": "gpt-prism",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "dark",
+      "q": "standard",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/negroni",
+      "gap": 10.237518310546877,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "dark",
+      "q": "standard",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/espresso-martini",
+      "gap": 10.237518310546877,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "dark",
+      "q": "standard",
+      "theme": "gpt-aperture",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "dark",
+      "q": "standard",
+      "theme": "gpt-aperture",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "dark",
+      "q": "standard",
+      "theme": "gpt-aperture",
+      "path": "/cocktails",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "dark",
+      "q": "standard",
+      "theme": "gpt-prism",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "dark",
+      "q": "standard",
+      "theme": "gpt-prism",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "dark",
+      "q": "lite",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/negroni",
+      "gap": 10.237518310546877,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "dark",
+      "q": "lite",
+      "theme": "gpt-exposure",
+      "path": "/cocktails/espresso-martini",
+      "gap": 10.237518310546877,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "dark",
+      "q": "lite",
+      "theme": "gpt-aperture",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "dark",
+      "q": "lite",
+      "theme": "gpt-aperture",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "dark",
+      "q": "lite",
+      "theme": "gpt-aperture",
+      "path": "/cocktails",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "dark",
+      "q": "lite",
+      "theme": "gpt-prism",
+      "path": "/",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    },
+    {
+      "width": 1280,
+      "scheme": "dark",
+      "q": "lite",
+      "theme": "gpt-prism",
+      "path": "/cocktails/negroni",
+      "gap": null,
+      "overflow": false,
+      "small": 0
+    }
+  ],
+  "navigation": [
+    {
+      "width": 390,
+      "target": "만드는 법",
+      "active": "만드는 법",
+      "hash": "#/cocktails/negroni",
+      "sections": [
+        "block",
+        "block",
+        "block"
+      ]
+    },
+    {
+      "width": 390,
+      "target": "맛",
+      "active": "맛",
+      "hash": "#/cocktails/negroni",
+      "sections": [
+        "block",
+        "block",
+        "block"
+      ]
+    },
+    {
+      "width": 390,
+      "target": "재료",
+      "active": "재료",
+      "hash": "#/cocktails/negroni",
+      "sections": [
+        "block",
+        "block",
+        "block"
+      ]
+    },
+    {
+      "width": 1280,
+      "target": "만드는 법",
+      "active": "만드는 법",
+      "hash": "#/cocktails/negroni",
+      "sections": [
+        "block",
+        "block",
+        "block"
+      ]
+    },
+    {
+      "width": 1280,
+      "target": "맛",
+      "active": "맛",
+      "hash": "#/cocktails/negroni",
+      "sections": [
+        "block",
+        "block",
+        "block"
+      ]
+    },
+    {
+      "width": 1280,
+      "target": "재료",
+      "active": "재료",
+      "hash": "#/cocktails/negroni",
+      "sections": [
+        "block",
+        "block",
+        "block"
+      ]
+    }
+  ]
+}

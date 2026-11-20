@@ -5,6 +5,8 @@ import { Screen, TasteMeter } from '../../site/kit'
 import { usePageLayout } from '../../site/usePageLayout'
 import { useCalm } from '../../site/motion'
 import { LensChoices } from './Choices'
+import { GlassNav } from '@ds/glass/GlassNav'
+import { useRecipeSections } from './useRecipeSections'
 const PICKS = ['negroni', 'mojito', 'margarita', 'old-fashioned'].map(findCocktail)
 function Frame({ c, calm, animated = false }: { c: Cocktail; calm: boolean; animated?: boolean }) {
   return (
@@ -43,9 +45,8 @@ export function ApertureHome() {
         <Frame c={c} calm={calm} animated={animated} />
         <div className="ap-seam">
           <span>
-            장면을 고르면
-            <br />
-            사진과 이름이 함께 이동합니다.
+            {c.base} · {c.abv}%<br />
+            {c.glass}
           </span>
           <LensChoices
             items={PICKS.map((x) => x.ko)}
@@ -62,15 +63,15 @@ export function ApertureHome() {
       </section>
       <section className="ap-afterword">
         <p>
-          읽는 이름에서,
+          {c.place}
           <br />
-          보이는 한 잔으로.
+          {c.era}
         </p>
         <div>
           <h2>{c.en}</h2>
           <p>{c.note}</p>
           <Link className="ap-cta" to="/cocktails">
-            열두 잔의 필름 보기 →
+            전체 도감 보기 →
           </Link>
         </div>
       </section>
@@ -88,11 +89,7 @@ export function ApertureCatalog() {
       <div className="ap-catalog" data-layout={layout}>
         <header className="ap-finder">
           <p>INDEX / 12</p>
-          <h1>
-            한 잔의
-            <br />
-            필름.
-          </h1>
+          <h1>칵테일 도감</h1>
           <label>
             이름 또는 기주
             <input
@@ -128,26 +125,34 @@ export function ApertureDetail() {
   return <ApertureRecipe key={c.slug} c={c} />
 }
 function ApertureRecipe({ c }: { c: Cocktail }) {
-  const [section, setSection] = useState(0)
   const [servings, setServings] = useState(1)
   const calm = useCalm()
   const id = useId()
+  const { active, registerHeading, jump } = useRecipeSections()
+  const labels = ['재료', '만드는 법', '맛']
   return (
     <Screen name="detail">
       <Link className="ap-cta" to="/cocktails">
-        ← 필름 색인
+        ← 도감
       </Link>
       <div className="ap-reading">
         <aside className="ap-still">
           <Frame c={c} calm={calm} />
-          <LensChoices
-            items={['재료', '만드는 법', '맛']}
-            value={section}
-            onChange={setSection}
-            label="레시피 읽기"
-            panelId={id}
-            className="ap-choices"
-          />
+          <GlassNav activeKey={active} className="ap-choices" aria-label="레시피 목차">
+            {labels.map((label, i) => (
+              <a
+                key={label}
+                href={'#' + id + '-' + i}
+                aria-current={active === i ? 'location' : undefined}
+                onClick={(e) => {
+                  e.preventDefault()
+                  jump(i)
+                }}
+              >
+                {label}
+              </a>
+            ))}
+          </GlassNav>
         </aside>
         <article className="ap-reading-paper">
           <p>
@@ -158,50 +163,75 @@ function ApertureRecipe({ c }: { c: Cocktail }) {
             {c.en} · {c.abv}%
           </p>
           <p className="ap-note">{c.note}</p>
-          <div id={id} role="tabpanel" aria-label={['재료', '만드는 법', '맛'][section]}>
-            {section === 0 ? (
-              <>
-                <div className="ap-count" role="group" aria-label="잔 수">
-                  <button
-                    onClick={() => setServings((n) => n - 1)}
-                    disabled={servings === 1}
-                    aria-label="한 잔 줄이기"
-                  >
-                    −
-                  </button>
-                  <output aria-live="polite">
-                    {servings}잔 / {c.ml * servings} ml
-                  </output>
-                  <button
-                    onClick={() => setServings((n) => n + 1)}
-                    disabled={servings === 4}
-                    aria-label="한 잔 늘리기"
-                  >
-                    +
-                  </button>
+          <section className="ap-recipe-section" aria-labelledby={id + '-0'}>
+            <h2
+              id={id + '-0'}
+              tabIndex={-1}
+              ref={(node) => {
+                registerHeading(0, node)
+              }}
+            >
+              재료
+            </h2>
+            <div className="ap-count" role="group" aria-label="잔 수">
+              <button
+                onClick={() => setServings((n) => n - 1)}
+                disabled={servings === 1}
+                aria-label="한 잔 줄이기"
+              >
+                −
+              </button>
+              <output aria-live="polite">
+                {servings}잔 / {c.ml * servings} ml
+              </output>
+              <button
+                onClick={() => setServings((n) => n + 1)}
+                disabled={servings === 4}
+                aria-label="한 잔 늘리기"
+              >
+                +
+              </button>
+            </div>
+            <dl className="ap-measures">
+              {c.ingredients.map((x) => (
+                <div key={x.name}>
+                  <dt>{x.name}</dt>
+                  <dd>{x.ml !== undefined ? x.ml * servings + ' ml' : x.amount}</dd>
                 </div>
-                <dl className="ap-measures">
-                  {c.ingredients.map((x) => (
-                    <div key={x.name}>
-                      <dt>{x.name}</dt>
-                      <dd>{x.ml !== undefined ? x.ml * servings + ' ml' : x.amount}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </>
-            ) : section === 1 ? (
-              <ol className="ap-directions">
-                {c.steps.map((s, i) => (
-                  <li key={s.text}>
-                    <span>0{i + 1}</span>
-                    <p>{s.text}</p>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <TasteMeter cocktail={c} />
-            )}
-          </div>
+              ))}
+            </dl>
+          </section>
+          <section className="ap-recipe-section" aria-labelledby={id + '-1'}>
+            <h2
+              id={id + '-1'}
+              tabIndex={-1}
+              ref={(node) => {
+                registerHeading(1, node)
+              }}
+            >
+              만드는 법
+            </h2>
+            <ol className="ap-directions">
+              {c.steps.map((s, i) => (
+                <li key={s.text}>
+                  <span>0{i + 1}</span>
+                  <p>{s.text}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+          <section className="ap-recipe-section" aria-labelledby={id + '-2'}>
+            <h2
+              id={id + '-2'}
+              tabIndex={-1}
+              ref={(node) => {
+                registerHeading(2, node)
+              }}
+            >
+              맛
+            </h2>
+            <TasteMeter cocktail={c} />
+          </section>
         </article>
       </div>
     </Screen>

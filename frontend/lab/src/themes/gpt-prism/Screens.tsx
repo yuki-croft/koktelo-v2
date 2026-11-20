@@ -29,12 +29,10 @@ export function PrismHome() {
   return (
     <Screen name="home">
       <header className="pr-intro">
-        <p>오늘의 방향을 고르면, 한 잔이 이어집니다.</p>
-        <h1>
-          마음이 먼저.
-          <br />
-          잔은 그다음.
-        </h1>
+        <p>
+          {c.en} / {c.era} {c.place}
+        </p>
+        <h1>{c.ko}</h1>
       </header>
       <section className="pr-scene">
         <PhotoPlane c={c} animated={animated} />
@@ -53,10 +51,7 @@ export function PrismHome() {
         </div>
         <div className="pr-result" id={id} role="tabpanel" aria-label="고른 취향의 한 잔">
           <div>
-            <p>
-              오늘의 한 잔 / {c.era} {c.place}
-            </p>
-            <h2>{c.ko}</h2>
+            <h2>한 잔의 구성</h2>
             <p>
               {c.base} · {c.abv}% · {c.ml} ml
             </p>
@@ -73,11 +68,7 @@ export function PrismHome() {
         </div>
       </section>
       <section className="pr-quiet">
-        <h2>
-          많이 고르지 않아도,
-          <br />
-          취향은 선명해집니다.
-        </h2>
+        <h2>클래식 {COCKTAILS.length}잔</h2>
         <Link className="pr-link" to="/cocktails">
           다른 잔은 도감에서 →
         </Link>
@@ -125,7 +116,9 @@ function PrismRecipe({ c }: { c: Cocktail }) {
         </Glass>
         <div className="pr-recipe-paper">
           <aside>
-            <p>이음매에서 잔 수를 조절하세요.</p>
+            <p>
+              {c.era} · {c.place}
+            </p>
             <h2>한 잔의 비율</h2>
             <p aria-live="polite">총 {c.ml * count} ml</p>
             <dl className="pr-ingredients">
@@ -139,7 +132,7 @@ function PrismRecipe({ c }: { c: Cocktail }) {
             <TasteMeter cocktail={c} />
           </aside>
           <section aria-label="만드는 법">
-            <p>수동으로 읽는 제조 순서</p>
+            <p>만드는 법</p>
             <h2>지금은 {step + 1}번째.</h2>
             <ol className="pr-steps">
               {c.steps.map((s, i) => (
