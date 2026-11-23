@@ -1,6 +1,17 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from 'react'
 import { Check, ChevronDown } from 'lucide-react'
 import { Glass } from '@ds/glass/Glass'
+import { GlassLens } from '@ds/glass/GlassLens'
+
+const menuOptics = { bezel: 14, scale: 24 }
 
 /** 단일 선택 메뉴. 초점과 목록 스크롤은 열려 있는 메뉴 안에서만 옮긴다. */
 export function FilterMenu({
@@ -8,12 +19,14 @@ export function FilterMenu({
   value,
   options,
   onChange,
+  onOpenChange,
   refract = true,
 }: {
   label: string
   value: string
   options: readonly string[]
   onChange: (value: string) => void
+  onOpenChange?: (open: boolean) => void
   refract?: boolean
 }) {
   const id = useId()
@@ -25,7 +38,16 @@ export function FilterMenu({
   const [above, setAbove] = useState(false)
   const [active, setActive] = useState(0)
   const [hovered, setHovered] = useState<number | null>(null)
+  const [pointing, setPointing] = useState(false)
   const [settled, setSettled] = useState(false)
+  const updateOpen = useCallback(
+    (next: boolean) => {
+      setOpen(next)
+      if (!next) setPointing(false)
+      onOpenChange?.(next)
+    },
+    [onOpenChange],
+  )
 
   function show(index = options.indexOf(value)) {
     const button = trigger.current
@@ -47,11 +69,11 @@ export function FilterMenu({
     setActive(Math.max(0, index))
     setHovered(null)
     setSettled(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-    setOpen(true)
+    updateOpen(true)
   }
   function close() {
     trigger.current?.focus({ preventScroll: true })
-    setOpen(false)
+    updateOpen(false)
   }
   useLayoutEffect(() => {
     if (!open) return
@@ -66,11 +88,11 @@ export function FilterMenu({
   useEffect(() => {
     if (!open) return
     function outside(event: PointerEvent) {
-      if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false)
+      if (event.target instanceof Node && !root.current?.contains(event.target)) updateOpen(false)
     }
     document.addEventListener('pointerdown', outside)
     return () => document.removeEventListener('pointerdown', outside)
-  }, [open])
+  }, [open, updateOpen])
   function move(event: KeyboardEvent) {
     const last = options.length - 1
     switch (event.key) {
@@ -96,7 +118,7 @@ export function FilterMenu({
         return
     }
     setHovered(null)
-    event.currentTarget.removeAttribute('data-lens-visible')
+    setPointing(false)
     event.preventDefault()
   }
   return (
@@ -113,13 +135,13 @@ export function FilterMenu({
         panel.style.setProperty('--kt-glass-y', `${event.clientY - bounds.top}px`)
       }}
       onBlur={(e) => {
-        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false)
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) updateOpen(false)
       }}
     >
       <Glass
         ref={surface}
         variant="dock"
-        refract={refract && open && settled}
+        refract={refract && open && settled && !pointing}
         aria-hidden
         className="wl-list-liquid"
         onTransitionEnd={(event) => {
@@ -161,15 +183,15 @@ export function FilterMenu({
             // Undo the opening scale so the lens stays aligned with the pointer height.
             const y = (event.clientY - box.top) * (list.offsetHeight / box.height)
             list.style.setProperty('--wl-menu-lens-y', `${y}px`)
-            list.setAttribute('data-lens-visible', '')
+            if (!pointing) setPointing(true)
           }}
-          onPointerLeave={(event) => {
-            event.currentTarget.removeAttribute('data-lens-visible')
+          onPointerLeave={() => {
+            setPointing(false)
             setHovered(null)
           }}
         >
           <div className="wl-menu-lens-clip" aria-hidden>
-            <span className="wl-menu-lens" />
+            {pointing && <GlassLens className="wl-menu-lens" optics={menuOptics} />}
           </div>
           <div className="wl-menu-items" role="presentation" ref={menu}>
             {options.map((item, i) => (

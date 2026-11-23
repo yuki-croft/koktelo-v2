@@ -16,11 +16,13 @@ export type ChoiceAppearance = Exclude<keyof typeof lensSize, 'main'>
 type NavProps = ComponentPropsWithoutRef<'nav'> & {
   activeKey: string
   appearance?: keyof typeof lensSize
+  refract?: boolean
 }
 
 export function WaterlineNav({
   activeKey,
   appearance = 'main',
+  refract = true,
   className,
   children,
   ...props
@@ -87,7 +89,11 @@ export function WaterlineNav({
       {...props}
     >
       <Glass variant="dock" className="wl-nav-surface" refract={false} aria-hidden />
-      <GlassLens className="wl-follow-lens" ref={setLens} displacementRef={displacement} />
+      {refract ? (
+        <GlassLens className="wl-follow-lens" ref={setLens} displacementRef={displacement} />
+      ) : (
+        <span className="wl-follow-lens" ref={setLens} aria-hidden />
+      )}
       {children}
     </nav>
   )

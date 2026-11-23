@@ -136,6 +136,7 @@ export function Write() {
     [board, setBoard] = useState('레시피'),
     [photo, setPhoto] = useState(''),
     [ingredients, setIngredients] = useState(''),
+    [boardOpen, setBoardOpen] = useState(false),
     [done, setDone] = useState(false)
   return (
     <Screen name="write">
@@ -158,6 +159,7 @@ export function Write() {
             items={['작성', '미리보기']}
             icons={[PenLine, Eye]}
             selected={preview ? '미리보기' : '작성'}
+            refract={!boardOpen}
             onSelect={(item) => setPreview(item === '미리보기')}
           />
         </aside>
@@ -175,6 +177,7 @@ export function Write() {
             value={board}
             options={BOARDS.filter((x) => x !== '칼럼')}
             refract={false}
+            onOpenChange={setBoardOpen}
             onChange={(v) => {
               setBoard(v)
               setDone(false)
