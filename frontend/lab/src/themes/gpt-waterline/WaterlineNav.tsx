@@ -5,7 +5,7 @@ import { LENS_FEEL, type LensBox } from '@ds/glass/lensMotion'
 import { useLensMotionMode, useLensMover } from '@ds/glass/useLensMover'
 
 const lensSize = {
-  main: { inline: -5, block: -4 },
+  main: { inline: -2, block: 2 },
   photo: { inline: 0, block: 2 },
   methods: { inline: -4, block: -5 },
   editor: { inline: -3, block: -4 },
@@ -53,7 +53,7 @@ export function WaterlineNav({
       const height = first.offsetHeight + lensSize[appearance].block * 2
       const box = {
         x: item.offsetLeft + (item.offsetWidth - width) / 2,
-        y: item.offsetTop + (item.offsetHeight - height) / 2 + (appearance === 'main' ? 2 : 0),
+        y: item.offsetTop + (item.offsetHeight - height) / 2,
         width,
         height,
       }

@@ -6,6 +6,7 @@
   --wl-lens-edge: color-mix(in srgb, var(--wl-ink) 32%, transparent);
   --wl-curve: var(--md-sys-motion-easing-emphasized-decelerate);
   --wl-header-duration: 380ms;
+  --wl-nav-radius: 40px;
   --wl-glaze: linear-gradient(
     153deg,
     var(--wl-rim) -75%,
@@ -45,7 +46,7 @@
   .wl-site :is(.k-segment, .k-tabs, .k-design-tour) {
     border: 1px solid var(--wl-edge);
     padding: 5px;
-    border-radius: 24px;
+    border-radius: var(--wl-nav-radius);
     background: var(--wl-glaze), var(--wl-skin);
     box-shadow: var(--wl-bevel);
   }
@@ -56,9 +57,9 @@
   }
   .wl-choice {
     position: relative;
-    border-radius: 40px;
   }
   .wl-moving-nav {
+    border-radius: var(--wl-nav-radius);
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
@@ -82,7 +83,7 @@
     position: absolute;
     inset: 0 auto auto 0;
     border: 1px solid var(--wl-lens-edge);
-    border-radius: 36% / 50%;
+    border-radius: var(--wl-nav-radius);
     z-index: 1;
     pointer-events: none;
     box-shadow:
@@ -110,7 +111,7 @@
     position: sticky;
     top: 8px;
   }
-  .wl-head > :is(.wl-brand, .wl-account, .wl-nav) {
+  .wl-head > :is(.wl-brand, .wl-account) {
     transition:
       translate var(--wl-header-duration) ease-in-out,
       opacity var(--wl-header-duration) ease-in-out;
@@ -119,16 +120,6 @@
     translate: 0 -88px;
     opacity: 0;
     pointer-events: none;
-  }
-  @media (min-width: 781px) {
-    .wl-nav {
-      top: 8px;
-    }
-    .wl-head[data-hidden]:not(:has(:focus-visible)) > .wl-nav {
-      translate: 0 -88px;
-      opacity: 0;
-      pointer-events: none;
-    }
   }
   .wl-site {
     overflow-anchor: none;
