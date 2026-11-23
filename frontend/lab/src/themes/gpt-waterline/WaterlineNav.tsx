@@ -5,7 +5,7 @@ import { LENS_FEEL, type LensBox } from '@ds/glass/lensMotion'
 import { useLensMotionMode, useLensMover } from '@ds/glass/useLensMover'
 
 const lensSize = {
-  main: { inline: 3, block: 15 },
+  main: { inline: -5, block: -4 },
   photo: { inline: 0, block: 2 },
   methods: { inline: -4, block: -5 },
   editor: { inline: -3, block: -4 },
@@ -30,12 +30,9 @@ export function WaterlineNav({
   const nav = useRef<HTMLElement>(null)
   const [lens, setLens] = useState<HTMLSpanElement | null>(null)
   const displacement = useRef<SVGFEDisplacementMapElement>(null)
-  const mover = useLensMover(
-    lens,
-    displacement,
-    appearance === 'main' ? LENS_FEEL.vivid : LENS_FEEL.calm,
-  )
+  const mover = useLensMover(lens, displacement, LENS_FEEL.calm)
   const mode = useLensMotionMode()
+  const slide = appearance === 'main' && mode === 'spring' ? 'ease' : mode
   const lastBox = useRef<LensBox | null>(null)
 
   useLayoutEffect(() => {
@@ -56,7 +53,7 @@ export function WaterlineNav({
       const height = first.offsetHeight + lensSize[appearance].block * 2
       const box = {
         x: item.offsetLeft + (item.offsetWidth - width) / 2,
-        y: item.offsetTop + (item.offsetHeight - height) / 2,
+        y: item.offsetTop + (item.offsetHeight - height) / 2 + (appearance === 'main' ? 2 : 0),
         width,
         height,
       }
@@ -70,7 +67,7 @@ export function WaterlineNav({
       )
         return
       lastBox.current = box
-      mover?.moveTo(box, animate ? mode : 'instant')
+      mover?.moveTo(box, animate ? slide : 'instant')
     }
     place(true)
     const observer = new ResizeObserver(() => place(false))
@@ -79,7 +76,7 @@ export function WaterlineNav({
       if (control.matches('a, button')) observer.observe(control)
     }
     return () => observer.disconnect()
-  }, [activeKey, appearance, lens, mode, mover])
+  }, [activeKey, appearance, lens, mover, slide])
 
   return (
     <nav

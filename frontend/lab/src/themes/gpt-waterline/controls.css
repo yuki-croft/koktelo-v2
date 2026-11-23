@@ -121,6 +121,9 @@
     pointer-events: none;
   }
   @media (min-width: 781px) {
+    .wl-nav {
+      top: 8px;
+    }
     .wl-head[data-hidden]:not(:has(:focus-visible)) > .wl-nav {
       translate: 0 -88px;
       opacity: 0;
@@ -509,7 +512,7 @@
       ):active {
       scale: 0.96;
     }
-    .wl-moving-nav:has(> :is(a, button):active) > .wl-follow-lens {
+    .wl-moving-nav:not(.wl-nav):has(> :is(a, button):active) > .wl-follow-lens {
       scale: 1.07;
     }
   }
