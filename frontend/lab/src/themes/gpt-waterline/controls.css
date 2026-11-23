@@ -72,7 +72,7 @@
     z-index: 0;
   }
   .wl-moving-nav > .wl-follow-lens {
-    border-radius: 43% / 50%;
+    border-radius: 36% / 50%;
     z-index: 1;
     pointer-events: none;
     box-shadow:

@@ -5,7 +5,7 @@ import { LENS_FEEL, type LensBox } from '@ds/glass/lensMotion'
 import { useLensMotionMode, useLensMover } from '@ds/glass/useLensMover'
 
 const inlineOutset = 3
-const blockOutset = 17
+const blockOutset = 15
 
 type NavProps = ComponentPropsWithoutRef<'nav'> & { activeKey: string }
 
