@@ -164,8 +164,7 @@
       .k-tabs button,
       .k-segment button,
       .wl-options button,
-      .k-chip,
-      .wl-list-menu button
+      .k-chip
     ) {
     position: relative;
     -webkit-tap-highlight-color: transparent;
@@ -177,8 +176,7 @@
       .k-tabs button,
       .k-segment button,
       .wl-options button,
-      .k-chip,
-      .wl-list-menu button
+      .k-chip
     )::before {
     content: '';
     position: absolute;
@@ -200,14 +198,8 @@
       .k-tabs button,
       .k-segment button,
       .wl-options button,
-      .k-chip,
-      .wl-list-menu button
-    ):is(
-      [aria-current='page'],
-      [aria-pressed='true'],
-      [aria-selected='true'],
-      [aria-checked='true']
-    )::before {
+      .k-chip
+    ):is([aria-current='page'], [aria-pressed='true'], [aria-selected='true'])::before {
     scale: 1 1;
     opacity: 0.86;
   }
@@ -286,17 +278,21 @@
     position: absolute;
     top: 100%;
     inset-inline-start: 0;
-    display: grid;
     width: var(--wl-menu-width);
+    border-radius: 0 0 23px 23px;
+    transform-origin: top left;
+    animation: wl-options-in 360ms var(--wl-curve) both;
+  }
+  .wl-menu-items {
+    position: relative;
+    display: grid;
     max-height: var(--wl-menu-height);
     overflow: auto;
     overscroll-behavior: contain;
     padding: 4px 5px 6px;
-    border-radius: 0 0 23px 23px;
+    border-radius: inherit;
     scrollbar-width: thin;
     scrollbar-color: var(--wl-edge) transparent;
-    transform-origin: top left;
-    animation: wl-options-in 360ms var(--wl-curve) both;
   }
   .wl-list[data-above] > :is(.wl-list-menu, .wl-list-liquid) {
     top: auto;
@@ -308,6 +304,7 @@
     transform-origin: bottom left;
   }
   .wl-site .wl-list-menu button {
+    position: relative;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -317,16 +314,59 @@
     box-shadow: none;
     text-align: start;
   }
-  .wl-site .wl-list-menu button:is(:hover, :focus-visible, [aria-checked='true']) {
-    background: color-mix(in srgb, var(--wl-ink) 7%, transparent);
-  }
-  .wl-site .wl-list-menu button::before {
-    inset-inline: 12px auto;
-    width: 16px;
-    transform-origin: left;
-  }
   .wl-site .wl-list-menu button:focus-visible {
-    outline-offset: -2px;
+    outline: none;
+  }
+  .wl-menu-lens-clip {
+    position: absolute;
+    pointer-events: none;
+    inset: 0;
+    overflow: clip;
+    border-radius: inherit;
+  }
+  .wl-menu-lens {
+    position: absolute;
+    inset: 0 5px auto;
+    height: 48px;
+    translate: 0 calc(var(--wl-menu-lens-y, 0px) - 50%);
+    border-radius: 17px;
+    background:
+      linear-gradient(157deg, var(--kt-glass-highlight), transparent 54%),
+      color-mix(in srgb, var(--wl-dock-tint) 44%, transparent);
+    box-shadow:
+      inset 0 1px 0 var(--kt-glass-highlight),
+      0 2px 4px color-mix(in srgb, var(--wl-ink) 9%, transparent);
+    opacity: 0;
+    transition:
+      translate 65ms ease-out,
+      opacity 150ms ease-out;
+  }
+  .wl-list-menu[data-lens-visible] .wl-menu-lens {
+    opacity: 1;
+  }
+  .wl-menu-label {
+    position: relative;
+    transform-origin: left center;
+    transition: scale 190ms var(--wl-curve);
+  }
+  .wl-menu-label::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -3px;
+    height: 1.5px;
+    border-radius: 1px;
+    background: currentColor;
+    scale: 0 1;
+    transform-origin: left;
+    transition: scale 210ms var(--wl-curve);
+  }
+  .wl-list-menu button[data-hovered] .wl-menu-label,
+  .wl-list-menu:not([data-pointing]) button:focus-visible .wl-menu-label {
+    scale: 1.045;
+  }
+  .wl-list-menu button[data-hovered] .wl-menu-label::after,
+  .wl-list-menu:not([data-pointing]) button:focus-visible .wl-menu-label::after {
+    scale: 1 1;
   }
   .wl-site .k-design-more summary {
     cursor: pointer;
@@ -457,13 +497,6 @@
       inset 0 0 0 2px var(--kt-glass-highlight);
     --kt-glass-depth: 0 5px 13px color-mix(in srgb, var(--wl-ink) 16%, transparent);
   }
-  .wl-site .wl-list-menu button[aria-checked='true'] {
-    border-color: var(--wl-nav-edge);
-    background:
-      linear-gradient(168deg, var(--kt-glass-highlight), transparent 70%),
-      color-mix(in srgb, var(--wl-dock-tint) 65%, transparent);
-    box-shadow: inset 0 1px 0 var(--kt-glass-highlight);
-  }
   @media (prefers-reduced-motion: no-preference) {
     .wl-site :is(button:not([data-variant]), .wl-link-action, .k-btn) {
       transition:
@@ -486,7 +519,8 @@
     .wl-site
       :is(button:not(:disabled), .wl-link-action, .k-btn, .k-more, .k-back):not(
         .wl-moving-nav > *,
-        .wl-list-trigger
+        .wl-list-trigger,
+        [role='menuitemradio']
       ):hover {
       border-color: var(--md-sys-color-outline);
     }

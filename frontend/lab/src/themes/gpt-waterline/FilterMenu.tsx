@@ -20,9 +20,11 @@ export function FilterMenu({
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const surface = useRef<HTMLDivElement>(null)
+  const menu = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   const [above, setAbove] = useState(false)
   const [active, setActive] = useState(0)
+  const [hovered, setHovered] = useState<number | null>(null)
   const [settled, setSettled] = useState(false)
 
   function show(index = options.indexOf(value)) {
@@ -43,6 +45,7 @@ export function FilterMenu({
     root.current?.style.setProperty('--wl-chevron-shift', `${width - box.width}px`)
     setAbove(openAbove)
     setActive(Math.max(0, index))
+    setHovered(null)
     setSettled(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     setOpen(true)
   }
@@ -52,8 +55,8 @@ export function FilterMenu({
   }
   useLayoutEffect(() => {
     if (!open) return
-    const item = root.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')[active]
-    const list = item?.parentElement
+    const list = menu.current
+    const item = list?.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')[active]
     if (!item || !list) return
     item.focus({ preventScroll: true })
     if (item.offsetTop < list.scrollTop) list.scrollTop = item.offsetTop
@@ -92,6 +95,8 @@ export function FilterMenu({
       default:
         return
     }
+    setHovered(null)
+    event.currentTarget.removeAttribute('data-lens-visible')
     event.preventDefault()
   }
   return (
@@ -142,23 +147,53 @@ export function FilterMenu({
         <ChevronDown size={15} aria-hidden />
       </button>
       {open && (
-        <div id={id} role="menu" aria-label={label} className="wl-list-menu" onKeyDown={move}>
-          {options.map((item, i) => (
-            <button
-              key={item}
-              type="button"
-              role="menuitemradio"
-              aria-checked={value === item}
-              tabIndex={i === active ? 0 : -1}
-              onClick={() => {
-                onChange(item)
-                close()
-              }}
-            >
-              <span>{item}</span>
-              {value === item && <Check size={15} aria-hidden />}
-            </button>
-          ))}
+        <div
+          id={id}
+          role="menu"
+          aria-label={label}
+          className="wl-list-menu"
+          data-pointing={hovered !== null || undefined}
+          onKeyDown={move}
+          onPointerMove={(event) => {
+            if (event.pointerType !== 'mouse') return
+            const list = event.currentTarget
+            const box = list.getBoundingClientRect()
+            // Undo the opening scale so the lens stays aligned with the pointer height.
+            const y = (event.clientY - box.top) * (list.offsetHeight / box.height)
+            list.style.setProperty('--wl-menu-lens-y', `${y}px`)
+            list.setAttribute('data-lens-visible', '')
+          }}
+          onPointerLeave={(event) => {
+            event.currentTarget.removeAttribute('data-lens-visible')
+            setHovered(null)
+          }}
+        >
+          <div className="wl-menu-lens-clip" aria-hidden>
+            <span className="wl-menu-lens" />
+          </div>
+          <div className="wl-menu-items" role="presentation" ref={menu}>
+            {options.map((item, i) => (
+              <button
+                key={item}
+                type="button"
+                role="menuitemradio"
+                aria-checked={value === item}
+                data-hovered={i === hovered || undefined}
+                tabIndex={i === active ? 0 : -1}
+                onPointerEnter={(event) => {
+                  if (event.pointerType === 'mouse') setHovered(i)
+                }}
+                onPointerLeave={() => setHovered(null)}
+                onClick={() => {
+                  onChange(item)
+                  close()
+                }}
+              >
+                <span className="wl-menu-label">{item}</span>
+                {value === item && <Check size={15} aria-hidden />}
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </div>
