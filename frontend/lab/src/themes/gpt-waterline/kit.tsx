@@ -2,11 +2,11 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Library } from './library'
 import { Link, useLocation } from 'react-router'
 import { Glass } from '@ds/glass/Glass'
-import { UserRound } from 'lucide-react'
+import { UserRound, type LucideIcon } from 'lucide-react'
 import { NAV, activeNav } from '../../site/nav'
 import { ME } from '../../data/community'
 import type { Cocktail } from '../../data/cocktails'
-import { WaterlineNav } from './WaterlineNav'
+import { WaterlineNav, type ChoiceAppearance } from './WaterlineNav'
 
 const headerScroll = { hideFromTop: 176, hideAfter: 144, revealAfter: 32, alwaysVisibleAt: 24 }
 
@@ -116,21 +116,39 @@ export function Shore({ children }: { children: ReactNode }) {
     </Library.Provider>
   )
 }
-export function Rail({ children, label }: { children: ReactNode; label: string }) {
+export function Rail({
+  children,
+  label,
+  className,
+}: {
+  children: ReactNode
+  label: string
+  className: string
+}) {
   return (
-    <Glass variant="dock" refract={false} className="wl-rail" role="group" aria-label={label}>
+    <Glass
+      variant="dock"
+      refract={false}
+      className={`wl-rail ${className}`}
+      role="group"
+      aria-label={label}
+    >
       {children}
     </Glass>
   )
 }
 export function ChoiceRail({
+  appearance,
   label,
   items,
+  icons,
   selected,
   onSelect,
 }: {
+  appearance: ChoiceAppearance
   label: string
   items: string[]
+  icons?: readonly LucideIcon[]
   selected: string
   onSelect: (item: string) => void
 }) {
@@ -139,19 +157,24 @@ export function ChoiceRail({
       role="group"
       aria-label={label}
       activeKey={selected}
+      appearance={appearance}
       className="wl-rail wl-choice"
     >
-      {items.map((item) => (
-        <button
-          key={item}
-          type="button"
-          aria-pressed={item === selected}
-          aria-current={item === selected || undefined}
-          onClick={() => onSelect(item)}
-        >
-          {item}
-        </button>
-      ))}
+      {items.map((item, index) => {
+        const Icon = icons?.[index]
+        return (
+          <button
+            key={item}
+            type="button"
+            aria-pressed={item === selected}
+            aria-current={item === selected || undefined}
+            onClick={() => onSelect(item)}
+          >
+            {Icon && <Icon size={15} aria-hidden />}
+            {item}
+          </button>
+        )
+      })}
     </WaterlineNav>
   )
 }

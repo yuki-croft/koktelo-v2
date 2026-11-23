@@ -4,16 +4,35 @@ import { GlassLens } from '@ds/glass/GlassLens'
 import { LENS_FEEL, type LensBox } from '@ds/glass/lensMotion'
 import { useLensMotionMode, useLensMover } from '@ds/glass/useLensMover'
 
-const inlineOutset = 3
-const blockOutset = 15
+const lensSize = {
+  main: { inline: 3, block: 15 },
+  photo: { inline: 0, block: 2 },
+  methods: { inline: -4, block: -5 },
+  editor: { inline: -3, block: -4 },
+  library: { inline: -3, block: -3 },
+}
 
-type NavProps = ComponentPropsWithoutRef<'nav'> & { activeKey: string }
+export type ChoiceAppearance = Exclude<keyof typeof lensSize, 'main'>
+type NavProps = ComponentPropsWithoutRef<'nav'> & {
+  activeKey: string
+  appearance?: keyof typeof lensSize
+}
 
-export function WaterlineNav({ activeKey, className, children, ...props }: NavProps) {
+export function WaterlineNav({
+  activeKey,
+  appearance = 'main',
+  className,
+  children,
+  ...props
+}: NavProps) {
   const nav = useRef<HTMLElement>(null)
   const [lens, setLens] = useState<HTMLSpanElement | null>(null)
   const displacement = useRef<SVGFEDisplacementMapElement>(null)
-  const mover = useLensMover(lens, displacement, LENS_FEEL.vivid)
+  const mover = useLensMover(
+    lens,
+    displacement,
+    appearance === 'main' ? LENS_FEEL.vivid : LENS_FEEL.calm,
+  )
   const mode = useLensMotionMode()
   const lastBox = useRef<LensBox | null>(null)
 
@@ -31,8 +50,8 @@ export function WaterlineNav({ activeKey, className, children, ...props }: NavPr
       if (!item) return
       // Layout coordinates keep header motion and pressed styling out of the measurement.
       // Use one track as the size reference to avoid a 1px jump at fractional widths.
-      const width = first.offsetWidth + inlineOutset * 2
-      const height = first.offsetHeight + blockOutset * 2
+      const width = first.offsetWidth + lensSize[appearance].inline * 2
+      const height = first.offsetHeight + lensSize[appearance].block * 2
       const box = {
         x: item.offsetLeft + (item.offsetWidth - width) / 2,
         y: item.offsetTop + (item.offsetHeight - height) / 2,
@@ -58,10 +77,15 @@ export function WaterlineNav({ activeKey, className, children, ...props }: NavPr
       if (control.matches('a, button')) observer.observe(control)
     }
     return () => observer.disconnect()
-  }, [activeKey, lens, mode, mover])
+  }, [activeKey, appearance, lens, mode, mover])
 
   return (
-    <nav ref={nav} className={`wl-moving-nav ${className ?? ''}`} {...props}>
+    <nav
+      ref={nav}
+      className={`wl-moving-nav ${className ?? ''}`}
+      data-appearance={appearance}
+      {...props}
+    >
       <Glass variant="dock" className="wl-nav-surface" refract={false} aria-hidden />
       <GlassLens className="wl-follow-lens" ref={setLens} displacementRef={displacement} />
       {children}

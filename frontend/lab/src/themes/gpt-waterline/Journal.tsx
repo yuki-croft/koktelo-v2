@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { Glass } from '@ds/glass/Glass'
-import { Heart } from 'lucide-react'
+import { Eye, Heart, PenLine } from 'lucide-react'
 import { BOARDS, COMMENTS, POSTS, ME, findPost } from '../../data/community'
 import { findCocktail } from '../../data/cocktails'
 import { Screen } from '../../site/kit'
@@ -153,8 +153,10 @@ export function Write() {
             {board} · {ME.name}
           </p>
           <ChoiceRail
+            appearance="editor"
             label="편집 모드"
             items={['작성', '미리보기']}
+            icons={[PenLine, Eye]}
             selected={preview ? '미리보기' : '작성'}
             onSelect={(item) => setPreview(item === '미리보기')}
           />
@@ -223,6 +225,7 @@ export function Me() {
         <small>내 바 · {ME.since}부터</small>
         <h1>{ME.name}</h1>
         <ChoiceRail
+          appearance="library"
           label="내 바 보기"
           items={['저장한 잔', '보유 재료']}
           selected={tab}

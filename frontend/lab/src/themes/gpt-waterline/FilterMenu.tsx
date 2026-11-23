@@ -8,11 +8,13 @@ export function FilterMenu({
   value,
   options,
   onChange,
+  minMenuWidth = 188,
 }: {
   label: string
   value: string
   options: readonly string[]
   onChange: (value: string) => void
+  minMenuWidth?: number
 }) {
   const id = useId()
   const root = useRef<HTMLDivElement>(null)
@@ -32,7 +34,7 @@ export function FilterMenu({
     const upper = box.top - 12
     const openAbove = desired > below && upper > below
     const height = Math.max(44, Math.min(desired, openAbove ? upper : below))
-    const width = Math.max(button.offsetWidth, 188)
+    const width = Math.max(button.offsetWidth, minMenuWidth)
     root.current?.style.setProperty('--wl-menu-height', `${Math.floor(height)}px`)
     root.current?.style.setProperty('--wl-menu-width', `${width}px`)
     setAbove(openAbove)

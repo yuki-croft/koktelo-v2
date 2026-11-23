@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { ArrowRight, Bookmark, Search } from 'lucide-react'
+import { ArrowRight, Beaker, Bookmark, Camera, Search, Sparkles } from 'lucide-react'
 import { Glass } from '@ds/glass/Glass'
 import { COCKTAILS, BASES, findCocktail } from '../../data/cocktails'
 import { ME } from '../../data/community'
@@ -29,6 +29,7 @@ export function Home() {
         <Picture c={c}>
           <div className="wl-float">
             <ChoiceRail
+              appearance="photo"
               label="오늘의 한 잔"
               items={picks.map((x) => x.ko)}
               selected={c.ko}
@@ -71,32 +72,36 @@ export function Catalog() {
       <div className="wl-catalog">
         <aside>
           <Picture c={all[0] ?? picks[0]!} />
-          <Rail label="도감 검색">
-            <Search size={18} />
-            <input
-              type="search"
-              aria-label="칵테일 이름 검색"
-              placeholder="이름으로 찾기"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-            />
-          </Rail>
         </aside>
         <section>
-          <div className="wl-sectionhead">
-            <span role="status">{all.length}잔</span>
-            <FilterMenu
-              label="기주"
-              value={base || '전체'}
-              options={['전체', ...BASES]}
-              onChange={(next) => setBase(next === '전체' ? '' : next)}
-            />
-            <FilterMenu
-              label="정렬"
-              value={sort}
-              options={['인기', '도수', '이름']}
-              onChange={setSort}
-            />
+          <div className="wl-catalog-tools">
+            <Rail label="도감 검색" className="wl-catalog-search">
+              <Search size={18} aria-hidden />
+              <input
+                type="search"
+                aria-label="칵테일 이름 검색"
+                placeholder="이름으로 찾기"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+              />
+            </Rail>
+            <div className="wl-catalog-filters" role="group" aria-label="도감 필터와 정렬">
+              <FilterMenu
+                label="기주"
+                minMenuWidth={120}
+                value={base || '전체'}
+                options={['전체', ...BASES]}
+                onChange={(next) => setBase(next === '전체' ? '' : next)}
+              />
+              <FilterMenu
+                label="정렬"
+                minMenuWidth={120}
+                value={sort}
+                options={['인기', '도수', '이름']}
+                onChange={setSort}
+              />
+              <small role="status">{all.length}잔</small>
+            </div>
           </div>
           <div key={base + sort} className="wl-enter">
             {all.map((c) => (
@@ -142,15 +147,22 @@ function Recipe({ slug }: { slug?: string }) {
           <i>{c.en}</i>
           <p>{c.note}</p>
           <h2>재료</h2>
-          <Rail label="계량">
+          <Rail label="계량" className="wl-measure">
             <button disabled={n === 1} aria-label="한 잔 줄이기" onClick={() => setN(n - 1)}>
               −
             </button>
-            <output aria-live="polite">
-              <span className="wl-enter" key={n}>
-                {n}잔 · {n * c.ml} ml
+            <div>
+              <output aria-live="polite">
+                <span className="wl-enter" key={n}>
+                  {n}잔 · {n * c.ml} ml
+                </span>
+              </output>
+              <span className="wl-volume" aria-hidden>
+                {[1, 2, 3, 4].map((level) => (
+                  <span key={level} data-filled={level <= n || undefined} />
+                ))}
               </span>
-            </output>
+            </div>
             <button disabled={n === 4} aria-label="한 잔 늘리기" onClick={() => setN(n + 1)}>
               ＋
             </button>
@@ -197,14 +209,16 @@ export function Recommend() {
       <div className="wl-match">
         <section>
           <ChoiceRail
+            appearance="methods"
             label="추천 방법"
             items={['내 재료', '분위기', '사진']}
+            icons={[Beaker, Sparkles, Camera]}
             selected={mode}
             onSelect={setMode}
           />
           <h2 className="wl-enter" key={`heading-${mode}`}>
             {mode === '내 재료'
-              ? '어떤 재료가 있나요?'
+              ? '기준 재료를 하나 고르세요'
               : mode === '분위기'
                 ? '어떤 맛이 끌리나요?'
                 : '사진으로 찾아보기'}
@@ -232,8 +246,8 @@ export function Recommend() {
           <div key={mode + (result?.slug ?? '')} className="wl-result wl-enter">
             {result ? (
               <>
-                <Picture c={result} />
                 <DrinkLink c={result} />
+                <Picture c={result} />
               </>
             ) : (
               <p>
