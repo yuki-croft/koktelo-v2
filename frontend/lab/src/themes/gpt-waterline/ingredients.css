@@ -3,6 +3,8 @@
     position: relative;
     z-index: 1;
     font: inherit;
+    font-weight: 600;
+    color: var(--kt-color-official);
     text-decoration: none;
     min-height: 0;
     padding: 0;
@@ -12,32 +14,8 @@
     box-shadow: none;
     text-align: inherit;
   }
-  .wl-ingredient-mark {
-    display: inline-block;
-    width: clamp(12px, 0.88em, 16px);
-    height: auto;
-    margin-inline-start: 0.28em;
-    vertical-align: -0.02em;
-    color: var(--kt-color-official);
-    stroke-width: 1.8;
-    transition: color 170ms var(--wl-curve);
-  }
-  .wl-site button.wl-ingredient-name[data-inline] {
-    padding-inline: 0.16em;
-    border-radius: 0.3em;
-    color: var(--kt-color-on-official-container);
-    background: color-mix(in srgb, var(--wl-ice) 72%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kt-color-official) 32%, transparent);
-  }
   .wl-site button.wl-ingredient-name:is(:hover, :focus-visible) {
-    color: var(--kt-color-official);
-  }
-  .wl-site button.wl-ingredient-name:is(:hover, :focus-visible) .wl-ingredient-mark {
     color: var(--wl-ink);
-  }
-  .wl-site button.wl-ingredient-name[data-inline]:is(:hover, :focus-visible) {
-    color: var(--kt-color-on-official-container);
-    background: var(--wl-ice);
   }
   .wl-site .wl-detail dt .wl-ingredient-name {
     min-height: 32px;
@@ -47,6 +25,7 @@
   }
   .wl-site .wl-pantry li {
     padding: 0;
+    border: 0;
   }
   .wl-site .wl-pantry .wl-ingredient-name {
     min-height: 44px;

@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { Info, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { IngredientGuideContext, ingredientMatches, ingredientNote } from './ingredients'
 
 export function IngredientGuide({ children }: { children: ReactNode }) {
@@ -75,13 +75,12 @@ export function IngredientGuide({ children }: { children: ReactNode }) {
   )
 }
 
-export function IngredientName({ name, inline = false }: { name: string; inline?: boolean }) {
+export function IngredientName({ name }: { name: string }) {
   const explain = useContext(IngredientGuideContext)
   return (
     <button
       type="button"
       className="wl-ingredient-name"
-      data-inline={inline || undefined}
       aria-haspopup="dialog"
       onClick={(event) => {
         event.currentTarget.focus({ preventScroll: true })
@@ -89,7 +88,6 @@ export function IngredientName({ name, inline = false }: { name: string; inline?
       }}
     >
       {name}
-      {!inline && <Info className="wl-ingredient-mark" aria-hidden />}
     </button>
   )
 }
@@ -103,7 +101,7 @@ export function IngredientText({ children }: { children: string }) {
     parts.push(
       <Fragment key={index}>
         {plain}
-        <IngredientName name={name} inline />
+        <IngredientName name={name} />
       </Fragment>,
     )
   }
