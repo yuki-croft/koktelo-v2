@@ -8,6 +8,7 @@ import { Screen, TasteMeter } from '../../site/kit'
 import { ChoiceRail, DrinkLink, FilePhoto, Picture, Rail } from './kit'
 import { FilterMenu } from './FilterMenu'
 import { useLibrary } from './library'
+import { IngredientName, IngredientText } from './IngredientGuide'
 const picks = ['daiquiri', 'aperol-spritz', 'espresso-martini'].map(findCocktail)
 export function Home() {
   const [pick, setPick] = useState(0)
@@ -21,7 +22,9 @@ export function Home() {
           </small>
           <h1>{c.ko}</h1>
           <i>{c.en}</i>
-          <p>{c.note}</p>
+          <p>
+            <IngredientText>{c.note}</IngredientText>
+          </p>
           <Glass as={Link} variant="action" className="wl-action" to={'/cocktails/' + c.slug}>
             레시피 보기 <ArrowRight size={17} />
           </Glass>
@@ -90,6 +93,7 @@ export function Catalog() {
                 label="기주"
                 value={base || '전체'}
                 options={['전체', ...BASES]}
+                explainIngredients
                 onChange={(next) => setBase(next === '전체' ? '' : next)}
               />
               <FilterMenu
@@ -139,11 +143,13 @@ function Recipe({ slug }: { slug?: string }) {
         </aside>
         <article>
           <small>
-            {c.base} · {c.abv}% · {c.glass}
+            <IngredientName name={c.base} /> · {c.abv}% · {c.glass}
           </small>
           <h1>{c.ko}</h1>
           <i>{c.en}</i>
-          <p>{c.note}</p>
+          <p>
+            <IngredientText>{c.note}</IngredientText>
+          </p>
           <h2>재료</h2>
           <Rail label="계량" className="wl-measure">
             <button disabled={n === 1} aria-label="한 잔 줄이기" onClick={() => setN(n - 1)}>
@@ -168,7 +174,9 @@ function Recipe({ slug }: { slug?: string }) {
           <dl>
             {c.ingredients.map((i) => (
               <div key={i.name}>
-                <dt>{i.name}</dt>
+                <dt>
+                  <IngredientName name={i.name} />
+                </dt>
                 <dd>
                   {i.ml !== undefined ? i.ml * n + ' ml' : (n > 1 ? '잔마다 ' : '') + i.amount}
                 </dd>
@@ -178,7 +186,9 @@ function Recipe({ slug }: { slug?: string }) {
           <h2>만드는 법</h2>
           <ol>
             {c.steps.map((s) => (
-              <li key={s.text}>{s.text}</li>
+              <li key={s.text}>
+                <IngredientText>{s.text}</IngredientText>
+              </li>
             ))}
           </ol>
           <h2>맛</h2>
@@ -226,14 +236,24 @@ export function Recommend() {
             {photo && <img className="wl-thumb" src={photo} alt="선택한 사진" />}
             <p>시연용으로 준비된 한 잔을 보여줘요.</p>
           </div>
-          {mode !== '사진' && (
-            <div className="wl-options wl-enter" key={`options-${mode}`}>
-              {(mode === '내 재료' ? ME.bar : ['상쾌한', '쌉쌀한', '가볍게']).map((v) => (
+          {mode === '내 재료' && (
+            <div className="wl-options wl-enter">
+              {ME.bar.map((v) => (
                 <button
                   key={v}
-                  aria-pressed={(mode === '내 재료' ? ingredient : mood) === v}
-                  onClick={() => (mode === '내 재료' ? setIngredient(v) : setMood(v))}
+                  type="button"
+                  aria-pressed={ingredient === v}
+                  onClick={() => setIngredient(v)}
                 >
+                  {v}
+                </button>
+              ))}
+            </div>
+          )}
+          {mode === '분위기' && (
+            <div className="wl-options wl-enter" key={`options-${mode}`}>
+              {['상쾌한', '쌉쌀한', '가볍게'].map((v) => (
+                <button key={v} type="button" aria-pressed={mood === v} onClick={() => setMood(v)}>
                   {v}
                 </button>
               ))}
@@ -244,7 +264,7 @@ export function Recommend() {
           <div key={mode + (result?.slug ?? '')} className="wl-result wl-enter">
             {result ? (
               <>
-                <DrinkLink c={result} />
+                <DrinkLink c={result} explainBase={mode !== '내 재료'} />
                 <Picture c={result} />
               </>
             ) : (

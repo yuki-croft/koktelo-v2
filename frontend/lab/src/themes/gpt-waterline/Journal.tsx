@@ -1,13 +1,25 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { Glass } from '@ds/glass/Glass'
-import { Eye, Heart, PenLine } from 'lucide-react'
+import { ArrowUpRight, Eye, Heart, PenLine } from 'lucide-react'
 import { BOARDS, COMMENTS, POSTS, ME, findPost } from '../../data/community'
 import { findCocktail } from '../../data/cocktails'
 import { Screen } from '../../site/kit'
 import { ChoiceRail, DrinkLink, FilePhoto, Picture } from './kit'
 import { FilterMenu } from './FilterMenu'
 import { useLibrary } from './library'
+import { IngredientName, IngredientText } from './IngredientGuide'
+
+function PostHeading({ id, title }: { id: number; title: string }) {
+  return (
+    <h2 className="wl-post-heading">
+      <IngredientText>{title}</IngredientText>
+      <Link className="wl-stretched-link" to={`/community/posts/${id}`} aria-label={title}>
+        <ArrowUpRight size={16} aria-hidden />
+      </Link>
+    </h2>
+  )
+}
 
 export function Community() {
   const [board, setBoard] = useState('전체')
@@ -30,24 +42,26 @@ export function Community() {
             onChange={setBoard}
           />
           {lead && (
-            <Link key={board} className="wl-story wl-enter" to={'/community/posts/' + lead.id}>
+            <div key={board} className="wl-story wl-linked-card wl-enter">
               <Picture c={findCocktail(lead.cocktail)} />
               <small>
                 {lead.board} · {lead.author}
               </small>
-              <h2>{lead.title}</h2>
-            </Link>
+              <PostHeading id={lead.id} title={lead.title} />
+            </div>
           )}
         </div>
         <section key={board} className="wl-enter">
           {rest.map((p) => (
-            <Link key={p.id} className="wl-entry" to={'/community/posts/' + p.id}>
+            <div key={p.id} className="wl-entry wl-linked-card">
               <small>
                 {p.board} · {p.ago}
               </small>
-              <h2>{p.title}</h2>
-              <p>{p.excerpt}</p>
-            </Link>
+              <PostHeading id={p.id} title={p.title} />
+              <p>
+                <IngredientText>{p.excerpt}</IngredientText>
+              </p>
+            </div>
           ))}
         </section>
       </div>
@@ -89,22 +103,26 @@ function Article({ id }: { id?: string }) {
           <small>
             {p.board} · {p.author} · {p.ago}
           </small>
-          <h1>{p.title}</h1>
+          <h1>
+            <IngredientText>{p.title}</IngredientText>
+          </h1>
           {p.body.map((t) => (
-            <p key={t}>{t}</p>
+            <p key={t}>
+              <IngredientText>{t}</IngredientText>
+            </p>
           ))}
           <small aria-live="polite">좋아요 {p.likes + Number(liked)}</small>
           <h2>댓글</h2>
           {(p.id === 1 ? COMMENTS : []).map((r) => (
             <p className="wl-comment" key={r.author}>
               <strong>{r.author}</strong>
-              {r.text}
+              <IngredientText>{r.text}</IngredientText>
             </p>
           ))}
           {comments.map((t, i) => (
             <p key={i} className="wl-comment">
               <strong>나</strong>
-              {t}
+              <IngredientText>{t}</IngredientText>
             </p>
           ))}
           <form
@@ -149,7 +167,9 @@ export function Write() {
       <div className="wl-desk">
         <aside>
           <small>바 저널</small>
-          <h2>{title || '새 기록'}</h2>
+          <h2>
+            <IngredientText>{title || '새 기록'}</IngredientText>
+          </h2>
           <p>
             {board} · {ME.name}
           </p>
@@ -210,10 +230,18 @@ export function Write() {
         {preview && (
           <article className="wl-proof wl-enter">
             <small>미리보기 · {board}</small>
-            <h2>{title || '제목 없음'}</h2>
+            <h2>
+              <IngredientText>{title || '제목 없음'}</IngredientText>
+            </h2>
             {photo && <img src={photo} alt="첨부 사진" />}
-            <p>{body || '작성한 내용이 여기에 표시돼요.'}</p>
-            {board === '레시피' && ingredients && <p>{ingredients}</p>}
+            <p>
+              <IngredientText>{body || '작성한 내용이 여기에 표시돼요.'}</IngredientText>
+            </p>
+            {board === '레시피' && ingredients && (
+              <p>
+                <IngredientText>{ingredients}</IngredientText>
+              </p>
+            )}
           </article>
         )}
       </div>
@@ -255,7 +283,9 @@ export function Me() {
           <h2>보유 재료</h2>
           <ul className="wl-pantry">
             {ME.bar.map((i) => (
-              <li key={i}>{i}</li>
+              <li key={i}>
+                <IngredientName name={i} />
+              </li>
             ))}
           </ul>
           <Link className="wl-link-action" to="/recommend">

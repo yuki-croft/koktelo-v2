@@ -7,6 +7,7 @@ import { NAV, activeNav } from '../../site/nav'
 import { ME } from '../../data/community'
 import type { Cocktail } from '../../data/cocktails'
 import { WaterlineNav, type ChoiceAppearance } from './WaterlineNav'
+import { IngredientGuide, IngredientName } from './IngredientGuide'
 
 const headerScroll = { hideFromTop: 176, hideAfter: 144, revealAfter: 32, alwaysVisibleAt: 24 }
 
@@ -110,7 +111,7 @@ export function Shore({ children }: { children: ReactNode }) {
               ) + 'px'
           }}
         >
-          {children}
+          <IngredientGuide>{children}</IngredientGuide>
         </main>
       </div>
     </Library.Provider>
@@ -189,18 +190,18 @@ export function Picture({ c, children }: { c: Cocktail; children?: ReactNode }) 
     </div>
   )
 }
-export function DrinkLink({ c }: { c: Cocktail }) {
+export function DrinkLink({ c, explainBase = true }: { c: Cocktail; explainBase?: boolean }) {
   return (
-    <Link className="wl-row" to={'/cocktails/' + c.slug}>
+    <div className="wl-row wl-linked-card">
       <img src={c.photo} alt="" loading="lazy" />
-      <span>
+      <Link className="wl-stretched-link" to={'/cocktails/' + c.slug}>
         <strong>{c.ko}</strong>
         <small>{c.en}</small>
+      </Link>
+      <span className="wl-row-meta">
+        {explainBase ? <IngredientName name={c.base} /> : c.base} · {c.abv}% ↗
       </span>
-      <span>
-        {c.base} · {c.abv}% ↗
-      </span>
-    </Link>
+    </div>
   )
 }
 export function FilePhoto({ onFile }: { onFile: (url: string) => void }) {

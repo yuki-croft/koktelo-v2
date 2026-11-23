@@ -11,6 +11,7 @@ import { Community, Post, Write, Me, Login } from './Journal'
 import './theme.css'
 import './controls.css'
 import './navigation.css'
+import './ingredients.css'
 const layout: SiteLayout = {
   cocktails: 'index',
   recommend: 'split',

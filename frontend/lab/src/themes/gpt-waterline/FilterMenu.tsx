@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useContext,
   useEffect,
   useId,
   useLayoutEffect,
@@ -10,6 +11,7 @@ import {
 import { Check, ChevronDown } from 'lucide-react'
 import { Glass } from '@ds/glass/Glass'
 import { GlassLens } from '@ds/glass/GlassLens'
+import { IngredientGuideContext, ingredientNote } from './ingredients'
 
 const menuOptics = { bezel: 14, scale: 24 }
 
@@ -20,6 +22,7 @@ export function FilterMenu({
   options,
   onChange,
   onOpenChange,
+  explainIngredients = false,
   refract = true,
 }: {
   label: string
@@ -27,9 +30,11 @@ export function FilterMenu({
   options: readonly string[]
   onChange: (value: string) => void
   onOpenChange?: (open: boolean) => void
+  explainIngredients?: boolean
   refract?: boolean
 }) {
   const id = useId()
+  const explain = useContext(IngredientGuideContext)
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const surface = useRef<HTMLDivElement>(null)
@@ -209,6 +214,7 @@ export function FilterMenu({
                 onClick={() => {
                   onChange(item)
                   close()
+                  if (explainIngredients && ingredientNote(item)) explain(item)
                 }}
               >
                 <span className="wl-menu-label">{item}</span>
