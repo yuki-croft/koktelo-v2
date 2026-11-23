@@ -61,7 +61,7 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 124px)) minmax(0, 1fr);
     align-items: center;
-    gap: 8px;
+    gap: 14px;
   }
   .wl-catalog-filters .wl-list,
   .wl-site .wl-catalog-filters .wl-list-trigger {
@@ -157,7 +157,7 @@
 
   .wl-journal .wl-list {
     --wl-board-radius: 15px;
-    width: min(100%, 260px);
+    width: min(260px, calc(100% / 1.2));
   }
   .wl-site .wl-journal .wl-list-trigger {
     width: 100%;
@@ -205,6 +205,7 @@
   @media (max-width: 420px) {
     .wl-catalog-filters {
       grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+      column-gap: 18px;
     }
     .wl-site .wl-catalog-filters .wl-list-trigger {
       gap: 5px;

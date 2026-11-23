@@ -33,7 +33,7 @@ export function FilterMenu({
     const height = Math.max(44, Math.min(desired, openAbove ? upper : below))
     const viewportWidth = document.documentElement.clientWidth
     const margin = 12
-    const width = Math.min(viewportWidth - margin * 2, Math.max(box.width + 12, 120))
+    const width = Math.min(viewportWidth - margin * 2, box.width * 1.2)
     const centeredLeft = box.left + (box.width - width) / 2
     const left = Math.max(margin, Math.min(centeredLeft, viewportWidth - margin - width))
     root.current?.style.setProperty('--wl-menu-height', `${Math.floor(height)}px`)
