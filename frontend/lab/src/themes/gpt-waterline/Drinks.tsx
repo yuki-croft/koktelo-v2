@@ -1,0 +1,248 @@
+import { useState } from 'react'
+import { Link, useParams } from 'react-router'
+import { ArrowRight, Bookmark, Search } from 'lucide-react'
+import { Glass } from '@ds/glass/Glass'
+import { COCKTAILS, BASES, findCocktail } from '../../data/cocktails'
+import { ME } from '../../data/community'
+import { Screen, TasteMeter } from '../../site/kit'
+import { DrinkLink, FilePhoto, Picture, Rail } from './kit'
+import { useLibrary } from './library'
+const picks = ['daiquiri', 'aperol-spritz', 'espresso-martini'].map(findCocktail)
+export function Home() {
+  const [pick, setPick] = useState(0)
+  const c = picks[pick]!
+  return (
+    <Screen name="home">
+      <div className="wl-cover">
+        <div className="wl-lead">
+          <small>
+            {c.place} · {c.era}
+          </small>
+          <h1>{c.ko}</h1>
+          <i>{c.en}</i>
+          <p>{c.note}</p>
+          <Link className="wl-action" to={'/cocktails/' + c.slug}>
+            레시피 보기 <ArrowRight size={17} />
+          </Link>
+        </div>
+        <Picture c={c}>
+          <div className="wl-float">
+            <Rail label="오늘의 한 잔">
+              {picks.map((x, i) => (
+                <button key={x.slug} aria-pressed={pick === i} onClick={() => setPick(i)}>
+                  {x.ko}
+                </button>
+              ))}
+            </Rail>
+          </div>
+        </Picture>
+      </div>
+      <div className="wl-sectionhead">
+        <h2>칵테일 도감</h2>
+        <Link to="/cocktails">전체 보기 ↗</Link>
+      </div>
+      <div className="wl-strip">
+        {COCKTAILS.slice(0, 3).map((x) => (
+          <DrinkLink key={x.slug} c={x} />
+        ))}
+      </div>
+    </Screen>
+  )
+}
+export function Catalog() {
+  const [q, setQ] = useState(''),
+    [base, setBase] = useState(''),
+    [sort, setSort] = useState('인기')
+  const all = COCKTAILS.filter(
+    (c) =>
+      (!base || base === c.base) && (c.ko + c.en).toLowerCase().includes(q.trim().toLowerCase()),
+  ).sort((a, b) =>
+    sort === '인기'
+      ? b.reviews - a.reviews
+      : sort === '이름'
+        ? a.ko.localeCompare(b.ko)
+        : b.abv - a.abv,
+  )
+  return (
+    <Screen name="cocktails">
+      <h1>칵테일 도감</h1>
+      <div className="wl-catalog">
+        <aside>
+          <Picture c={all[0] ?? picks[0]!} />
+          <Rail label="도감 검색">
+            <Search size={18} />
+            <input
+              type="search"
+              aria-label="칵테일 이름 검색"
+              placeholder="이름으로 찾기"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
+          </Rail>
+        </aside>
+        <section>
+          <div className="wl-sectionhead">
+            <span role="status">{all.length}잔</span>
+            <label>
+              기주{' '}
+              <select value={base} onChange={(e) => setBase(e.target.value)}>
+                <option value="">전체</option>
+                {BASES.map((b) => (
+                  <option key={b}>{b}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              정렬{' '}
+              <select value={sort} onChange={(e) => setSort(e.target.value)}>
+                {['인기', '도수', '이름'].map((s) => (
+                  <option key={s}>{s}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          {all.map((c) => (
+            <DrinkLink key={c.slug} c={c} />
+          ))}
+          {!all.length && <p>일치하는 잔이 없어요. 이름이나 기주를 바꿔 보세요.</p>}
+        </section>
+      </div>
+    </Screen>
+  )
+}
+export function Detail() {
+  const { slug } = useParams()
+  return <Recipe key={slug} slug={slug} />
+}
+function Recipe({ slug }: { slug?: string }) {
+  const c = findCocktail(slug)
+  const [n, setN] = useState(1)
+  const { saved, toggle } = useLibrary()
+  return (
+    <Screen name="detail">
+      <div className="wl-detail">
+        <aside>
+          <Picture c={c}>
+            <Glass
+              as="button"
+              variant="control"
+              className="wl-bookmark"
+              aria-label="즐겨찾기"
+              aria-pressed={saved.includes(c.slug)}
+              onClick={() => toggle(c.slug)}
+            >
+              <Bookmark fill={saved.includes(c.slug) ? 'currentColor' : 'none'} />
+            </Glass>
+          </Picture>
+        </aside>
+        <article>
+          <small>
+            {c.base} · {c.abv}% · {c.glass}
+          </small>
+          <h1>{c.ko}</h1>
+          <i>{c.en}</i>
+          <p>{c.note}</p>
+          <h2>재료</h2>
+          <Rail label="계량">
+            <button disabled={n === 1} aria-label="한 잔 줄이기" onClick={() => setN(n - 1)}>
+              −
+            </button>
+            <output aria-live="polite">
+              {n}잔 · {n * c.ml} ml
+            </output>
+            <button disabled={n === 4} aria-label="한 잔 늘리기" onClick={() => setN(n + 1)}>
+              ＋
+            </button>
+          </Rail>
+          <dl>
+            {c.ingredients.map((i) => (
+              <div key={i.name}>
+                <dt>{i.name}</dt>
+                <dd>
+                  {i.ml !== undefined ? i.ml * n + ' ml' : (n > 1 ? '잔마다 ' : '') + i.amount}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <h2>만드는 법</h2>
+          <ol>
+            {c.steps.map((s) => (
+              <li key={s.text}>{s.text}</li>
+            ))}
+          </ol>
+          <h2>맛</h2>
+          <TasteMeter cocktail={c} />
+        </article>
+      </div>
+    </Screen>
+  )
+}
+export function Recommend() {
+  const [mode, setMode] = useState('내 재료'),
+    [ingredient, setIngredient] = useState(ME.bar[0]!),
+    [mood, setMood] = useState('상쾌한'),
+    [photo, setPhoto] = useState('')
+  const list = COCKTAILS.filter((c) =>
+    mode === '내 재료'
+      ? c.ingredients.some((i) => i.name === ingredient)
+      : mode === '분위기'
+        ? c.moods.includes(mood)
+        : true,
+  )
+  const result = mode === '사진' ? (photo ? picks[1] : undefined) : list[0]
+  return (
+    <Screen name="recommend">
+      <h1>한 잔 찾기</h1>
+      <div className="wl-match">
+        <section>
+          <Rail label="추천 방법">
+            {['내 재료', '분위기', '사진'].map((m) => (
+              <button key={m} aria-pressed={mode === m} onClick={() => setMode(m)}>
+                {m}
+              </button>
+            ))}
+          </Rail>
+          <h2>
+            {mode === '내 재료'
+              ? '어떤 재료가 있나요?'
+              : mode === '분위기'
+                ? '어떤 맛이 끌리나요?'
+                : '사진으로 찾아보기'}
+          </h2>
+          <div hidden={mode !== '사진'}>
+            <FilePhoto onFile={setPhoto} />
+            {photo && <img className="wl-thumb" src={photo} alt="선택한 사진" />}
+            <p>시연용으로 준비된 한 잔을 보여줘요.</p>
+          </div>
+          {mode !== '사진' && (
+            <div className="wl-options">
+              {(mode === '내 재료' ? ME.bar : ['상쾌한', '쌉쌀한', '가볍게']).map((v) => (
+                <button
+                  key={v}
+                  aria-pressed={(mode === '내 재료' ? ingredient : mood) === v}
+                  onClick={() => (mode === '내 재료' ? setIngredient(v) : setMood(v))}
+                >
+                  {v}
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+        <section aria-live="polite">
+          {result ? (
+            <>
+              <Picture c={result} />
+              <DrinkLink c={result} />
+            </>
+          ) : (
+            <p>
+              {mode === '사진'
+                ? '사진을 고르면 결과가 여기에 나타나요.'
+                : '이 분위기에 맞는 잔이 없어요.'}
+            </p>
+          )}
+        </section>
+      </div>
+    </Screen>
+  )
+}

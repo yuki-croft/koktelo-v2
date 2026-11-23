@@ -1,0 +1,288 @@
+import { useState } from 'react'
+import { Link, useParams } from 'react-router'
+import { Glass } from '@ds/glass/Glass'
+import { Heart } from 'lucide-react'
+import { BOARDS, COMMENTS, POSTS, ME, findPost } from '../../data/community'
+import { findCocktail } from '../../data/cocktails'
+import { Screen } from '../../site/kit'
+import { DrinkLink, FilePhoto, Picture, Rail } from './kit'
+import { useLibrary } from './library'
+
+export function Community() {
+  const [board, setBoard] = useState('전체')
+  const entries = POSTS.filter((p) => board === '전체' || p.board === board)
+  const [lead, ...rest] = entries
+  return (
+    <Screen name="community">
+      <div className="wl-sectionhead">
+        <h1>바 저널</h1>
+        <Link className="wl-action" to="/community/write">
+          글쓰기 ↗
+        </Link>
+      </div>
+      <div className="wl-journal">
+        <div>
+          <Rail label="게시판">
+            <select
+              aria-label="게시판 선택"
+              value={board}
+              onChange={(e) => setBoard(e.target.value)}
+            >
+              {['전체', ...BOARDS].map((b) => (
+                <option key={b}>{b}</option>
+              ))}
+            </select>
+          </Rail>
+          {lead && (
+            <Link className="wl-story" to={'/community/posts/' + lead.id}>
+              <Picture c={findCocktail(lead.cocktail)} />
+              <small>
+                {lead.board} · {lead.author}
+              </small>
+              <h2>{lead.title}</h2>
+            </Link>
+          )}
+        </div>
+        <section>
+          {rest.map((p) => (
+            <Link key={p.id} className="wl-entry" to={'/community/posts/' + p.id}>
+              <small>
+                {p.board} · {p.ago}
+              </small>
+              <h2>{p.title}</h2>
+              <p>{p.excerpt}</p>
+            </Link>
+          ))}
+        </section>
+      </div>
+    </Screen>
+  )
+}
+export function Post() {
+  const { id } = useParams()
+  return <Article key={id} id={id} />
+}
+function Article({ id }: { id?: string }) {
+  const p = findPost(id),
+    c = findCocktail(p.cocktail)
+  const [liked, setLiked] = useState(false),
+    [text, setText] = useState(''),
+    [comments, setComments] = useState<string[]>([])
+  return (
+    <Screen name="post">
+      <Link to="/community">← 바 저널</Link>
+      <div className="wl-detail">
+        <aside>
+          <Picture c={c}>
+            <Glass
+              as="button"
+              variant="control"
+              className="wl-bookmark"
+              aria-label="좋아요"
+              aria-pressed={liked}
+              onClick={() => setLiked(!liked)}
+            >
+              <Heart fill={liked ? 'currentColor' : 'none'} />
+            </Glass>
+          </Picture>
+          <DrinkLink c={c} />
+        </aside>
+        <article>
+          <small>
+            {p.board} · {p.author} · {p.ago}
+          </small>
+          <h1>{p.title}</h1>
+          {p.body.map((t) => (
+            <p key={t}>{t}</p>
+          ))}
+          <small aria-live="polite">좋아요 {p.likes + Number(liked)}</small>
+          <h2>댓글</h2>
+          {(p.id === 1 ? COMMENTS : []).map((r) => (
+            <p className="wl-comment" key={r.author}>
+              <strong>{r.author}</strong>
+              {r.text}
+            </p>
+          ))}
+          {comments.map((t, i) => (
+            <p key={i} className="wl-comment">
+              <strong>나</strong>
+              {t}
+            </p>
+          ))}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (text.trim()) {
+                setComments([...comments, text.trim()])
+                setText('')
+              }
+            }}
+          >
+            <label>
+              시연 댓글
+              <input required value={text} onChange={(e) => setText(e.target.value)} />
+            </label>
+            <button className="wl-action">추가</button>
+          </form>
+        </article>
+      </div>
+    </Screen>
+  )
+}
+export function Write() {
+  const [preview, setPreview] = useState(false),
+    [title, setTitle] = useState(''),
+    [body, setBody] = useState(''),
+    [board, setBoard] = useState('레시피'),
+    [photo, setPhoto] = useState(''),
+    [ingredients, setIngredients] = useState(''),
+    [done, setDone] = useState(false)
+  return (
+    <Screen name="write">
+      <div className="wl-sectionhead">
+        <h1>글쓰기</h1>
+        <Link to="/community">저널로 ↗</Link>
+      </div>
+      <div className="wl-desk">
+        <aside>
+          <small>바 저널</small>
+          <h2>{title || '새 기록'}</h2>
+          <p>
+            {board} · {ME.name}
+          </p>
+          <Rail label="편집 모드">
+            {['작성', '미리보기'].map((m, i) => (
+              <button
+                key={m}
+                aria-pressed={preview === Boolean(i)}
+                onClick={() => setPreview(Boolean(i))}
+              >
+                {m}
+              </button>
+            ))}
+          </Rail>
+        </aside>
+        <form
+          hidden={preview}
+          onChange={() => setDone(false)}
+          onSubmit={(e) => {
+            e.preventDefault()
+            setDone(true)
+          }}
+        >
+          <label>
+            게시판
+            <select value={board} onChange={(e) => setBoard(e.target.value)}>
+              {BOARDS.filter((x) => x !== '칼럼').map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            제목
+            <input required value={title} onChange={(e) => setTitle(e.target.value)} />
+          </label>
+          <label>
+            본문
+            <textarea rows={5} required value={body} onChange={(e) => setBody(e.target.value)} />
+          </label>
+          {board === '레시피' && (
+            <label>
+              재료와 분량
+              <textarea
+                rows={2}
+                value={ingredients}
+                onChange={(e) => setIngredients(e.target.value)}
+              />
+            </label>
+          )}
+          <FilePhoto onFile={setPhoto} />
+          <button className="wl-action">등록 시연</button>
+          <p role="status">{done ? '등록 화면을 확인했어요. 글은 공개되지 않아요.' : ''}</p>
+        </form>
+        {preview && (
+          <article className="wl-proof">
+            <small>미리보기 · {board}</small>
+            <h2>{title || '제목 없음'}</h2>
+            {photo && <img src={photo} alt="첨부 사진" />}
+            <p>{body || '작성한 내용이 여기에 표시돼요.'}</p>
+            {board === '레시피' && ingredients && <p>{ingredients}</p>}
+          </article>
+        )}
+      </div>
+    </Screen>
+  )
+}
+export function Me() {
+  const { saved } = useLibrary()
+  const [tab, setTab] = useState('저장한 잔')
+  return (
+    <Screen name="me">
+      <div className="wl-profile">
+        <small>내 바 · {ME.since}부터</small>
+        <h1>{ME.name}</h1>
+        <Rail label="내 바 보기">
+          {['저장한 잔', '보유 재료'].map((m) => (
+            <button key={m} aria-pressed={tab === m} onClick={() => setTab(m)}>
+              {m}
+            </button>
+          ))}
+        </Rail>
+      </div>
+      {tab === '저장한 잔' ? (
+        <section>
+          <h2>저장한 잔 {saved.length}</h2>
+          <div className="wl-shelf">
+            {saved.map((s) => (
+              <DrinkLink key={s} c={findCocktail(s)} />
+            ))}
+          </div>
+          {!saved.length && <Link to="/cocktails">도감에서 잔 고르기 ↗</Link>}
+        </section>
+      ) : (
+        <section>
+          <h2>보유 재료</h2>
+          <ul className="wl-pantry">
+            {ME.bar.map((i) => (
+              <li key={i}>{i}</li>
+            ))}
+          </ul>
+          <Link to="/recommend">이 재료로 찾기 ↗</Link>
+        </section>
+      )}
+      <Link to="/design">디자인 설정 ↗</Link>
+    </Screen>
+  )
+}
+export function Login() {
+  const [sent, setSent] = useState(false)
+  return (
+    <Screen name="login">
+      <div className="wl-login">
+        <Picture c={findCocktail('dry-martini')} />
+        <Glass variant="sheet" className="wl-sign">
+          <h1>로그인</h1>
+          <p>디자인 시연에는 예시 계정을 사용해요.</p>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              setSent(true)
+            }}
+          >
+            <label>
+              이메일
+              <input type="email" defaultValue="guest@example.com" required autoComplete="off" />
+            </label>
+            <label>
+              비밀번호
+              <input type="password" required defaultValue="sampleonly" autoComplete="off" />
+            </label>
+            <button className="wl-action">로그인 시연</button>
+          </form>
+          <div role="status">{sent && <Link to="/me">시연 프로필 열기 ↗</Link>}</div>
+          <Link to="/">둘러보기</Link>
+        </Glass>
+      </div>
+    </Screen>
+  )
+}
