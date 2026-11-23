@@ -174,6 +174,7 @@ export function Write() {
             label="게시판"
             value={board}
             options={BOARDS.filter((x) => x !== '칼럼')}
+            refract={false}
             onChange={(v) => {
               setBoard(v)
               setDone(false)

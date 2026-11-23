@@ -61,7 +61,7 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 124px)) minmax(0, 1fr);
     align-items: center;
-    gap: 14px;
+    gap: 26px;
   }
   .wl-catalog-filters .wl-list,
   .wl-site .wl-catalog-filters .wl-list-trigger {
@@ -205,11 +205,11 @@
   @media (max-width: 420px) {
     .wl-catalog-filters {
       grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
-      column-gap: 18px;
+      column-gap: 22px;
     }
     .wl-site .wl-catalog-filters .wl-list-trigger {
       gap: 5px;
-      padding-inline: 8px;
+      padding-inline: 6px;
     }
   }
 }
