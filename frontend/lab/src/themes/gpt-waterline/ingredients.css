@@ -3,8 +3,7 @@
     position: relative;
     z-index: 1;
     font: inherit;
-    text-decoration: underline dotted;
-    text-underline-offset: 0.2em;
+    text-decoration: none;
     min-height: 0;
     padding: 0;
     border: 0;
@@ -13,9 +12,24 @@
     box-shadow: none;
     text-align: inherit;
   }
-  .wl-site button.wl-ingredient-name:hover {
+  .wl-ingredient-mark {
+    display: inline-block;
+    width: clamp(10px, 0.72em, 14px);
+    height: auto;
+    margin-inline-start: 0.25em;
+    vertical-align: 0.17em;
+    color: color-mix(in srgb, var(--wl-ink) 62%, var(--wl-paper));
+    stroke-width: 1.6;
+    transition: color 170ms var(--wl-curve);
+  }
+  .wl-site button.wl-ingredient-name[data-inline] {
+    color: color-mix(in srgb, var(--wl-ink) 58%, var(--kt-color-official));
+  }
+  .wl-site button.wl-ingredient-name:is(:hover, :focus-visible) {
     color: var(--kt-color-official);
-    text-decoration-style: solid;
+  }
+  .wl-site button.wl-ingredient-name:is(:hover, :focus-visible) .wl-ingredient-mark {
+    color: currentColor;
   }
   .wl-site .wl-detail dt .wl-ingredient-name {
     min-height: 32px;

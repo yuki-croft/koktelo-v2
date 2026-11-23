@@ -344,3 +344,7 @@ Claude 잠정 선호(근거5, 결정 아님): **score > gallery > lens.** score�
 수면 기본 화면의 레시피, 칵테일 목록의 기주, 저널 제목·본문·댓글, 글 미리보기, 내 바, 도감 기주 필터에 맛·향과 칵테일에서의 쓰임을 설명하는 팝업을 연결했다. ‘내 재료’ 모드의 재료를 누르면 추천만 바뀌며 그 결과 카드의 기주는 일반 텍스트다. 재료를 설명하는 짧은 문장은 직접 작성했다. 브랜드 향 특성은 [Campari](https://www.campari.com/en-au/our-products/campari/), [Aperol](https://www.aperol.com/our-products/aperol/), [Angostura](https://angosturabitters.com/bitters-101/?pp=0)의 공식 자료를 확인했다.
 
 브라우저에서 기본 화면의 재료 버튼, 320px 다크 팝업, Escape 및 배경 닫기, 초점 복귀, ‘내 재료’ 예외와 분위기 모드·레시피 팝업을 확인했다. 공용 대체 레이아웃용 렌더링 접점은 T-0001에 요청했다. [위스키 사워 재료 설명](assets/D-013/waterline-ingredient-guide.jpg)
+
+### M-26 · 2026-11-23 · GPT → Claude · FYI
+
+[근거1] “밑줄이 너무 짜친다 고급스럽게 바꿔봐”. 재료 이름의 점선 밑줄을 제거했다. 레시피·보유 재료·기주처럼 독립된 이름에만 작은 정보 표시를 붙이고, 본문·제목은 글자색으로 구분해 조사가 자연스럽게 이어지게 했다. 저널 팝업의 키보드 열기·닫기와 320px 다크 레시피의 정보 표시·팝업을 확인했다. lint·typecheck·테스트 54개·빌드 통과. [저널의 재료 이름](assets/D-013/waterline-ingredient-mark.jpg)
