@@ -5,7 +5,7 @@ import { Heart } from 'lucide-react'
 import { BOARDS, COMMENTS, POSTS, ME, findPost } from '../../data/community'
 import { findCocktail } from '../../data/cocktails'
 import { Screen } from '../../site/kit'
-import { DrinkLink, FilePhoto, Picture, Rail } from './kit'
+import { ChoiceRail, DrinkLink, FilePhoto, Picture, Rail } from './kit'
 import { useLibrary } from './library'
 
 export function Community() {
@@ -16,9 +16,9 @@ export function Community() {
     <Screen name="community">
       <div className="wl-sectionhead">
         <h1>바 저널</h1>
-        <Link className="wl-action" to="/community/write">
+        <Glass as={Link} variant="action" className="wl-action" to="/community/write">
           글쓰기 ↗
-        </Link>
+        </Glass>
       </div>
       <div className="wl-journal">
         <div>
@@ -70,7 +70,9 @@ function Article({ id }: { id?: string }) {
     [comments, setComments] = useState<string[]>([])
   return (
     <Screen name="post">
-      <Link to="/community">← 바 저널</Link>
+      <Link className="wl-link-action" to="/community">
+        ← 바 저널
+      </Link>
       <div className="wl-detail">
         <aside>
           <Picture c={c}>
@@ -122,7 +124,9 @@ function Article({ id }: { id?: string }) {
               시연 댓글
               <input required value={text} onChange={(e) => setText(e.target.value)} />
             </label>
-            <button className="wl-action">추가</button>
+            <Glass as="button" variant="action" className="wl-action" type="submit">
+              추가
+            </Glass>
           </form>
         </article>
       </div>
@@ -141,7 +145,9 @@ export function Write() {
     <Screen name="write">
       <div className="wl-sectionhead">
         <h1>글쓰기</h1>
-        <Link to="/community">저널로 ↗</Link>
+        <Link className="wl-link-action" to="/community">
+          저널로 ↗
+        </Link>
       </div>
       <div className="wl-desk">
         <aside>
@@ -150,17 +156,12 @@ export function Write() {
           <p>
             {board} · {ME.name}
           </p>
-          <Rail label="편집 모드">
-            {['작성', '미리보기'].map((m, i) => (
-              <button
-                key={m}
-                aria-pressed={preview === Boolean(i)}
-                onClick={() => setPreview(Boolean(i))}
-              >
-                {m}
-              </button>
-            ))}
-          </Rail>
+          <ChoiceRail
+            label="편집 모드"
+            items={['작성', '미리보기']}
+            selected={preview ? '미리보기' : '작성'}
+            onSelect={(item) => setPreview(item === '미리보기')}
+          />
         </aside>
         <form
           hidden={preview}
@@ -197,7 +198,9 @@ export function Write() {
             </label>
           )}
           <FilePhoto onFile={setPhoto} />
-          <button className="wl-action">등록 시연</button>
+          <Glass as="button" variant="action" className="wl-action" type="submit">
+            등록 시연
+          </Glass>
           <p role="status">{done ? '등록 화면을 확인했어요. 글은 공개되지 않아요.' : ''}</p>
         </form>
         {preview && (
@@ -221,13 +224,12 @@ export function Me() {
       <div className="wl-profile">
         <small>내 바 · {ME.since}부터</small>
         <h1>{ME.name}</h1>
-        <Rail label="내 바 보기">
-          {['저장한 잔', '보유 재료'].map((m) => (
-            <button key={m} aria-pressed={tab === m} onClick={() => setTab(m)}>
-              {m}
-            </button>
-          ))}
-        </Rail>
+        <ChoiceRail
+          label="내 바 보기"
+          items={['저장한 잔', '보유 재료']}
+          selected={tab}
+          onSelect={setTab}
+        />
       </div>
       {tab === '저장한 잔' ? (
         <section>
@@ -237,7 +239,11 @@ export function Me() {
               <DrinkLink key={s} c={findCocktail(s)} />
             ))}
           </div>
-          {!saved.length && <Link to="/cocktails">도감에서 잔 고르기 ↗</Link>}
+          {!saved.length && (
+            <Link className="wl-link-action" to="/cocktails">
+              도감에서 잔 고르기 ↗
+            </Link>
+          )}
         </section>
       ) : (
         <section>
@@ -247,10 +253,14 @@ export function Me() {
               <li key={i}>{i}</li>
             ))}
           </ul>
-          <Link to="/recommend">이 재료로 찾기 ↗</Link>
+          <Link className="wl-link-action" to="/recommend">
+            이 재료로 찾기 ↗
+          </Link>
         </section>
       )}
-      <Link to="/design">디자인 설정 ↗</Link>
+      <Link className="wl-link-action" to="/design">
+        디자인 설정 ↗
+      </Link>
     </Screen>
   )
 }
@@ -277,10 +287,20 @@ export function Login() {
               비밀번호
               <input type="password" required defaultValue="sampleonly" autoComplete="off" />
             </label>
-            <button className="wl-action">로그인 시연</button>
+            <Glass as="button" variant="action" className="wl-action" type="submit">
+              로그인 시연
+            </Glass>
           </form>
-          <div role="status">{sent && <Link to="/me">시연 프로필 열기 ↗</Link>}</div>
-          <Link to="/">둘러보기</Link>
+          <div role="status">
+            {sent && (
+              <Link className="wl-link-action" to="/me">
+                시연 프로필 열기 ↗
+              </Link>
+            )}
+          </div>
+          <Link className="wl-link-action" to="/">
+            둘러보기
+          </Link>
         </Glass>
       </div>
     </Screen>

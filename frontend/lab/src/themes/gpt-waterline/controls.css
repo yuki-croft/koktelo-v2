@@ -1,0 +1,154 @@
+:root[data-lab-theme='gpt-waterline'] {
+  --wl-rim: color-mix(in srgb, var(--kt-fixed-light) 78%, transparent);
+  --wl-edge: color-mix(in srgb, var(--wl-ink) 20%, transparent);
+  --wl-glaze: linear-gradient(
+    153deg,
+    var(--wl-rim) -75%,
+    transparent 44%,
+    color-mix(in srgb, var(--wl-water) 34%, transparent)
+  );
+  --wl-skin: color-mix(in srgb, var(--wl-paper) 28%, transparent);
+  --wl-bevel:
+    inset 0 1px 1px var(--wl-rim), inset 0 -1px 1px var(--wl-edge),
+    0 2px 6px color-mix(in srgb, var(--wl-ink) 8%, transparent);
+
+  .wl-site
+    :is(
+      button:not([data-variant]),
+      select,
+      .wl-brand,
+      .wl-account,
+      .wl-link-action,
+      .k-btn,
+      .k-more,
+      .k-back
+    ),
+  .wl-site input::file-selector-button {
+    border: 1px solid var(--wl-edge);
+    border-radius: 100px;
+    color: var(--wl-ink);
+    background: var(--wl-glaze), var(--wl-skin);
+    box-shadow: var(--wl-bevel);
+  }
+  .wl-site :is(.wl-link-action, .k-more, .k-back),
+  .wl-site input::file-selector-button {
+    padding: 6px 15px;
+    min-height: 44px;
+    font: inherit;
+    text-decoration: none;
+  }
+  .wl-link-action {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+  }
+  .wl-site option {
+    color: var(--wl-ink);
+    background: var(--wl-paper);
+  }
+  .wl-site :is(.k-segment, .k-tabs, .k-design-tour) {
+    border: 1px solid var(--wl-edge);
+    padding: 5px;
+    border-radius: 24px;
+    background: var(--wl-glaze), var(--wl-skin);
+    box-shadow: var(--wl-bevel);
+  }
+  .wl-site :is(.wl-choice, .k-segment, .k-tabs) button {
+    background: transparent;
+    box-shadow: none;
+    border: 1px solid transparent;
+  }
+  .wl-choice {
+    border-radius: 40px;
+  }
+  .wl-site
+    :is([aria-pressed='true'], [aria-selected='true'], .k-btn[data-tone='primary']):not(
+      [data-variant]
+    ) {
+    color: var(--wl-ink);
+    background: var(--wl-glaze), color-mix(in srgb, var(--wl-ice) 78%, var(--wl-paper));
+    border-color: var(--wl-edge);
+    box-shadow: var(--wl-bevel);
+    font-weight: 650;
+  }
+  .wl-site .wl-choice button[aria-current='true'] {
+    border-color: transparent;
+    box-shadow: none;
+    background: transparent;
+  }
+  .wl-site :is(.wl-nav a, .wl-choice button)[aria-current]:not([aria-current='false']) {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    font-weight: 650;
+  }
+  .wl-nav a {
+    color: var(--wl-ink);
+    text-shadow:
+      0 0 3px var(--wl-paper),
+      0 0 6px var(--wl-paper);
+  }
+  .wl-site :is(a, button, select, input):focus-visible {
+    outline: 2px solid var(--md-sys-color-primary);
+    outline-offset: 2px;
+  }
+  .wl-site button:disabled {
+    opacity: 0.55;
+  }
+}
+
+:root[data-lab-theme='gpt-waterline'][data-quality='liquid'] {
+  .wl-nav > [data-variant='dock'] {
+    --kt-glass-alpha: 34%;
+    --kt-glass-blur: 9px;
+    --kt-glass-x: var(--wl-glint-x, 34%);
+    --kt-glass-y: 0%;
+  }
+  .wl-nav::before {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    top: 1px;
+    inset-inline: 5%;
+    height: 1px;
+    z-index: 2;
+    background: radial-gradient(
+      70px 3px at var(--wl-glint-x, 34%) 50%,
+      var(--kt-fixed-light),
+      transparent
+    );
+  }
+  .wl-rail,
+  .wl-choice > [data-variant='dock'] {
+    --kt-glass-alpha: 52%;
+    --kt-glass-blur: 9px;
+  }
+  .wl-float .wl-choice > [data-variant='dock'] {
+    --kt-glass-alpha: var(--kt-glass-alpha-nav);
+  }
+  .wl-action {
+    --kt-glass-tint: var(--wl-ice);
+    --kt-glass-on: var(--wl-ink);
+    --kt-glass-alpha: 56%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wl-site :is(button:not([data-variant]), .wl-link-action, .k-btn) {
+      transition:
+        scale 160ms ease-out,
+        border-color 160ms ease-out;
+    }
+    .wl-site :is(button:not(:disabled), .wl-link-action, .k-btn):active {
+      scale: 0.96;
+    }
+  }
+  @media (hover: hover) {
+    .wl-site :is(button:not(:disabled), .wl-link-action, .k-btn, .k-more, .k-back):hover {
+      border-color: var(--md-sys-color-outline);
+    }
+  }
+}
+:root[data-lab-theme='gpt-waterline'][data-quality='lite'] {
+  --wl-glaze: linear-gradient(transparent, transparent);
+  --wl-skin: var(--wl-paper);
+  --wl-bevel: none;
+}

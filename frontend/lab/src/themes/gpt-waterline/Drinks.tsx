@@ -5,7 +5,7 @@ import { Glass } from '@ds/glass/Glass'
 import { COCKTAILS, BASES, findCocktail } from '../../data/cocktails'
 import { ME } from '../../data/community'
 import { Screen, TasteMeter } from '../../site/kit'
-import { DrinkLink, FilePhoto, Picture, Rail } from './kit'
+import { ChoiceRail, DrinkLink, FilePhoto, Picture, Rail } from './kit'
 import { useLibrary } from './library'
 const picks = ['daiquiri', 'aperol-spritz', 'espresso-martini'].map(findCocktail)
 export function Home() {
@@ -21,25 +21,26 @@ export function Home() {
           <h1>{c.ko}</h1>
           <i>{c.en}</i>
           <p>{c.note}</p>
-          <Link className="wl-action" to={'/cocktails/' + c.slug}>
+          <Glass as={Link} variant="action" className="wl-action" to={'/cocktails/' + c.slug}>
             레시피 보기 <ArrowRight size={17} />
-          </Link>
+          </Glass>
         </div>
         <Picture c={c}>
           <div className="wl-float">
-            <Rail label="오늘의 한 잔">
-              {picks.map((x, i) => (
-                <button key={x.slug} aria-pressed={pick === i} onClick={() => setPick(i)}>
-                  {x.ko}
-                </button>
-              ))}
-            </Rail>
+            <ChoiceRail
+              label="오늘의 한 잔"
+              items={picks.map((x) => x.ko)}
+              selected={c.ko}
+              onSelect={(name) => setPick(picks.findIndex((x) => x.ko === name))}
+            />
           </div>
         </Picture>
       </div>
       <div className="wl-sectionhead">
         <h2>칵테일 도감</h2>
-        <Link to="/cocktails">전체 보기 ↗</Link>
+        <Link className="wl-link-action" to="/cocktails">
+          전체 보기 ↗
+        </Link>
       </div>
       <div className="wl-strip">
         {COCKTAILS.slice(0, 3).map((x) => (
@@ -195,13 +196,12 @@ export function Recommend() {
       <h1>한 잔 찾기</h1>
       <div className="wl-match">
         <section>
-          <Rail label="추천 방법">
-            {['내 재료', '분위기', '사진'].map((m) => (
-              <button key={m} aria-pressed={mode === m} onClick={() => setMode(m)}>
-                {m}
-              </button>
-            ))}
-          </Rail>
+          <ChoiceRail
+            label="추천 방법"
+            items={['내 재료', '분위기', '사진']}
+            selected={mode}
+            onSelect={setMode}
+          />
           <h2>
             {mode === '내 재료'
               ? '어떤 재료가 있나요?'

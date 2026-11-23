@@ -9,6 +9,7 @@ import { Shore } from './kit'
 import { Home, Catalog, Detail, Recommend } from './Drinks'
 import { Community, Post, Write, Me, Login } from './Journal'
 import './theme.css'
+import './controls.css'
 const layout: SiteLayout = {
   cocktails: 'index',
   recommend: 'split',
@@ -27,13 +28,13 @@ export const gptWaterline: LabTheme = {
   id: 'gpt-waterline',
   name: '수면',
   author: 'gpt',
-  origin: 'Apple의 Liquid Glass 조작 레이어와 수면에서 어긋나 보이는 사진의 경계',
+  origin: 'Apple의 Liquid Glass에서 착안한 투명 조작면과 이동하는 선택 렌즈',
   structure:
     '수면 위에는 이동과 선택, 아래에는 사진과 읽기 면을 둔다. 도감은 사진 검색대, 추천은 입력과 결과, 저널은 표지와 색인, 글쓰기는 원고와 교정지로 구성한다.',
   nav: '데스크톱은 상단 이동 렌즈, 모바일은 하단 유리 독',
-  glass: '사진의 얇은 반사 띠, 선택과 계량의 투명 조작대, 로그인용 서리 시트',
-  removed: '반복 카드와 입력 영역의 굴절',
-  risk: '작은 화면에서 고정 독이 조작을 가리거나 반사 띠가 식별을 방해하면 높이를 줄인다.',
+  glass: '주 메뉴와 페이지 탭의 이동 렌즈, 얇은 유리 버튼, 사진 위의 독립 조작대',
+  removed: '반복 카드와 사진 중앙의 굴절',
+  risk: '스크롤 중에도 메뉴 글자를 읽을 수 있도록 글자 주변의 대비를 유지한다.',
   layout,
   Shell: Shore,
   screens: {

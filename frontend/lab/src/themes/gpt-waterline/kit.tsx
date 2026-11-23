@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Library } from './library'
 import { Link, NavLink, useLocation } from 'react-router'
 import { GlassNav } from '@ds/glass/GlassNav'
+import { LENS_FEEL } from '@ds/glass/lensMotion'
 import { Glass } from '@ds/glass/Glass'
 import { Waves, UserRound } from 'lucide-react'
 import { NAV, activeNav } from '../../site/nav'
@@ -21,7 +22,26 @@ export function Shore({ children }: { children: ReactNode }) {
             <Waves aria-hidden="true" />
             콕텔로
           </Link>
-          <GlassNav className="wl-nav" aria-label="주 메뉴" activeKey={activeNav(pathname)}>
+          <GlassNav
+            className="wl-nav"
+            aria-label="주 메뉴"
+            feel={LENS_FEEL.vivid}
+            activeKey={activeNav(pathname)}
+            onPointerMove={(event) => {
+              if (
+                event.pointerType !== 'mouse' ||
+                document.documentElement.dataset.quality !== 'liquid' ||
+                window.matchMedia('(prefers-reduced-motion: reduce)').matches
+              )
+                return
+              const bar = event.currentTarget
+              bar.style.setProperty(
+                '--wl-glint-x',
+                event.clientX - bar.getBoundingClientRect().left + 'px',
+              )
+            }}
+            onPointerLeave={(event) => event.currentTarget.style.removeProperty('--wl-glint-x')}
+          >
             {NAV.map(({ to, label, icon: Icon }) => (
               <NavLink to={to} end={to === '/'} key={to}>
                 <Icon size={17} aria-hidden="true" />
@@ -45,13 +65,43 @@ export function Rail({ children, label }: { children: ReactNode; label: string }
     </Glass>
   )
 }
+export function ChoiceRail({
+  label,
+  items,
+  selected,
+  onSelect,
+}: {
+  label: string
+  items: string[]
+  selected: string
+  onSelect: (item: string) => void
+}) {
+  return (
+    <GlassNav
+      role="group"
+      aria-label={label}
+      activeKey={selected}
+      feel={LENS_FEEL.vivid}
+      className="wl-rail wl-choice"
+    >
+      {items.map((item) => (
+        <button
+          key={item}
+          type="button"
+          aria-pressed={item === selected}
+          aria-current={item === selected || undefined}
+          onClick={() => onSelect(item)}
+        >
+          {item}
+        </button>
+      ))}
+    </GlassNav>
+  )
+}
 export function Picture({ c, children }: { c: Cocktail; children?: ReactNode }) {
   return (
     <div className="wl-picture">
       <img src={c.photo} alt={c.ko} />
-      <div aria-hidden="true" className="wl-reflect">
-        <img src={c.photo} alt="" />
-      </div>
       {children}
     </div>
   )

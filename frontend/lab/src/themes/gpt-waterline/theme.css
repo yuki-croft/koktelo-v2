@@ -111,40 +111,11 @@
     overflow: hidden;
     border-radius: var(--k-radius-photo, 22px);
     background: var(--wl-ice);
-    container-type: size;
   }
-  .wl-picture > img,
-  .wl-reflect img {
+  .wl-picture > img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-  }
-  .wl-reflect {
-    position: absolute;
-    inset: 60% 0 auto;
-    height: 11%;
-    overflow: hidden;
-    border-block: 1px solid color-mix(in srgb, var(--kt-fixed-light) 65%, transparent);
-    pointer-events: none;
-  }
-  .wl-reflect img {
-    position: absolute;
-    top: -60cqh;
-    height: 100cqh;
-    transform: scale(1.11, 1.25);
-    filter: saturate(1.12);
-  }
-  .wl-reflect::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--kt-fixed-light) 55%, transparent),
-      transparent 28%,
-      transparent 66%,
-      color-mix(in srgb, var(--wl-ice) 42%, transparent)
-    );
   }
   .wl-rail {
     display: inline-flex;
@@ -165,14 +136,7 @@
     line-height: 1.25;
     font-size: 14px;
   }
-  .wl-rail button[aria-pressed='true'],
-  .wl-options button[aria-pressed='true'],
   .wl-action {
-    background: var(--wl-ink);
-    color: var(--wl-paper);
-  }
-  .wl-action {
-    border: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -215,10 +179,6 @@
     height: clamp(340px, 53vh, 600px);
     border-radius: 49% 49% 39% 39% / 46% 46% 54% 54%;
     box-shadow: 0 16px 48px color-mix(in srgb, var(--kt-color-official) 16%, transparent);
-  }
-  .wl-cover .wl-reflect {
-    top: 57%;
-    height: 16%;
   }
   .wl-lead,
   .wl-proof,
@@ -573,7 +533,4 @@
       padding-bottom: 115px;
     }
   }
-}
-:root[data-lab-theme='gpt-waterline'][data-quality='lite'] .wl-reflect {
-  display: none;
 }
