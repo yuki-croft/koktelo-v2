@@ -23,12 +23,20 @@ export function FilterMenu({
   const [active, setActive] = useState(0)
 
   function show(index = options.indexOf(value)) {
-    const box = trigger.current!.getBoundingClientRect()
-    setAbove(
-      window.innerHeight - box.bottom - 76 < Math.min(260, options.length * 44 + 20) &&
-        box.top > window.innerHeight - box.bottom - 76,
-    )
-    setAlignEnd(box.left + Math.max(box.width, 180) > document.documentElement.clientWidth - 12)
+    const button = trigger.current
+    if (!button) return
+    const box = button.getBoundingClientRect()
+    const narrow = window.matchMedia('(max-width: 780px)').matches
+    const desired = Math.min(44 * options.length + 10, 274)
+    const below = window.innerHeight - box.bottom - (narrow ? 86 : 12)
+    const upper = box.top - 12
+    const openAbove = desired > below && upper > below
+    const height = Math.max(44, Math.min(desired, openAbove ? upper : below))
+    const width = Math.max(button.offsetWidth, 188)
+    root.current?.style.setProperty('--wl-menu-height', `${Math.floor(height)}px`)
+    root.current?.style.setProperty('--wl-menu-width', `${width}px`)
+    setAbove(openAbove)
+    setAlignEnd(box.left + width > document.documentElement.clientWidth - 12)
     setActive(Math.max(0, index))
     setOpen(true)
   }
@@ -84,10 +92,14 @@ export function FilterMenu({
     <div
       ref={root}
       className="wl-list"
+      data-open={open || undefined}
+      data-above={above || undefined}
+      data-end={alignEnd || undefined}
       onBlur={(e) => {
         if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false)
       }}
     >
+      <Glass variant="dock" refract={false} aria-hidden className="wl-list-liquid" />
       <button
         ref={trigger}
         type="button"
@@ -108,16 +120,7 @@ export function FilterMenu({
         <ChevronDown size={15} aria-hidden />
       </button>
       {open && (
-        <Glass
-          variant="sheet"
-          id={id}
-          role="menu"
-          aria-label={label}
-          className="wl-list-menu"
-          data-above={above || undefined}
-          data-end={alignEnd || undefined}
-          onKeyDown={move}
-        >
+        <div id={id} role="menu" aria-label={label} className="wl-list-menu" onKeyDown={move}>
           {options.map((item, i) => (
             <button
               key={item}
@@ -134,7 +137,7 @@ export function FilterMenu({
               {value === item && <Check size={15} aria-hidden />}
             </button>
           ))}
-        </Glass>
+        </div>
       )}
     </div>
   )

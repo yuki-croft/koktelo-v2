@@ -1,23 +1,43 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Library } from './library'
-import { Link, NavLink, useLocation } from 'react-router'
-import { GlassNav } from '@ds/glass/GlassNav'
-import { LENS_FEEL } from '@ds/glass/lensMotion'
+import { Link, useLocation } from 'react-router'
 import { Glass } from '@ds/glass/Glass'
 import { UserRound } from 'lucide-react'
 import { NAV, activeNav } from '../../site/nav'
 import { ME } from '../../data/community'
 import type { Cocktail } from '../../data/cocktails'
+import { WaterlineNav } from './WaterlineNav'
+
 export function Shore({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
+  const active = pathname === '/login' ? '/login' : activeNav(pathname)
+  const header = useRef<HTMLElement>(null)
   const [saved, setSaved] = useState(ME.favorites)
+  useEffect(() => {
+    const element = header.current
+    if (!element) return
+    let previous = Math.max(0, window.scrollY)
+    let travel = 0
+    element.removeAttribute('data-hidden')
+    function updateHeader() {
+      const top = Math.max(0, window.scrollY)
+      const delta = top - previous
+      previous = top
+      if (delta === 0) return
+      travel = Math.sign(delta) === Math.sign(travel) ? travel + delta : delta
+      if (top <= 22 || travel < -8) element?.removeAttribute('data-hidden')
+      else if (top > 78 && travel > 12) element?.setAttribute('data-hidden', '')
+    }
+    window.addEventListener('scroll', updateHeader, { passive: true })
+    return () => window.removeEventListener('scroll', updateHeader)
+  }, [pathname])
   function toggle(slug: string) {
     setSaved((s) => (s.includes(slug) ? s.filter((v) => v !== slug) : [...s, slug]))
   }
   return (
     <Library.Provider value={{ saved, toggle }}>
       <div className="wl-site">
-        <header className="wl-head">
+        <header className="wl-head" ref={header}>
           <Link className="wl-brand" to="/">
             <svg
               viewBox="0 0 32 32"
@@ -35,11 +55,10 @@ export function Shore({ children }: { children: ReactNode }) {
             </svg>
             콕텔로
           </Link>
-          <GlassNav
+          <WaterlineNav
             className="wl-nav"
             aria-label="주 메뉴"
-            feel={LENS_FEEL.vivid}
-            activeKey={activeNav(pathname)}
+            activeKey={active}
             onPointerMove={(event) => {
               if (
                 event.pointerType !== 'mouse' ||
@@ -56,12 +75,12 @@ export function Shore({ children }: { children: ReactNode }) {
             onPointerLeave={(event) => event.currentTarget.style.removeProperty('--wl-glint-x')}
           >
             {NAV.map(({ to, label, icon: Icon }) => (
-              <NavLink to={to} end={to === '/'} key={to}>
+              <Link to={to} aria-current={active === to ? 'page' : undefined} key={to}>
                 <Icon size={17} aria-hidden="true" />
                 {label}
-              </NavLink>
+              </Link>
             ))}
-          </GlassNav>
+          </WaterlineNav>
           <Link to="/login" className="wl-account" aria-label="로그인">
             <UserRound size={20} />
           </Link>
@@ -110,11 +129,10 @@ export function ChoiceRail({
   onSelect: (item: string) => void
 }) {
   return (
-    <GlassNav
+    <WaterlineNav
       role="group"
       aria-label={label}
       activeKey={selected}
-      feel={LENS_FEEL.vivid}
       className="wl-rail wl-choice"
     >
       {items.map((item) => (
@@ -128,7 +146,7 @@ export function ChoiceRail({
           {item}
         </button>
       ))}
-    </GlassNav>
+    </WaterlineNav>
   )
 }
 export function Picture({ c, children }: { c: Cocktail; children?: ReactNode }) {

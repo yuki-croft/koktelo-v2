@@ -58,6 +58,7 @@
     color: var(--kt-color-official);
   }
   .wl-nav {
+    position: relative;
     border-radius: 40px;
     display: flex;
     padding: 5px;
@@ -461,12 +462,11 @@
   }
   @media (max-width: 780px) {
     .wl-head {
-      position: relative;
       top: 0;
     }
     .wl-nav {
       position: fixed;
-      bottom: max(10px, env(safe-area-inset-bottom));
+      bottom: max(15px, env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
       width: min(480px, calc(100% - 20px));
