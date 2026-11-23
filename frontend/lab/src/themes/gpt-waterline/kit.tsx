@@ -4,7 +4,7 @@ import { Link, NavLink, useLocation } from 'react-router'
 import { GlassNav } from '@ds/glass/GlassNav'
 import { LENS_FEEL } from '@ds/glass/lensMotion'
 import { Glass } from '@ds/glass/Glass'
-import { Waves, UserRound } from 'lucide-react'
+import { UserRound } from 'lucide-react'
 import { NAV, activeNav } from '../../site/nav'
 import { ME } from '../../data/community'
 import type { Cocktail } from '../../data/cocktails'
@@ -19,7 +19,20 @@ export function Shore({ children }: { children: ReactNode }) {
       <div className="wl-site">
         <header className="wl-head">
           <Link className="wl-brand" to="/">
-            <Waves aria-hidden="true" />
+            <svg
+              viewBox="0 0 32 32"
+              width="32"
+              height="32"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3.8 9.5c2.5 6.1 6.3 9.1 12.2 9.1s9.7-3 12.2-9.1c-3.5 1.4-6.7 1.6-11 .3-4.7-1.5-8.8-1.7-13.4-.3Z M16 18.8v6.4c0 1.5-2.8 2.5-5 2.8h10" />
+              <path d="m21 9 3.6-5" />
+            </svg>
             콕텔로
           </Link>
           <GlassNav
@@ -53,7 +66,27 @@ export function Shore({ children }: { children: ReactNode }) {
             <UserRound size={20} />
           </Link>
         </header>
-        <main>{children}</main>
+        <main
+          key={pathname}
+          onClickCapture={(event) => {
+            if (
+              !(event.target instanceof Element) ||
+              !event.target.closest(
+                'button[aria-pressed], [role="tab"], [role="menuitemradio"], summary',
+              )
+            )
+              return
+            // 짧은 결과로 바뀌어도 브라우저가 현재 스크롤을 문서 끝으로 당기지 않게 한다.
+            const main = event.currentTarget
+            main.style.minHeight =
+              Math.max(
+                0,
+                document.documentElement.clientHeight - main.getBoundingClientRect().top,
+              ) + 'px'
+          }}
+        >
+          {children}
+        </main>
       </div>
     </Library.Provider>
   )
@@ -101,7 +134,7 @@ export function ChoiceRail({
 export function Picture({ c, children }: { c: Cocktail; children?: ReactNode }) {
   return (
     <div className="wl-picture">
-      <img src={c.photo} alt={c.ko} />
+      <img className="wl-enter" key={c.slug} src={c.photo} alt={c.ko} />
       {children}
     </div>
   )

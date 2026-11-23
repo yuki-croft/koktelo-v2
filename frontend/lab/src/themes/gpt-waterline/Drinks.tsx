@@ -6,6 +6,7 @@ import { COCKTAILS, BASES, findCocktail } from '../../data/cocktails'
 import { ME } from '../../data/community'
 import { Screen, TasteMeter } from '../../site/kit'
 import { ChoiceRail, DrinkLink, FilePhoto, Picture, Rail } from './kit'
+import { FilterMenu } from './FilterMenu'
 import { useLibrary } from './library'
 const picks = ['daiquiri', 'aperol-spritz', 'espresso-martini'].map(findCocktail)
 export function Home() {
@@ -14,7 +15,7 @@ export function Home() {
   return (
     <Screen name="home">
       <div className="wl-cover">
-        <div className="wl-lead">
+        <div className="wl-lead wl-enter" key={c.slug}>
           <small>
             {c.place} · {c.era}
           </small>
@@ -84,28 +85,25 @@ export function Catalog() {
         <section>
           <div className="wl-sectionhead">
             <span role="status">{all.length}잔</span>
-            <label>
-              기주{' '}
-              <select value={base} onChange={(e) => setBase(e.target.value)}>
-                <option value="">전체</option>
-                {BASES.map((b) => (
-                  <option key={b}>{b}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              정렬{' '}
-              <select value={sort} onChange={(e) => setSort(e.target.value)}>
-                {['인기', '도수', '이름'].map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
-            </label>
+            <FilterMenu
+              label="기주"
+              value={base || '전체'}
+              options={['전체', ...BASES]}
+              onChange={(next) => setBase(next === '전체' ? '' : next)}
+            />
+            <FilterMenu
+              label="정렬"
+              value={sort}
+              options={['인기', '도수', '이름']}
+              onChange={setSort}
+            />
           </div>
-          {all.map((c) => (
-            <DrinkLink key={c.slug} c={c} />
-          ))}
-          {!all.length && <p>일치하는 잔이 없어요. 이름이나 기주를 바꿔 보세요.</p>}
+          <div key={base + sort} className="wl-enter">
+            {all.map((c) => (
+              <DrinkLink key={c.slug} c={c} />
+            ))}
+            {!all.length && <p>일치하는 잔이 없어요. 이름이나 기주를 바꿔 보세요.</p>}
+          </div>
         </section>
       </div>
     </Screen>
@@ -149,7 +147,9 @@ function Recipe({ slug }: { slug?: string }) {
               −
             </button>
             <output aria-live="polite">
-              {n}잔 · {n * c.ml} ml
+              <span className="wl-enter" key={n}>
+                {n}잔 · {n * c.ml} ml
+              </span>
             </output>
             <button disabled={n === 4} aria-label="한 잔 늘리기" onClick={() => setN(n + 1)}>
               ＋
@@ -202,20 +202,20 @@ export function Recommend() {
             selected={mode}
             onSelect={setMode}
           />
-          <h2>
+          <h2 className="wl-enter" key={`heading-${mode}`}>
             {mode === '내 재료'
               ? '어떤 재료가 있나요?'
               : mode === '분위기'
                 ? '어떤 맛이 끌리나요?'
                 : '사진으로 찾아보기'}
           </h2>
-          <div hidden={mode !== '사진'}>
+          <div className="wl-enter" hidden={mode !== '사진'}>
             <FilePhoto onFile={setPhoto} />
             {photo && <img className="wl-thumb" src={photo} alt="선택한 사진" />}
             <p>시연용으로 준비된 한 잔을 보여줘요.</p>
           </div>
           {mode !== '사진' && (
-            <div className="wl-options">
+            <div className="wl-options wl-enter" key={`options-${mode}`}>
               {(mode === '내 재료' ? ME.bar : ['상쾌한', '쌉쌀한', '가볍게']).map((v) => (
                 <button
                   key={v}
@@ -229,18 +229,20 @@ export function Recommend() {
           )}
         </section>
         <section aria-live="polite">
-          {result ? (
-            <>
-              <Picture c={result} />
-              <DrinkLink c={result} />
-            </>
-          ) : (
-            <p>
-              {mode === '사진'
-                ? '사진을 고르면 결과가 여기에 나타나요.'
-                : '이 분위기에 맞는 잔이 없어요.'}
-            </p>
-          )}
+          <div key={mode + (result?.slug ?? '')} className="wl-result wl-enter">
+            {result ? (
+              <>
+                <Picture c={result} />
+                <DrinkLink c={result} />
+              </>
+            ) : (
+              <p>
+                {mode === '사진'
+                  ? '사진을 고르면 결과가 여기에 나타나요.'
+                  : '이 분위기에 맞는 잔이 없어요.'}
+              </p>
+            )}
+          </div>
         </section>
       </div>
     </Screen>

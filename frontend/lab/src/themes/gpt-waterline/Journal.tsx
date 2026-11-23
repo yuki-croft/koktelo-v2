@@ -5,7 +5,8 @@ import { Heart } from 'lucide-react'
 import { BOARDS, COMMENTS, POSTS, ME, findPost } from '../../data/community'
 import { findCocktail } from '../../data/cocktails'
 import { Screen } from '../../site/kit'
-import { ChoiceRail, DrinkLink, FilePhoto, Picture, Rail } from './kit'
+import { ChoiceRail, DrinkLink, FilePhoto, Picture } from './kit'
+import { FilterMenu } from './FilterMenu'
 import { useLibrary } from './library'
 
 export function Community() {
@@ -22,19 +23,14 @@ export function Community() {
       </div>
       <div className="wl-journal">
         <div>
-          <Rail label="게시판">
-            <select
-              aria-label="게시판 선택"
-              value={board}
-              onChange={(e) => setBoard(e.target.value)}
-            >
-              {['전체', ...BOARDS].map((b) => (
-                <option key={b}>{b}</option>
-              ))}
-            </select>
-          </Rail>
+          <FilterMenu
+            label="게시판"
+            value={board}
+            options={['전체', ...BOARDS]}
+            onChange={setBoard}
+          />
           {lead && (
-            <Link className="wl-story" to={'/community/posts/' + lead.id}>
+            <Link key={board} className="wl-story wl-enter" to={'/community/posts/' + lead.id}>
               <Picture c={findCocktail(lead.cocktail)} />
               <small>
                 {lead.board} · {lead.author}
@@ -43,7 +39,7 @@ export function Community() {
             </Link>
           )}
         </div>
-        <section>
+        <section key={board} className="wl-enter">
           {rest.map((p) => (
             <Link key={p.id} className="wl-entry" to={'/community/posts/' + p.id}>
               <small>
@@ -164,6 +160,7 @@ export function Write() {
           />
         </aside>
         <form
+          className="wl-enter"
           hidden={preview}
           onChange={() => setDone(false)}
           onSubmit={(e) => {
@@ -171,14 +168,15 @@ export function Write() {
             setDone(true)
           }}
         >
-          <label>
-            게시판
-            <select value={board} onChange={(e) => setBoard(e.target.value)}>
-              {BOARDS.filter((x) => x !== '칼럼').map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </label>
+          <FilterMenu
+            label="게시판"
+            value={board}
+            options={BOARDS.filter((x) => x !== '칼럼')}
+            onChange={(v) => {
+              setBoard(v)
+              setDone(false)
+            }}
+          />
           <label>
             제목
             <input required value={title} onChange={(e) => setTitle(e.target.value)} />
@@ -204,7 +202,7 @@ export function Write() {
           <p role="status">{done ? '등록 화면을 확인했어요. 글은 공개되지 않아요.' : ''}</p>
         </form>
         {preview && (
-          <article className="wl-proof">
+          <article className="wl-proof wl-enter">
             <small>미리보기 · {board}</small>
             <h2>{title || '제목 없음'}</h2>
             {photo && <img src={photo} alt="첨부 사진" />}
@@ -232,7 +230,7 @@ export function Me() {
         />
       </div>
       {tab === '저장한 잔' ? (
-        <section>
+        <section key={tab} className="wl-enter">
           <h2>저장한 잔 {saved.length}</h2>
           <div className="wl-shelf">
             {saved.map((s) => (
@@ -246,7 +244,7 @@ export function Me() {
           )}
         </section>
       ) : (
-        <section>
+        <section key={tab} className="wl-enter">
           <h2>보유 재료</h2>
           <ul className="wl-pantry">
             {ME.bar.map((i) => (
