@@ -8,6 +8,8 @@ import { ME } from '../../data/community'
 import type { Cocktail } from '../../data/cocktails'
 import { WaterlineNav } from './WaterlineNav'
 
+const headerScroll = { hideFromTop: 176, hideAfter: 144, revealAfter: 32, alwaysVisibleAt: 24 }
+
 export function Shore({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
   const active = pathname === '/login' ? '/login' : activeNav(pathname)
@@ -16,17 +18,21 @@ export function Shore({ children }: { children: ReactNode }) {
   useEffect(() => {
     const element = header.current
     if (!element) return
-    let previous = Math.max(0, window.scrollY)
-    let travel = 0
+    let hidden = false
+    let turn = Math.max(0, window.scrollY)
     element.removeAttribute('data-hidden')
     function updateHeader() {
       const top = Math.max(0, window.scrollY)
-      const delta = top - previous
-      previous = top
-      if (delta === 0) return
-      travel = Math.sign(delta) === Math.sign(travel) ? travel + delta : delta
-      if (top <= 22 || travel < -8) element?.removeAttribute('data-hidden')
-      else if (top > 78 && travel > 12) element?.setAttribute('data-hidden', '')
+      if (hidden) {
+        turn = Math.max(turn, top)
+        if (top > headerScroll.alwaysVisibleAt && turn - top < headerScroll.revealAfter) return
+      } else {
+        turn = Math.min(turn, top)
+        if (top < headerScroll.hideFromTop || top - turn < headerScroll.hideAfter) return
+      }
+      hidden = !hidden
+      turn = top
+      element?.toggleAttribute('data-hidden', hidden)
     }
     window.addEventListener('scroll', updateHeader, { passive: true })
     return () => window.removeEventListener('scroll', updateHeader)

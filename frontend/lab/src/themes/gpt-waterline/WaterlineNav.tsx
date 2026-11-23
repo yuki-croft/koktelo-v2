@@ -4,8 +4,8 @@ import { GlassLens } from '@ds/glass/GlassLens'
 import { LENS_FEEL, type LensBox } from '@ds/glass/lensMotion'
 import { useLensMotionMode, useLensMover } from '@ds/glass/useLensMover'
 
-const inlineOutset = 5
-const blockOutset = 11
+const inlineOutset = 3
+const blockOutset = 17
 
 type NavProps = ComponentPropsWithoutRef<'nav'> & { activeKey: string }
 
@@ -25,15 +25,19 @@ export function WaterlineNav({ activeKey, className, children, ...props }: NavPr
     )
     lens.toggleAttribute('data-empty', !item)
     if (!item) return
+    const first = bar.querySelector<HTMLElement>(':scope > :is(a, button)') ?? item
 
     function place(animate: boolean) {
       if (!item) return
       // Layout coordinates keep header motion and pressed styling out of the measurement.
+      // Use one track as the size reference to avoid a 1px jump at fractional widths.
+      const width = first.offsetWidth + inlineOutset * 2
+      const height = first.offsetHeight + blockOutset * 2
       const box = {
-        x: item.offsetLeft - inlineOutset,
-        y: item.offsetTop - blockOutset,
-        width: item.offsetWidth + inlineOutset * 2,
-        height: item.offsetHeight + blockOutset * 2,
+        x: item.offsetLeft + (item.offsetWidth - width) / 2,
+        y: item.offsetTop + (item.offsetHeight - height) / 2,
+        width,
+        height,
       }
       const last = lastBox.current
       if (

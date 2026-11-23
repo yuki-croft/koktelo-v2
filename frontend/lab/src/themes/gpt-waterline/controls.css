@@ -3,6 +3,7 @@
   --wl-edge: color-mix(in srgb, var(--wl-ink) 20%, transparent);
   --wl-dock-tint: color-mix(in srgb, var(--wl-ice) 54%, var(--wl-paper));
   --wl-curve: var(--md-sys-motion-easing-emphasized-decelerate);
+  --wl-header-duration: 380ms;
   --wl-glaze: linear-gradient(
     153deg,
     var(--wl-rim) -75%,
@@ -56,6 +57,10 @@
     border-radius: 40px;
   }
   .wl-moving-nav {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: stretch;
     isolation: isolate;
   }
   .wl-moving-nav > .wl-nav-surface {
@@ -67,6 +72,7 @@
     z-index: 0;
   }
   .wl-moving-nav > .wl-follow-lens {
+    border-radius: 43% / 50%;
     z-index: 1;
     pointer-events: none;
     box-shadow:
@@ -75,6 +81,9 @@
       0 3px 12px color-mix(in srgb, var(--wl-ink) 17%, transparent);
   }
   .wl-moving-nav > :is(a, button) {
+    min-width: 0;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
     z-index: 3;
   }
   .wl-moving-nav > .wl-follow-lens:not([data-refract]) {
@@ -86,8 +95,8 @@
   }
   .wl-head > :is(.wl-brand, .wl-account, .wl-nav) {
     transition:
-      translate 360ms var(--wl-curve),
-      opacity 240ms ease-out;
+      translate var(--wl-header-duration) ease-in-out,
+      opacity var(--wl-header-duration) ease-in-out;
   }
   .wl-head[data-hidden] > :is(.wl-brand, .wl-account):not(:focus-visible) {
     translate: 0 -88px;
