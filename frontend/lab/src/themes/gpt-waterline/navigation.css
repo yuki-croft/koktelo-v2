@@ -20,6 +20,7 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
+    border-radius: var(--wl-choice-radius);
   }
   .wl-choice button svg {
     flex: none;
@@ -27,8 +28,8 @@
 
   .wl-choice[data-appearance='photo'] {
     --wl-choice-alpha: var(--kt-glass-alpha-nav);
-    --wl-choice-radius: 19px 19px 13px 13px;
-    border-radius: 22px 22px 15px 15px;
+    --wl-choice-radius: 14px;
+    border-radius: 17px;
     padding-inline: 7px;
   }
   .wl-choice[data-appearance='photo'] > .wl-follow-lens {
@@ -155,29 +156,27 @@
   }
 
   .wl-journal .wl-list {
+    --wl-board-radius: 15px;
     width: min(100%, 260px);
   }
   .wl-site .wl-journal .wl-list-trigger {
     width: 100%;
-    border-radius: 10px 22px 22px 10px;
+    border-radius: var(--wl-board-radius);
   }
   .wl-journal .wl-list-trigger svg {
     margin-inline-start: auto;
   }
   .wl-journal .wl-list-liquid {
     --kt-glass-tint: var(--wl-dock-tint);
-    border-radius: 10px 22px 22px 10px;
+    border-radius: var(--wl-board-radius);
   }
 
   .wl-choice[data-appearance='editor'] {
     --wl-choice-alpha: 68%;
-    --wl-choice-radius: 9px 9px 4px 4px;
+    --wl-choice-radius: 8px;
     width: min(100%, 270px);
     padding: 4px;
-    border-radius: 13px 13px 4px 4px;
-  }
-  .wl-choice[data-appearance='editor'] button {
-    border-radius: 9px 9px 4px 4px;
+    border-radius: 12px;
   }
   .wl-desk .wl-list-liquid,
   .wl-site .wl-desk .wl-list-trigger {
@@ -187,13 +186,10 @@
   .wl-choice[data-appearance='library'] {
     --wl-choice-tint: var(--wl-water);
     --wl-choice-alpha: 55%;
-    --wl-choice-radius: 24px 24px 12px 12px;
+    --wl-choice-radius: 14px;
     width: min(100%, 290px);
     padding: 4px;
-    border-radius: 28px 28px 15px 15px;
-  }
-  .wl-choice[data-appearance='library'] button {
-    border-radius: 24px 24px 12px 12px;
+    border-radius: 18px;
   }
 
   .wl-site :is(.k-screen--post, .k-screen--login) .wl-link-action {
