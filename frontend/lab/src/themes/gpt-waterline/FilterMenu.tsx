@@ -8,20 +8,17 @@ export function FilterMenu({
   value,
   options,
   onChange,
-  minMenuWidth = 188,
 }: {
   label: string
   value: string
   options: readonly string[]
   onChange: (value: string) => void
-  minMenuWidth?: number
 }) {
   const id = useId()
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
   const [above, setAbove] = useState(false)
-  const [alignEnd, setAlignEnd] = useState(false)
   const [active, setActive] = useState(0)
 
   function show(index = options.indexOf(value)) {
@@ -34,11 +31,15 @@ export function FilterMenu({
     const upper = box.top - 12
     const openAbove = desired > below && upper > below
     const height = Math.max(44, Math.min(desired, openAbove ? upper : below))
-    const width = Math.max(button.offsetWidth, minMenuWidth)
+    const viewportWidth = document.documentElement.clientWidth
+    const margin = 12
+    const width = Math.min(viewportWidth - margin * 2, Math.max(box.width + 12, 120))
+    const centeredLeft = box.left + (box.width - width) / 2
+    const left = Math.max(margin, Math.min(centeredLeft, viewportWidth - margin - width))
     root.current?.style.setProperty('--wl-menu-height', `${Math.floor(height)}px`)
     root.current?.style.setProperty('--wl-menu-width', `${width}px`)
+    root.current?.style.setProperty('--wl-menu-offset', `${left - box.left}px`)
     setAbove(openAbove)
-    setAlignEnd(box.left + width > document.documentElement.clientWidth - 12)
     setActive(Math.max(0, index))
     setOpen(true)
   }
@@ -96,7 +97,6 @@ export function FilterMenu({
       className="wl-list"
       data-open={open || undefined}
       data-above={above || undefined}
-      data-end={alignEnd || undefined}
       onBlur={(e) => {
         if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false)
       }}

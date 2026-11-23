@@ -88,14 +88,12 @@ export function Catalog() {
             <div className="wl-catalog-filters" role="group" aria-label="도감 필터와 정렬">
               <FilterMenu
                 label="기주"
-                minMenuWidth={120}
                 value={base || '전체'}
                 options={['전체', ...BASES]}
                 onChange={(next) => setBase(next === '전체' ? '' : next)}
               />
               <FilterMenu
                 label="정렬"
-                minMenuWidth={120}
                 value={sort}
                 options={['인기', '도수', '이름']}
                 onChange={setSort}

@@ -83,7 +83,7 @@ export function Shore({ children }: { children: ReactNode }) {
             {NAV.map(({ to, label, icon: Icon }) => (
               <Link to={to} aria-current={active === to ? 'page' : undefined} key={to}>
                 <Icon size={17} aria-hidden="true" />
-                {label}
+                <span className="wl-nav-label">{label}</span>
               </Link>
             ))}
           </WaterlineNav>
@@ -171,7 +171,7 @@ export function ChoiceRail({
             onClick={() => onSelect(item)}
           >
             {Icon && <Icon size={15} aria-hidden />}
-            {item}
+            <span className="wl-nav-label">{item}</span>
           </button>
         )
       })}

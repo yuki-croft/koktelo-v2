@@ -93,6 +93,14 @@
     overflow-wrap: anywhere;
     z-index: 3;
   }
+  .wl-nav-label {
+    display: block;
+    min-width: 0;
+    transition: scale 240ms var(--wl-curve);
+  }
+  .wl-moving-nav > :is(a[aria-current='page'], button[aria-pressed='true']) > .wl-nav-label {
+    scale: 1.045;
+  }
   .wl-moving-nav > .wl-follow-lens:not([data-refract]) {
     background: color-mix(in srgb, var(--wl-paper) 35%, transparent);
   }
@@ -256,17 +264,19 @@
     transition:
       width 360ms var(--wl-curve),
       height 360ms var(--wl-curve),
+      inset-inline-start 360ms var(--wl-curve),
       border-radius 360ms var(--wl-curve);
   }
   .wl-list[data-open] > .wl-list-liquid {
     width: var(--wl-menu-width);
     height: calc(100% + var(--wl-menu-height));
+    inset-inline-start: var(--wl-menu-offset);
     border-radius: 23px;
   }
   .wl-list-menu {
     position: absolute;
     top: 100%;
-    inset-inline-start: 0;
+    inset-inline-start: var(--wl-menu-offset);
     display: grid;
     width: var(--wl-menu-width);
     max-height: var(--wl-menu-height);
@@ -287,9 +297,6 @@
     bottom: 100%;
     border-radius: 23px 23px 0 0;
     transform-origin: bottom;
-  }
-  .wl-list[data-end] > :is(.wl-list-menu, .wl-list-liquid) {
-    inset-inline: auto 0;
   }
   .wl-site .wl-list-menu button {
     display: flex;
@@ -352,7 +359,7 @@
 @keyframes wl-options-in {
   from {
     opacity: 0;
-    scale: 1 0.85;
+    scale: 0.96 0.85;
   }
   40% {
     opacity: 0;
