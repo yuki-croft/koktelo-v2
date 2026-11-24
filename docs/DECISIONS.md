@@ -93,3 +93,12 @@
 - **결정 아님**: 이 사이트의 후보는 모두 토론 · 사용자 평가 대상이다. 채택된 방향만 제품(`frontend/src`)으로 옮긴다.
 - **수정 (2026-11-19, 사용자 정정)**: 사용자 "웹사이트 만들듯 사이트 구조를 만들고 페이지를 하나 더 만들어서 그 페이지에서 디자인 패턴을 선택하면 웹사이트 전체가 바뀌는 거 … 웹사이트 자체가 거대한 디자인 실험 사이트". 콘솔이 사이트를 감싸는 구조를 뒤집는다 — **사이트(`index.html`)가 주인공**, 사이트 안의 **디자인 페이지(`#/design`)** 가 모든 디자인의 내비에 있고, 거기서 디자인 패턴을 고르면 사이트 전체가 바뀌어 이 브라우저(localStorage)와 주소에 남는다. 값 조정 · 평가 · 새 디자인 지침도 디자인 페이지 안에 있다. 기존 콘솔은 `compare.html`(나란히 비교 보조 도구)로 내린다 — 칸 안의 사이트는 저장값을 건드리지 않는다. 모든 디자인의 Shell은 `NAV`를 써서 디자인 페이지 링크를 반드시 둔다.
 - **수정 2 (2026-11-19, 사용자)**: 사용자 “아까 말했듯 웹사이트 구조도 디자인 페이지로 변경할 수 있어야하고 그 구조들도 디자인 후보의 내용인거야”. **구조는 디자인 후보의 내용이다** — 후보는 `index.ts`에 골격 설명(`nav`, 필수)과 페이지별 구조(`layout`, `lab/src/site/layout.ts` 선택지: 도감 grid/index/rows · 추천 tabs/steps/split · 커뮤니티 feed/split/columns · 게시글 single/aside · 글쓰기 single/aside · 마이 stack/aside · 로그인 center/split)를 선언한다. 디자인 페이지는 지금 디자인의 사이트 구조 표를 보여 주고, "구조 바꿔 보기"로 페이지 구조만 바꿔 사이트 전체에 적용 · 저장(주소 `ly`)한 뒤 `index.ts`용 조각으로 복사한다. 다른 디자인을 고르면 그 디자인의 구조로 돌아간다. 선택지로 모자란 구조는 기존처럼 `screens`로 화면을 새로 짠다. 새 선택지는 `layout.ts`(Claude 소유)에 `REQUEST`.
+
+## ADR-019 · 2026-11-24 · 채택 — 수면 디자인 확정, 사이트를 `frontend/site/`로 다시 만들고 디자인 실험 사이트 삭제 (사용자 결정)
+- **결정**: 사용자 "웹페이지 디자인은 수면디자인으로 확정할거니깐 해당 디자인에 맞춰 웹사이트 다시 제작 후 지금의 웹페이지는 삭제해" (2026-11-24, 근거1 — D-013의 사용자 결정). 선택: "lab을 수면 단일 사이트로", 삭제 범위 "lab 전체 + 제품 앱 /dev".
+  - 새 사이트 `frontend/site/` (`npm run site` → http://localhost:3100, 빌드 `npm run site:build` → `output/site/dist`). 수면(`gpt-waterline`) 후보의 골격 · 9화면 · CSS를 그대로 옮기고, 후보 전환 · 디자인 페이지 · 구조 바꿔 보기 · 값 조정 · 평가를 걷어 냈다. 주소는 해시가 아닌 일반 경로(`/cocktails/negroni`).
+  - 라이트/다크 · 품질은 제품 디자인 시스템의 `ThemeProvider` · `QualityProvider`(저장 키 `kt.theme` · `kt.quality`, D-001 #8 자동 규칙)를 쓰고, 고르는 자리는 마이 화면의 "화면 설정"(디자인 페이지 링크가 있던 자리).
+  - 삭제: `frontend/lab/**`(14후보 · 디자인 페이지 · `compare.html` · 새 후보 스크립트), `frontend/src/features/dev/**`(`/dev/style` · gpt-compare), `tsconfig.lab.json`, `lab` · `lab:build` · `lab:new` 스크립트, `output/lab`. 기록은 git 이력과 D-011~D-013 토론에 남는다.
+- **경계**: ADR-018의 예외(목 데이터를 `site/src/data/`에서 직접 가져옴, MSW · TanStack Query 미사용)를 이어받는다 — 화면 UI 사이트다. 그 밖의 규칙(토큰 색만 · `backdrop-filter`는 `@ds/glass`로만 · 44px · 키보드 · 라이트/다크 × 3품질)은 그대로.
+- **대체**: ADR-018(디자인 비교 사이트). `frontend/src` 제품 앱(자리표시 화면 · 앱 셸 · 디자인 시스템)은 그대로 둔다 — 2단계에서 이 사이트의 화면을 제품 앱의 API · MSW 구조로 옮길지 정한다.
+- **소유**: `frontend/site/src/waterline/**`(수면 화면 · CSS) GPT, 그 밖의 `frontend/site/**`(설정 · `App.tsx` · `common/` · `data/`) Claude.

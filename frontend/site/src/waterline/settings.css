@@ -1,0 +1,19 @@
+/* 마이 — 화면 설정 (테마 · 유리 품질). 디자인 실험 페이지를 걷어 내면서 옮겨 온 설정 자리 */
+:root[data-design='waterline'] {
+  .wl-site .wl-settings {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+    margin-block: 48px 24px;
+  }
+
+  .wl-site .wl-settings h2 {
+    margin: 0;
+    font: var(--kt-font-title-medium);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .wl-site .wl-settings .wl-choice {
+    max-inline-size: 100%;
+  }
+}

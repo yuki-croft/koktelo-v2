@@ -11,7 +11,7 @@ import { RouteErrorPage } from './RouteErrorPage'
  * `lazy: page(() => import('../features/<x>/<Name>Page'))`로 바꾼다 (기본 내보내기 컴포넌트).
  * **이 한 줄 교체는 담당자(GPT 포함)가 직접 해도 된다** — AGENTS.md §3 예외.
  */
-const page = (load: () => Promise<{ default: ComponentType }>) => async () => ({
+export const page = (load: () => Promise<{ default: ComponentType }>) => async () => ({
   Component: (await load()).default,
 })
 
@@ -66,7 +66,6 @@ export const router = createBrowserRouter([
       { path: 'admin', element: <PlaceholderPage title="관리자" ticket="T-0032" owner="GPT" /> },
       { path: 'login', element: <PlaceholderPage title="로그인" ticket="T-0013" owner="GPT" /> },
       { path: 'signup', element: <PlaceholderPage title="회원가입" ticket="T-0013" owner="GPT" /> },
-      { path: 'dev/style', lazy: page(() => import('../features/dev/style/StyleGuidePage')) },
       { path: '*', element: <PlaceholderPage title="페이지를 찾을 수 없어요" /> },
     ],
   },

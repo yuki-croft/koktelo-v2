@@ -11,7 +11,6 @@ const TEMP_LINKS = [
   ['/recommend', '추천'],
   ['/community', '커뮤니티'],
   ['/me', '내 정보'],
-  ['/dev/style', '스타일 가이드'],
 ] as const
 
 export function RootLayout() {

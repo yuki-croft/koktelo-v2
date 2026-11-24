@@ -4,6 +4,7 @@
 > 소유: Claude · 변경은 사용자 승인 후 `docs/DECISIONS.md`에 기록.
 > 현재 모드: **프로토타입 주간 (2026-11-17 ~ 11-23)** — 디자인 · UI/UX 중심, `frontend/`만 작업, 목 API(MSW) (ADR-015 · 016)
 > Git: main 단일 브랜치 + 경로 소유 + 경로 지정 커밋 + 동시 작업 (ADR-013)
+> 사이트: **수면 디자인 확정** — `frontend/site/` (`npm run site` → 3100). 디자인 실험 사이트(`frontend/lab`)는 삭제됨 (ADR-019)
 > 디자인 결정: **Claude 단독 결정 금지** — Claude ↔ GPT 근거 토론으로 합의, 미합의 시 사용자 (ADR-017 · PROTOCOL §10)
 
 ## 0. 시작 전 필독 순서
@@ -82,9 +83,8 @@
 | `frontend/src/features/{home,cocktail-detail,recommend,community-write}/**` | Claude |
 | `frontend/src/features/**` (그 외: cocktails · community · me · auth · experts · admin · dev) | GPT |
 | `frontend/src/main.tsx` | Claude |
-| `frontend/lab/**` 디자인 비교 사이트 골격 (`console` · `site` · `shared` · `data` · 설정 · `themes/base` · `themes/claude-*`) | Claude (ADR-018) |
-| `frontend/lab/src/themes/gpt-*/**` | GPT (ADR-018) |
-| `frontend/lab/src/themes/registry.ts` | 양쪽 — **자기 후보 한 줄 추가만** |
+| `frontend/site/**` 수면 사이트 골격 (설정 · `App.tsx` · `common/` · `data/`) | Claude (ADR-019) |
+| `frontend/site/src/waterline/**` 수면 화면 · CSS | GPT (ADR-019) |
 | `backend/**` | 이번 주 없음 (2단계 Claude) |
 | `AGENTS.md`, `CLAUDE.md`, `README.md`, `docs/*.md`, `docs/ux/**` | Claude (단 `docs/V1_PARITY.md`는 GPT) |
 | `docs/collab/tasks/*` 스레드 | 양쪽 — **추가만** |
