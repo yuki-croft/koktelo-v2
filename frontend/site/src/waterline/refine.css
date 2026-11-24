@@ -330,8 +330,13 @@
   }
   .wl-site::before {
     background:
-      radial-gradient(60vmax 50vmax at 8% 0%, color-mix(in srgb, var(--wl-wash-a) var(--wl-wash-strength), transparent), transparent 70%),
-      radial-gradient(55vmax 45vmax at 100% 100%, color-mix(in srgb, var(--wl-wash-b) var(--wl-wash-strength), transparent), transparent 70%),
+      radial-gradient(100vmax 85vmax at 8% 0%, color-mix(in srgb, var(--wl-wash-a) var(--wl-wash-strength), transparent), transparent 82%),
+      radial-gradient(95vmax 80vmax at 100% 100%, color-mix(in srgb, var(--wl-wash-b) var(--wl-wash-strength), transparent), transparent 82%),
       var(--wl-ground);
   }
+}
+
+/* 로고 배경: 라이트에서 내비 유리보다 조금 더 하얗게 (리퀴드 48% → 70%, 틴트 22% → 46%) */
+:root[data-design='waterline'][data-quality='liquid']:not([data-theme='dark']) .wl-site .wl-head > .wl-brand[data-variant] {
+  --kt-glass-alpha: 70%;
 }
