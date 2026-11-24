@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef } from 'react'
 import { Glass } from '@ds/glass/Glass'
 import { LENS_FEEL, type LensBox } from '@ds/glass/lensMotion'
 import { useLensMotionMode, useLensMover } from '@ds/glass/useLensMover'
@@ -17,6 +17,11 @@ const lensSize = {
  * JS는 칸을 옮길 때 미끄러지는 움직임만 맡는다. 못 쓰는 브라우저는 예전처럼 JS로 재서 둔다.
  */
 const anchored = typeof CSS !== 'undefined' && CSS.supports?.('anchor-name', '--wl-lens') === true
+
+/** theme.css의 모바일 경계 — 이 폭 이하에서 주 내비 칸이 아이콘 위 · 글자 아래로 바뀐다 */
+const stackedQuery = '(max-width: 780px)'
+/** refine.css "내비 모바일 전환"의 전환 시간 · 곡선과 같아야 한다 (emphasized) */
+const stackMotion = { duration: 420, easing: 'cubic-bezier(0.2, 0, 0, 1)' }
 
 export type ChoiceAppearance = Exclude<keyof typeof lensSize, 'main'>
 type NavProps = ComponentPropsWithoutRef<'nav'> & {
@@ -99,6 +104,57 @@ export function WaterlineNav({
     }
     return () => observer.disconnect()
   }, [activeKey, appearance, lens, mover, slide])
+
+  // 주 내비가 모바일 배치(아이콘 위 · 글자 아래)로 바뀌거나 돌아올 때 아이콘 · 글자가 옛 자리에서 새 자리로 미끄러진다 (FLIP).
+  // 크기 · 높이 · 폭은 CSS 전환이 맡는다 (refine.css "내비 모바일 전환").
+  useEffect(() => {
+    const bar = nav.current
+    if (!bar || appearance !== 'main') return
+    const media = window.matchMedia(stackedQuery)
+    const parts = () =>
+      [...bar.querySelectorAll<Element>(':scope > :is(a, button) > :is(svg, .wl-nav-label)')]
+    /** 칸 가운데에서 본 아이콘 · 글자 가운데 — 같은 배치 안에서는 칸 크기가 바뀌어도 거의 그대로다 */
+    const offsets = () =>
+      parts().map((part) => {
+        const box = part.getBoundingClientRect()
+        const cell = part.parentElement?.getBoundingClientRect() ?? box
+        return {
+          x: box.left + box.width / 2 - (cell.left + cell.width / 2),
+          y: box.top + box.height / 2 - (cell.top + cell.height / 2),
+        }
+      })
+    let before = offsets()
+    let settle = 0
+    function change() {
+      const after = offsets()
+      const quiet =
+        document.documentElement.dataset.quality === 'lite' ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (!quiet) {
+        parts().forEach((part, i) => {
+          const from = before[i]
+          const to = after[i]
+          if (!from || !to) return
+          const dx = from.x - to.x
+          const dy = from.y - to.y
+          if (Math.hypot(dx, dy) < 0.5) return
+          part.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }], {
+            duration: stackMotion.duration,
+            easing: stackMotion.easing,
+          })
+        })
+      }
+      // 전환(크기 · 간격)이 끝난 뒤의 자리를 다음 전환의 출발점으로 둔다
+      window.clearTimeout(settle)
+      settle = window.setTimeout(() => (before = offsets()), stackMotion.duration + 40)
+    }
+    void document.fonts?.ready.then(() => (before = offsets()))
+    media.addEventListener('change', change)
+    return () => {
+      media.removeEventListener('change', change)
+      window.clearTimeout(settle)
+    }
+  }, [appearance])
 
   return (
     <nav

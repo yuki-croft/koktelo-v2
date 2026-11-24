@@ -608,3 +608,50 @@
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--md-sys-color-scrim) 40%, transparent);
   }
 }
+
+/* ── 내비 모바일 전환 (2026-11-24 사용자 요구) ──
+ * 폭이 줄어 아이콘이 글자 위로 올라가면(780px 이하) 칸이 44 → 56px로 높아져 바가 54 → 66px가 된다 (아이콘 17 → 21px).
+ * 바 폭 · 높이 · 아이콘 크기 · 글자 크기 · 간격은 CSS 전환으로, 아이콘 · 글자의 자리 이동은 WaterlineNav의 FLIP으로 함께 움직인다.
+ * lite · 동작 줄이기에서는 바로 바뀐다. 리퀴드 · 틴트 공통. */
+:root[data-design='waterline'] {
+  .wl-site .wl-nav.wl-nav > a {
+    min-height: 44px;
+  }
+  /* 줄 높이를 글자에 맞춰 둔다 — 넉넉한 본문 줄 높이(24px)면 세로로 바뀌는 첫 프레임에 칸이 3px 튄다 */
+  .wl-site .wl-nav.wl-nav > a > .wl-nav-label {
+    line-height: 16px;
+  }
+  .wl-site .wl-nav.wl-nav > a svg {
+    width: 17px;
+    height: 17px;
+  }
+  @media (max-width: 780px) {
+    .wl-site .wl-nav.wl-nav > a {
+      min-height: 56px;
+      gap: 4px;
+    }
+    .wl-site .wl-nav.wl-nav > a svg {
+      width: 21px;
+      height: 21px;
+    }
+  }
+}
+:root[data-design='waterline']:not([data-quality='lite']) {
+  @media (prefers-reduced-motion: no-preference) {
+    .wl-site .wl-nav.wl-nav {
+      transition: width 420ms var(--md-sys-motion-easing-emphasized);
+    }
+    .wl-site .wl-nav.wl-nav > a {
+      transition:
+        min-height 420ms var(--md-sys-motion-easing-emphasized),
+        gap 420ms var(--md-sys-motion-easing-emphasized),
+        font-size 420ms var(--md-sys-motion-easing-emphasized),
+        color 220ms var(--wl-curve);
+    }
+    .wl-site .wl-nav.wl-nav > a svg {
+      transition:
+        width 420ms var(--md-sys-motion-easing-emphasized),
+        height 420ms var(--md-sys-motion-easing-emphasized);
+    }
+  }
+}
