@@ -655,3 +655,150 @@
     }
   }
 }
+
+/* ── 배치 비율 — 사용자 레퍼런스(code_artifact.html "수면 리퀴드 글래스 개선판", 2026-11-24) ──
+ * 생김새(색 · 유리 · 모서리 모양 · 버튼 · 내비)는 그대로 두고, 화면 배치 비율만 레퍼런스 값으로 맞춘다:
+ * 본문 폭 1280 · 좌우 여백 · 두 단 비율과 간격 · 사진 높이 · 제목 크기 · 구역 사이 간격.
+ * 추천 › 내 재료의 재료 선택 UI(.wl-picker*)는 건드리지 않는다. 모바일 경계는 내비 전환과 같은 780px 유지. */
+:root[data-design='waterline'] {
+  --k-max: 1280px;
+  --k-gutter: clamp(18px, 3.6vw, 44px);
+
+  /* 레퍼런스처럼 구역 사이는 각 구역의 margin만으로 잰다 — 공통 grid gap(32~51px)이 겹쳐 더해지지 않게 */
+  .wl-site .k-screen {
+    gap: 0;
+    padding-block: clamp(18px, 3vw, 36px) 118px;
+  }
+  .wl-site .k-screen:not(.k-screen--design) h1 {
+    font-size: clamp(34px, 4.6vw, 62px);
+  }
+  .wl-site .k-screen h2 {
+    font-size: clamp(20px, 2.2vw, 26px);
+  }
+
+  /* 홈 표지: 글 0.88 : 사진 1.12 */
+  .wl-site .wl-cover {
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+    gap: clamp(24px, 4vw, 56px);
+    padding: clamp(28px, 4.5vw, 64px);
+  }
+  .wl-site .wl-cover .wl-picture {
+    height: clamp(320px, 50vh, 520px);
+  }
+  .wl-site .wl-lead {
+    gap: 14px;
+  }
+  .wl-site .wl-lead p {
+    max-width: 44ch;
+  }
+  .wl-site .wl-float {
+    inset: auto 5% 12%;
+  }
+  .wl-site .wl-sectionhead {
+    margin: 44px 0 18px;
+  }
+  /* 화면 제목 줄 — 아래 두 단의 margin-top 24px만 남긴다 (레퍼런스는 margin이 겹쳐 24px) */
+  .wl-site .k-screen > .wl-sectionhead:first-child {
+    margin-block: 0;
+  }
+  .wl-site :is(.wl-strip, .wl-shelf) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 14px 24px;
+  }
+
+  /* 두 단 화면 (도감 · 상세 · 추천 · 저널 · 글쓰기): 0.85 : 1.15, 간격 24 ~ 72 */
+  .wl-site :is(.wl-catalog, .wl-detail, .wl-journal, .wl-desk, .wl-match) {
+    gap: clamp(24px, 5vw, 72px);
+    margin-top: 24px;
+  }
+  .wl-site :is(.wl-catalog, .wl-detail) aside {
+    top: 84px;
+  }
+  .wl-site :is(.wl-catalog, .wl-story) .wl-picture {
+    height: clamp(280px, 42vw, 480px);
+  }
+  .wl-site .wl-detail .wl-picture {
+    height: clamp(300px, 44vw, 500px);
+  }
+  .wl-site .wl-match .wl-result .wl-picture {
+    height: clamp(280px, 40vw, 440px);
+  }
+  .wl-site .wl-bookmark {
+    right: 18px;
+    bottom: 18px;
+  }
+  .wl-site .wl-detail article > dl {
+    margin: 0 0 28px;
+  }
+  .wl-site .wl-detail ol {
+    margin: 12px 0 28px;
+  }
+  .wl-site .wl-entry {
+    gap: 6px;
+    padding: 20px 18px;
+  }
+  .wl-site .wl-desk {
+    padding: clamp(22px, 4vw, 44px);
+  }
+
+  /* 마이: 프로필 판 · 화면 설정 판 */
+  .wl-site .wl-profile {
+    gap: 16px;
+    padding: clamp(26px, 4.5vw, 56px);
+    margin-bottom: 32px;
+  }
+  .wl-site .wl-settings {
+    margin-top: 38px;
+  }
+
+  /* 로그인: 사진 1.15 : 판 1, 판이 사진 위로 10% 걸친다 */
+  .wl-site .wl-login {
+    grid-template-columns: 1.15fr 1fr;
+    margin-top: 24px;
+  }
+  .wl-site .wl-login .wl-picture {
+    height: clamp(340px, 50vh, 520px);
+  }
+  .wl-site .wl-sign {
+    padding: clamp(24px, 4vw, 48px);
+    margin: 24px 8% 24px -10%;
+  }
+  .wl-site .wl-sign h1 {
+    font-size: clamp(30px, 3.6vw, 42px);
+  }
+
+  @media (max-width: 780px) {
+    .wl-site :is(.wl-cover, .wl-catalog, .wl-detail, .wl-journal, .wl-desk, .wl-match, .wl-login) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+    .wl-site .wl-cover {
+      padding: 20px;
+      gap: 18px;
+    }
+    .wl-site .wl-cover .wl-picture {
+      height: 280px;
+    }
+    .wl-site .wl-lead {
+      gap: 8px;
+    }
+    .wl-site .wl-float {
+      inset: auto 2% 10%;
+    }
+    .wl-site .wl-detail .wl-picture {
+      height: 245px;
+    }
+    .wl-site :is(.wl-story, .wl-match .wl-result) .wl-picture {
+      height: 210px;
+    }
+    .wl-site .wl-login {
+      gap: 0;
+    }
+    .wl-site .wl-login .wl-picture {
+      height: 180px;
+    }
+    .wl-site .wl-sign {
+      margin: -52px 12px 12px;
+    }
+  }
+}
