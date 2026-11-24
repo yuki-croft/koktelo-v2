@@ -227,7 +227,7 @@ export function Write() {
           )}
           <FilePhoto onFile={setPhoto} />
           <Glass as="button" variant="action" className="wl-action" type="submit">
-            등록 시연
+            등록
           </Glass>
           <p role="status">{done ? '등록 화면을 확인했어요. 글은 공개되지 않아요.' : ''}</p>
         </form>
@@ -368,7 +368,7 @@ export function Login() {
               <input type="password" required defaultValue="sampleonly" autoComplete="off" />
             </label>
             <Glass as="button" variant="action" className="wl-action" type="submit">
-              로그인 시연
+              로그인
             </Glass>
           </form>
           <div role="status">

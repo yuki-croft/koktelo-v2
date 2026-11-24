@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Library } from './library'
 import { Link, useLocation } from 'react-router'
 import { Glass } from '@ds/glass/Glass'
-import { UserRound, type LucideIcon } from 'lucide-react'
+import { ImagePlus, UserRound, type LucideIcon } from 'lucide-react'
 import { NAV, activeNav } from '../common/nav'
 import { ME } from '../data/community'
 import type { Cocktail } from '../data/cocktails'
@@ -212,10 +212,17 @@ export function FilePhoto({ onFile }: { onFile: (url: string) => void }) {
     onFile(url)
     return () => URL.revokeObjectURL(url)
   }, [file, onFile])
+  // 브라우저 기본 "파일 선택" 대신 테마의 알약 버튼 + 고른 파일 이름 (입력은 버튼 위에 투명하게 겹친다)
   return (
-    <label className="wl-file">
-      사진 고르기
-      <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0])} />
-    </label>
+    <div className="wl-file">
+      <label className="wl-file-pick">
+        <ImagePlus size={17} aria-hidden="true" />
+        {file ? '다른 사진 고르기' : '사진 고르기'}
+        <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0])} />
+      </label>
+      <span className="wl-file-name" aria-live="polite">
+        {file ? file.name : '고른 사진 없음'}
+      </span>
+    </div>
   )
 }
