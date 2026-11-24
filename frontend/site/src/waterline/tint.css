@@ -228,14 +228,23 @@
   }
 }
 
-/* 다크 틴트 = 레퍼런스 다크: 흑연 남색 유리 + 옅은 빛 테두리, 바탕 위쪽에 파란 빛 */
+/*
+ * 다크 틴트 = 레퍼런스 다크를 단순하게: 바탕(위쪽 파란 빛)만 그라데이션, 나머지는 평평한 흑연 남색 면 + 얇은 테두리.
+ * 위 결 · 안쪽 빛 테두리 · 그림자 · 카드의 그라데이션 · 물결 무늬 없음. 파랑은 짙은 단색.
+ */
 :root[data-design='waterline'][data-theme='dark'][data-quality='standard'] {
   --wl-tint-face: color-mix(in oklab, var(--md-sys-color-scrim) 74%, var(--kt-color-official-container));
   --wl-tint-alpha: 82%;
   --wl-tint-hair: color-mix(in srgb, var(--wl-white) 11%, transparent);
-  --wl-tint-shine: color-mix(in srgb, var(--wl-white) 14%, transparent);
-  --wl-tint-grain: linear-gradient(180deg, color-mix(in srgb, var(--wl-white) 6%, transparent), transparent 60%);
-  --wl-tint-raise: color-mix(in srgb, var(--md-sys-color-scrim) 45%, transparent);
+  --wl-tint-shine: transparent;
+  --wl-tint-grain: none;
+  --wl-tint-raise: transparent;
+  --wl-glaze: none;
+  --wl-bevel: 0 0 0 0 transparent;
+  --wl-rim: transparent;
+  --kt-glass-highlight: transparent;
+  /* 짙은 파랑 — 흑연 남색에 어울리게 깊게 (흰 글자 7:1 안팎) */
+  --wl-blue-solid: color-mix(in oklab, var(--md-sys-color-tertiary-container) 24%, var(--md-sys-color-on-tertiary-fixed-variant));
   --wl-on-blue: var(--kt-fixed-light);
   --wl-chip-on: var(--wl-blue);
   --wl-chip-on-edge: transparent;
@@ -265,6 +274,35 @@
   }
   .wl-picker-photo {
     background: color-mix(in srgb, var(--wl-white) 86%, transparent);
+  }
+  .wl-picker-photo img {
+    filter: none;
+  }
+
+  /* 평평하게: 유리 면의 그림자 · 위 결 없음 */
+  .wl-site [data-variant][data-variant] {
+    --kt-glass-rim: 0 0 0 0 transparent;
+    --kt-glass-depth: 0 0 0 0 transparent;
+  }
+  .wl-site .wl-nav.wl-nav > .wl-nav-surface[data-variant] {
+    --kt-glass-depth: 0 0 0 0 transparent;
+  }
+  .wl-site :is(.wl-moving-nav, .wl-choice) > .wl-follow-lens.wl-follow-lens {
+    box-shadow: none;
+  }
+  .wl-site .wl-menu-lens-clip > .wl-menu-lens,
+  .wl-site .wl-account,
+  .wl-site .wl-picture {
+    box-shadow: none;
+  }
+
+  /* 카드(홈 표지 · 프로필 · 글쓰기 · 로그인): 그라데이션 · 물결 무늬 대신 평평한 흑연 면 */
+  .wl-site :is(.wl-cover, .wl-profile, .wl-desk, .wl-login) {
+    border: 1px solid var(--wl-tint-hair);
+    background: color-mix(in srgb, var(--wl-tint-face) var(--wl-tint-alpha), transparent);
+  }
+  .wl-site :is(.wl-cover, .wl-profile)::before {
+    content: none;
   }
 }
 
