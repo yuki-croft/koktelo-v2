@@ -45,7 +45,7 @@ export function Shore({ children }: { children: ReactNode }) {
     <Library.Provider value={{ saved, toggle }}>
       <div className="wl-site">
         <header className="wl-head" ref={header}>
-          <Glass as={Link} variant="dock" refract={false} className="wl-brand" to="/">
+          <Glass as={Link} variant="dock" className="wl-brand" to="/">
             <svg
               viewBox="0 0 32 32"
               width="32"
