@@ -17,10 +17,15 @@ export function useLensMover(
   lens: HTMLElement | null,
   displacement: RefObject<SVGFEDisplacementMapElement | null>,
   feel: LensFeel = LENS_FEEL.calm,
+  /** 크기 · 쉬는 자리를 CSS 앵커가 정할 때 (WaterlineNav) — 이동기는 transform 어긋남만 움직인다 */
+  sizeFromCss = false,
 ): LensMover | null {
   const mover = useMemo(
-    () => (lens ? new LensMover(lens, () => displacement.current, LENS_OPTICS.scale, feel) : null),
-    [lens, displacement, feel],
+    () =>
+      lens
+        ? new LensMover(lens, () => displacement.current, LENS_OPTICS.scale, feel, sizeFromCss)
+        : null,
+    [lens, displacement, feel, sizeFromCss],
   )
   useEffect(() => () => mover?.stop(), [mover])
   return mover

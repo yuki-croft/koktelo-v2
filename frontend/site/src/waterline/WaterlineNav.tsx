@@ -11,6 +11,13 @@ const lensSize = {
   library: { inline: -3, block: -3 },
 }
 
+/**
+ * CSS 앵커 위치를 쓸 수 있으면 렌즈의 쉬는 자리 · 크기는 CSS가 고른 칸에 붙인다(controls.css).
+ * 창 폭을 끌어 바꾸는 동안 JS가 한 프레임 늦게 따라가며 렌즈가 칸에서 떨어지던 문제를 없앤다 (2026-11-24 사용자 보고).
+ * JS는 칸을 옮길 때 미끄러지는 움직임만 맡는다. 못 쓰는 브라우저는 예전처럼 JS로 재서 둔다.
+ */
+const anchored = typeof CSS !== 'undefined' && CSS.supports?.('anchor-name', '--wl-lens') === true
+
 export type ChoiceAppearance = Exclude<keyof typeof lensSize, 'main'>
 type NavProps = ComponentPropsWithoutRef<'nav'> & {
   activeKey: string
@@ -27,10 +34,11 @@ export function WaterlineNav({
   const nav = useRef<HTMLElement>(null)
   const [lens, setLens] = useState<HTMLSpanElement | null>(null)
   const displacement = useRef<SVGFEDisplacementMapElement>(null)
-  const mover = useLensMover(lens, displacement, LENS_FEEL.calm)
+  const mover = useLensMover(lens, displacement, LENS_FEEL.calm, anchored)
   const mode = useLensMotionMode()
   const slide = appearance === 'main' && mode === 'spring' ? 'ease' : mode
   const lastBox = useRef<LensBox | null>(null)
+  const lastItem = useRef<HTMLElement | null>(null)
 
   useLayoutEffect(() => {
     const bar = nav.current
@@ -40,6 +48,23 @@ export function WaterlineNav({
     )
     lens.toggleAttribute('data-empty', !item)
     if (!item) return
+
+    if (anchored) {
+      bar.style.setProperty('--wl-lens-inline', `${lensSize[appearance].inline}px`)
+      bar.style.setProperty('--wl-lens-block', `${lensSize[appearance].block}px`)
+      const rest = { x: 0, y: 0, width: 0, height: 0 }
+      const previous = lastItem.current
+      lastItem.current = item
+      if (!mover.placed || !previous || previous === item || !previous.isConnected) {
+        mover.moveTo(rest, 'instant')
+        return
+      }
+      // 쉬는 자리는 앵커가 이미 새 칸으로 옮겼다 — 화면에서는 지금 보이는 곳(옛 칸 쪽)에서 출발해 미끄러진다
+      mover.rebase(previous.offsetLeft - item.offsetLeft, previous.offsetTop - item.offsetTop)
+      mover.moveTo(rest, slide)
+      return
+    }
+
     const first = bar.querySelector<HTMLElement>(':scope > :is(a, button)') ?? item
 
     function place(animate: boolean) {

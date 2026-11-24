@@ -64,17 +64,24 @@ export class LensMover {
   private frame = 0
   placed = false
 
+  /**
+   * sizeFromCss가 true면 크기 · 쉬는 자리는 CSS(앵커 위치)가 정하고, 이 이동기는 쉬는 자리로부터의 어긋남(transform)만 움직인다.
+   * 창 크기를 끌어 바꾸는 동안에도 렌즈가 칸과 같은 레이아웃에서 계산돼 떨어지지 않는다.
+   */
   constructor(
     readonly el: HTMLElement,
     private readonly displacement: () => SVGFEDisplacementMapElement | null,
     private readonly restScale: number,
     private readonly feel: LensFeel = LENS_FEEL.calm,
+    private readonly sizeFromCss = false,
   ) {}
 
   /** 크기는 바로, 위치는 mode대로 */
   moveTo(box: LensBox, mode: LensMotionMode) {
-    this.el.style.width = `${box.width}px`
-    this.el.style.height = `${box.height}px`
+    if (!this.sizeFromCss) {
+      this.el.style.width = `${box.width}px`
+      this.el.style.height = `${box.height}px`
+    }
     if (!this.placed || mode === 'instant') {
       this.stop()
       this.place(box.x, box.y)
@@ -127,6 +134,16 @@ export class LensMover {
     this.animation = this.el.animate(frames, { duration: samples.duration, easing: 'linear' })
     this.animation.addEventListener('finish', () => this.settle())
     this.followSpeed(distance)
+  }
+
+  /**
+   * 쉬는 자리가 (dx, dy)만큼 옮겨졌을 때(sizeFromCss) — 지금 화면 위치는 그대로 두고 어긋남 좌표만 바꾼다.
+   * 이어서 moveTo({x: 0, y: 0})를 부르면 지금 보이는 곳에서 새 쉬는 자리로 미끄러진다.
+   */
+  rebase(dx: number, dy: number) {
+    const now = this.current()
+    this.stop()
+    this.place(now.x + dx, now.y + dy)
   }
 
   stop() {

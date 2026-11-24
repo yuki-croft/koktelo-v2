@@ -90,6 +90,23 @@
       inset 0 1px 0 var(--wl-rim),
       0 3px 7px color-mix(in srgb, var(--wl-ink) 13%, transparent);
   }
+  /* 렌즈의 쉬는 자리 · 크기를 고른 칸에 앵커로 붙인다 — 창 폭을 끌어 바꾸는 중에도 칸과 같은 레이아웃에서 계산된다.
+   * 칸 사이를 옮길 때의 미끄러짐만 JS(transform)가 맡는다 (WaterlineNav). 앵커를 못 쓰면 이 블록 없이 JS가 잰다. */
+  @supports (anchor-name: --wl-lens) {
+    .wl-moving-nav > :is(a, button)[aria-current]:not([aria-current='false']) {
+      anchor-name: --wl-lens;
+    }
+    .wl-moving-nav > .wl-follow-lens {
+      position-anchor: --wl-lens;
+      left: calc(anchor(left) - var(--wl-lens-inline, 0px));
+      top: calc(anchor(top) - var(--wl-lens-block, 0px));
+      width: calc(anchor-size(width) + 2 * var(--wl-lens-inline, 0px));
+      height: calc(anchor-size(height) + 2 * var(--wl-lens-block, 0px));
+    }
+    .wl-moving-nav > .wl-follow-lens[data-empty] {
+      visibility: hidden;
+    }
+  }
   .wl-moving-nav > :is(a, button) {
     min-width: 0;
     word-break: keep-all;
