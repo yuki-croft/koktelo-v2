@@ -88,9 +88,16 @@ export function Shore({ children }: { children: ReactNode }) {
               </Link>
             ))}
           </WaterlineNav>
-          <Link to="/login" className="wl-account" aria-label="로그인">
+          <Glass
+            as={Link}
+            variant="dock"
+            refract={false}
+            className="wl-account"
+            to="/login"
+            aria-label="로그인"
+          >
             <UserRound size={20} />
-          </Link>
+          </Glass>
         </header>
         <main
           key={pathname}
@@ -215,11 +222,11 @@ export function FilePhoto({ onFile }: { onFile: (url: string) => void }) {
   // 브라우저 기본 "파일 선택" 대신 테마의 알약 버튼 + 고른 파일 이름 (입력은 버튼 위에 투명하게 겹친다)
   return (
     <div className="wl-file">
-      <label className="wl-file-pick">
+      <Glass as="label" variant="dock" refract={false} className="wl-file-pick">
         <ImagePlus size={17} aria-hidden="true" />
         {file ? '다른 사진 고르기' : '사진 고르기'}
         <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0])} />
-      </label>
+      </Glass>
       <span className="wl-file-name" aria-live="polite">
         {file ? file.name : '고른 사진 없음'}
       </span>
