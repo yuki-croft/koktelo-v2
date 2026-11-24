@@ -8,6 +8,8 @@ import './waterline/controls.css'
 import './waterline/navigation.css'
 import './waterline/ingredients.css'
 import './waterline/settings.css'
+import './waterline/picker.css'
+import './waterline/refine.css'
 import { App } from './App'
 
 const container = document.getElementById('root')

@@ -14,6 +14,9 @@ import { GlassLens } from '@ds/glass/GlassLens'
 import { IngredientGuideContext, ingredientNote } from './ingredients'
 
 const menuOptics = { bezel: 14, scale: 24 }
+/** 목록 렌즈 높이의 절반과 목록 위 · 아래 안쪽 여백 (controls.css .wl-menu-lens · .wl-menu-items와 같아야 한다) */
+const lensHalf = 24
+const listPad = { top: 4, bottom: 6 }
 
 /** 단일 선택 메뉴. 초점과 목록 스크롤은 열려 있는 메뉴 안에서만 옮긴다. */
 export function FilterMenu({
@@ -135,9 +138,18 @@ export function FilterMenu({
       onPointerMove={(event) => {
         const panel = surface.current
         if (!open || !panel || event.pointerType !== 'mouse') return
+        // 메뉴 밖(버튼 · 유리 가장자리)으로 나가면 목록 렌즈를 바로 거둔다
+        if (pointing && !(event.target instanceof Element && event.target.closest('.wl-list-menu'))) {
+          setPointing(false)
+          setHovered(null)
+        }
         const bounds = panel.getBoundingClientRect()
         panel.style.setProperty('--kt-glass-x', `${event.clientX - bounds.left}px`)
         panel.style.setProperty('--kt-glass-y', `${event.clientY - bounds.top}px`)
+      }}
+      onPointerLeave={() => {
+        setPointing(false)
+        setHovered(null)
       }}
       onBlur={(e) => {
         if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) updateOpen(false)
@@ -187,7 +199,11 @@ export function FilterMenu({
             const box = list.getBoundingClientRect()
             // Undo the opening scale so the lens stays aligned with the pointer height.
             const y = (event.clientY - box.top) * (list.offsetHeight / box.height)
-            list.style.setProperty('--wl-menu-lens-y', `${y}px`)
+            // 목록 끝에 닿으면 렌즈는 거기서 멈춘다 (첫 칸 · 마지막 칸 위)
+            const top = listPad.top + lensHalf
+            const bottom = list.offsetHeight - listPad.bottom - lensHalf
+            const clamped = Math.min(Math.max(y, top), Math.max(top, bottom))
+            list.style.setProperty('--wl-menu-lens-y', `${clamped}px`)
             if (!pointing) setPointing(true)
           }}
           onPointerLeave={() => {

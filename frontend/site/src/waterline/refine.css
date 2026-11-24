@@ -1,0 +1,188 @@
+/*
+ * 수면 다듬기 (2026-11-24 사용자 요구) — 다른 수면 CSS 뒤에 불러와 덧그린다.
+ *   1 내비 선택 밑줄 삭제 → 선택은 렌즈 + 글자 굵기로만
+ *   2 내비 · 선택 바 · 목록을 같은 흰 유리로
+ *   3 바탕에 옅은 색
+ *   5 글씨: iOS 기준 위계 (Pretendard 하나, 영문 기울인 세리프 제거)
+ *   6 모드: 리퀴드(맑은 유리) · 틴트(짙은 흰 유리, 굴절 없음 = data-quality standard)
+ *   7 다크: 깊은 남색 · 자두색 바탕 + 옅은 흰빛 유리 + 빛 테두리
+ * 규칙: 토큰 색만 · backdrop-filter 없음(유리는 @ds/glass).
+ */
+:root[data-design='waterline'] {
+  /* ── 2 흰 유리 ─────────────────────────────────────── */
+  --wl-white: var(--kt-fixed-light);
+  --wl-dock-tint: var(--wl-white);
+  --wl-glass-line: color-mix(in srgb, var(--wl-ink) 10%, transparent);
+  --wl-lens-edge: color-mix(in srgb, var(--wl-ink) 14%, transparent);
+  --wl-glaze: linear-gradient(180deg, color-mix(in srgb, var(--wl-white) 70%, transparent), transparent);
+  --wl-skin: color-mix(in srgb, var(--wl-white) 62%, transparent);
+  --wl-edge: var(--wl-glass-line);
+  --wl-bevel:
+    inset 0 1px 0 color-mix(in srgb, var(--wl-white) 90%, transparent),
+    0 1px 2px color-mix(in srgb, var(--wl-ink) 6%, transparent),
+    0 6px 18px color-mix(in srgb, var(--wl-ink) 7%, transparent);
+  /* 3 바탕에 섞을 색 (라이트: 하늘빛 · 살구빛) */
+  --wl-wash-a: var(--kt-color-official-container);
+  --wl-wash-b: var(--kt-color-flavor-fruity-container);
+  --wl-wash-strength: 46%;
+
+  .wl-site :is(.wl-choice, .wl-moving-nav) > .wl-nav-surface,
+  .wl-site .wl-list-liquid,
+  .wl-site .wl-rail,
+  .wl-site .wl-catalog-search,
+  .wl-site .wl-measure {
+    --wl-choice-tint: var(--wl-white);
+    --kt-glass-tint: var(--wl-white);
+    --kt-glass-line: var(--wl-glass-line);
+    --kt-glass-depth:
+      0 1px 2px color-mix(in srgb, var(--wl-ink) 6%, transparent),
+      0 8px 24px color-mix(in srgb, var(--wl-ink) 8%, transparent);
+  }
+  .wl-site .wl-choice[data-appearance] {
+    --wl-choice-tint: var(--wl-white);
+  }
+  .wl-site .wl-moving-nav > .wl-follow-lens,
+  .wl-site .wl-menu-lens-clip > .wl-menu-lens,
+  .wl-site .wl-list-liquid {
+    border-color: var(--wl-lens-edge);
+  }
+  .wl-site .wl-moving-nav > .wl-follow-lens:not([data-refract]),
+  .wl-site .wl-choice > .wl-follow-lens:not([data-refract]) {
+    background: color-mix(in srgb, var(--wl-white) 78%, transparent);
+  }
+  .wl-brand,
+  .wl-account {
+    background: color-mix(in srgb, var(--wl-white) 72%, transparent);
+    box-shadow: var(--wl-bevel);
+  }
+
+  /* ── 1 밑줄 삭제: 선택은 렌즈 + 글자로 ─────────────── */
+  .wl-site
+    :is(.wl-nav a, .wl-choice button, .k-tabs button, .k-segment button, .wl-options button, .k-chip)::before,
+  .wl-site .wl-menu-label::after {
+    content: none;
+  }
+  .wl-site :is(.wl-nav a, .wl-choice button) {
+    color: var(--md-sys-color-on-surface-variant);
+    transition: color 220ms var(--wl-curve);
+  }
+  .wl-site :is(.wl-nav a, .wl-choice button):is([aria-current='page'], [aria-current='true'], [aria-pressed='true']) {
+    color: var(--wl-ink);
+    font-weight: 600;
+  }
+
+  /* ── 3 바탕에 옅은 색 ─────────────────────────────── */
+  .wl-site {
+    isolation: isolate;
+    background: var(--md-sys-color-surface);
+  }
+  .wl-site::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(60vmax 50vmax at 8% 0%, color-mix(in srgb, var(--wl-wash-a) var(--wl-wash-strength), transparent), transparent 70%),
+      radial-gradient(55vmax 45vmax at 100% 100%, color-mix(in srgb, var(--wl-wash-b) var(--wl-wash-strength), transparent), transparent 70%),
+      var(--md-sys-color-surface);
+  }
+
+  /* ── 5 글씨 (iOS 위계: 큰 제목은 굵고 촘촘하게, 본문은 조금 넓게) ─ */
+  .wl-site {
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    letter-spacing: -0.01em;
+  }
+  .k-screen:not(.k-screen--design) h1 {
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+  .k-screen h2 {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .wl-brand {
+    font-weight: 700;
+    letter-spacing: -0.04em;
+  }
+  .wl-lead i,
+  .wl-detail article > i {
+    font: 500 clamp(18px, 2vw, 26px) / 1.2 'Pretendard Variable', Pretendard, sans-serif;
+    font-style: normal;
+    letter-spacing: -0.01em;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+}
+
+/* ── 6 틴트: 짙은 흰 유리, 굴절 · 반사광 없음 ──────────── */
+:root[data-design='waterline'][data-quality='standard'] {
+  .wl-site [data-variant][data-variant] {
+    --kt-glass-alpha: 80%;
+  }
+  .wl-site :is(.wl-moving-nav, .wl-choice) > .wl-follow-lens {
+    background: color-mix(in srgb, var(--wl-white) 92%, transparent);
+  }
+}
+
+/* ── 7 다크: 밤의 바 — 깊은 남색 · 자두색 바탕, 옅은 흰빛 유리 ── */
+:root[data-design='waterline'][data-theme='dark'] {
+  --wl-wash-a: var(--kt-color-expert-container);
+  --wl-wash-b: var(--md-sys-color-primary-container);
+  --wl-wash-strength: 38%;
+  --wl-glass-line: color-mix(in srgb, var(--wl-white) 16%, transparent);
+  --wl-lens-edge: color-mix(in srgb, var(--wl-white) 26%, transparent);
+  --wl-rim: color-mix(in srgb, var(--wl-white) 30%, transparent);
+  --wl-glaze: linear-gradient(180deg, color-mix(in srgb, var(--wl-white) 10%, transparent), transparent);
+  --wl-skin: color-mix(in srgb, var(--wl-white) 8%, transparent);
+  --wl-bevel:
+    inset 0 1px 0 color-mix(in srgb, var(--wl-white) 22%, transparent),
+    0 8px 24px color-mix(in srgb, var(--md-sys-color-scrim) 40%, transparent);
+
+  .wl-site {
+    background: color-mix(in oklab, var(--md-sys-color-surface) 62%, var(--kt-color-official-container));
+  }
+  .wl-site::before {
+    background:
+      radial-gradient(60vmax 50vmax at 0% 0%, color-mix(in srgb, var(--wl-wash-a) var(--wl-wash-strength), transparent), transparent 70%),
+      radial-gradient(55vmax 45vmax at 100% 100%, color-mix(in srgb, var(--wl-wash-b) 26%, transparent), transparent 70%),
+      color-mix(in oklab, var(--md-sys-color-surface) 62%, var(--kt-color-official-container));
+  }
+  .wl-site :is(.wl-choice, .wl-moving-nav) > .wl-nav-surface,
+  .wl-site .wl-list-liquid,
+  .wl-site .wl-rail,
+  .wl-site .wl-catalog-search,
+  .wl-site .wl-measure {
+    /* 밤 유리: 바탕보다 한 톤 밝은 남색 유리 + 옅은 흰빛 테두리 — 밝은 사진 위에서도 글자가 읽힌다 */
+    --kt-glass-tint: color-mix(in oklab, var(--md-sys-color-surface-container-high) 72%, var(--kt-color-official-container));
+    --kt-glass-alpha: 66%;
+    --kt-glass-on: var(--wl-ink);
+    --kt-glass-depth: 0 10px 30px color-mix(in srgb, var(--md-sys-color-scrim) 45%, transparent);
+  }
+  .wl-site .wl-moving-nav > .wl-follow-lens:not([data-refract]),
+  .wl-site .wl-choice > .wl-follow-lens:not([data-refract]) {
+    background: color-mix(in srgb, var(--wl-white) 16%, transparent);
+  }
+  .wl-site :is(.wl-moving-nav, .wl-choice) > .wl-follow-lens {
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--wl-white) 35%, transparent),
+      0 4px 12px color-mix(in srgb, var(--md-sys-color-scrim) 35%, transparent);
+  }
+  .wl-brand,
+  .wl-account {
+    background: color-mix(in srgb, var(--wl-white) 10%, transparent);
+  }
+  .wl-nav a {
+    text-shadow: none;
+  }
+  /* 사진이 가장 밝은 주인공 — 사진 테두리에 옅은 빛 선 */
+  .wl-picture {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--wl-white) 10%, transparent);
+  }
+}
+:root[data-design='waterline'][data-theme='dark'][data-quality='standard'] {
+  .wl-site [data-variant][data-variant] {
+    --kt-glass-tint: color-mix(in oklab, var(--md-sys-color-surface) 70%, var(--wl-white));
+    --kt-glass-alpha: 82%;
+  }
+}

@@ -257,11 +257,11 @@ const THEME_CHOICES: [string, ThemePref][] = [
   ['라이트', 'light'],
   ['다크', 'dark'],
 ]
+/** 모드는 리퀴드(맑은 유리 · 굴절) · 틴트(짙은 흰 유리 · 굴절 없음) 둘. 틴트 = 품질 standard */
 const QUALITY_CHOICES: [string, QualityPref][] = [
   ['자동', 'auto'],
   ['리퀴드', 'liquid'],
-  ['보통', 'standard'],
-  ['저성능', 'lite'],
+  ['틴트', 'standard'],
 ]
 function labelOf<T extends string>(choices: [string, T][], value: T): string {
   return choices.find(([, v]) => v === value)?.[0] ?? choices[0]![0]
@@ -269,7 +269,7 @@ function labelOf<T extends string>(choices: [string, T][], value: T): string {
 function valueOf<T extends string>(choices: [string, T][], label: string): T {
   return choices.find(([l]) => l === label)?.[1] ?? choices[0]![1]
 }
-/** 화면 설정 — 테마(라이트 · 다크)와 유리 품질. 이 브라우저에 저장된다 */
+/** 화면 설정 — 테마(라이트 · 다크)와 유리 모드. 이 브라우저에 저장된다 */
 function ScreenSettings() {
   const theme = useTheme()
   const quality = useQuality()
@@ -286,7 +286,7 @@ function ScreenSettings() {
       />
       <ChoiceRail
         appearance="library"
-        label="유리 품질"
+        label="유리 모드"
         items={QUALITY_CHOICES.map(([l]) => l)}
         selected={labelOf(QUALITY_CHOICES, quality.pref)}
         refract={false}

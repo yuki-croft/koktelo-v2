@@ -13,9 +13,9 @@ npm run site:build   # → output/site/dist
 |---|---|
 | `/` | 홈 |
 | `/cocktails` · `/cocktails/:slug` | 도감 · 상세 |
-| `/recommend` | 추천 |
+| `/recommend` | 추천 (내 재료: 사진 재료 선택 창) |
 | `/community` · `/community/posts/:id` · `/community/write` | 바 저널 · 게시글 · 글쓰기 |
-| `/me` | 마이 (화면 설정: 테마 · 유리 품질) |
+| `/me` | 마이 (화면 설정: 테마 · 유리 모드 리퀴드/틴트) |
 | `/login` | 로그인 |
 
 ```

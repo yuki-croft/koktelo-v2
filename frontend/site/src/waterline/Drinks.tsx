@@ -9,6 +9,8 @@ import { ChoiceRail, DrinkLink, FilePhoto, Picture, Rail } from './kit'
 import { FilterMenu } from './FilterMenu'
 import { useLibrary } from './library'
 import { IngredientName, IngredientText } from './IngredientGuide'
+import { IngredientPicker } from './IngredientPicker'
+import { matchPantry } from '../data/pantry'
 const picks = ['daiquiri', 'aperol-spritz', 'espresso-martini'].map(findCocktail)
 export function Home() {
   const [pick, setPick] = useState(0)
@@ -200,17 +202,18 @@ function Recipe({ slug }: { slug?: string }) {
 }
 export function Recommend() {
   const [mode, setMode] = useState('내 재료'),
-    [ingredient, setIngredient] = useState(ME.bar[0]!),
+    [pantry, setPantry] = useState<string[]>(() => [...ME.bar]),
     [mood, setMood] = useState('상쾌한'),
     [photo, setPhoto] = useState('')
-  const list = COCKTAILS.filter((c) =>
-    mode === '내 재료'
-      ? c.ingredients.some((i) => i.name === ingredient)
-      : mode === '분위기'
-        ? c.moods.includes(mood)
-        : true,
-  )
-  const result = mode === '사진' ? (photo ? picks[1] : undefined) : list[0]
+  const best = mode === '내 재료' ? matchPantry(pantry)[0] : undefined
+  const result =
+    mode === '사진'
+      ? photo
+        ? picks[1]
+        : undefined
+      : mode === '내 재료'
+        ? best?.cocktail
+        : COCKTAILS.find((c) => c.moods.includes(mood))
   return (
     <Screen name="recommend">
       <h1>한 잔 찾기</h1>
@@ -226,7 +229,7 @@ export function Recommend() {
           />
           <h2 className="wl-enter" key={`heading-${mode}`}>
             {mode === '내 재료'
-              ? '기준 재료를 하나 고르세요'
+              ? '가진 재료를 고르세요'
               : mode === '분위기'
                 ? '어떤 맛이 끌리나요?'
                 : '사진으로 찾아보기'}
@@ -237,17 +240,8 @@ export function Recommend() {
             <p>시연용으로 준비된 한 잔을 보여줘요.</p>
           </div>
           {mode === '내 재료' && (
-            <div className="wl-options wl-enter">
-              {ME.bar.map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  aria-pressed={ingredient === v}
-                  onClick={() => setIngredient(v)}
-                >
-                  {v}
-                </button>
-              ))}
+            <div className="wl-enter wl-picker-wrap">
+              <IngredientPicker selected={pantry} onChange={setPantry} />
             </div>
           )}
           {mode === '분위기' && (
@@ -265,13 +259,21 @@ export function Recommend() {
             {result ? (
               <>
                 <DrinkLink c={result} explainBase={mode !== '내 재료'} />
+                {mode === '내 재료' && best && (
+                  <p className="wl-pantry-fit">
+                    재료 {best.have.length + best.missing.length}개 중 {best.have.length}개 있음
+                    {best.missing.length > 0 && <> · 더 필요: {best.missing.join(', ')}</>}
+                  </p>
+                )}
                 <Picture c={result} />
               </>
             ) : (
               <p>
                 {mode === '사진'
                   ? '사진을 고르면 결과가 여기에 나타나요.'
-                  : '이 분위기에 맞는 잔이 없어요.'}
+                  : mode === '내 재료'
+                    ? '재료를 하나 이상 고르면 만들 수 있는 잔을 보여줘요.'
+                    : '이 분위기에 맞는 잔이 없어요.'}
               </p>
             )}
           </div>
