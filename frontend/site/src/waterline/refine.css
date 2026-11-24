@@ -185,12 +185,12 @@
   }
 }
 
-/* ── 로고: 맑은 리퀴드 글래스 — 블러는 아주 약하게, 가장자리 굴절 · 위 반사광 · 아래 안쪽 그늘로 유리 느낌 ── */
+/* ── 로고: 맑은 리퀴드 글래스 — 블러 8px, 가장자리 굴절 · 위 반사광 · 아래 안쪽 그늘로 유리 느낌 ── */
 :root[data-design='waterline'] {
   .wl-site .wl-head > .wl-brand {
     --kt-glass-tint: var(--wl-white);
     --kt-glass-alpha: 22%;
-    --kt-glass-blur: 2px;
+    --kt-glass-blur: 8px;
     --kt-glass-saturate: 160%;
     --kt-glass-line: color-mix(in srgb, var(--wl-white) 70%, transparent);
     --kt-glass-rim:
