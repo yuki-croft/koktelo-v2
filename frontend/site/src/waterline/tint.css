@@ -120,6 +120,15 @@
     text-shadow: none;
   }
 
+  /* 추천 페이지의 포인트 = 고르는 방법 바(내 재료 · 분위기 · 사진) — 이 페이지엔 주 행동 버튼이 없다 */
+  .wl-site .wl-match .wl-choice[data-appearance='methods'] > .wl-follow-lens.wl-follow-lens.wl-follow-lens {
+    border-color: transparent;
+    background: var(--wl-blue);
+  }
+  .wl-site .wl-match .wl-choice[data-appearance='methods'] button:is([aria-pressed='true'], [aria-current='true']) {
+    color: var(--wl-on-blue);
+  }
+
   /* 페이지의 포인트 = 주 행동 버튼(유리 action) 하나만 파란 단색 */
   .wl-site [data-variant='action'][data-variant='action'] {
     --kt-glass-tint: var(--wl-blue-solid);
