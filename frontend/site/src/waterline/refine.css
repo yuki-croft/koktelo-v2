@@ -456,13 +456,13 @@
     --wl-pick-skin: color-mix(in srgb, var(--wl-navglass-tint) var(--wl-navglass-alpha), transparent);
     --wl-pick-ring: color-mix(in srgb, var(--wl-ink) 55%, transparent);
   }
-  .wl-site .wl-picker :is(.wl-picker-search, .wl-picker-groups button, .wl-picker-chosen button, .wl-picker-tile) {
+  .wl-site .wl-picker :is(.wl-picker-search, .wl-picker-groups button, .wl-picker-chosen button, .wl-picker-photo) {
     position: relative;
     border: 0;
     background: var(--wl-pick-skin);
     box-shadow: var(--wl-glass-air);
   }
-  .wl-site .wl-picker :is(.wl-picker-search, .wl-picker-groups button, .wl-picker-chosen button, .wl-picker-tile)::before {
+  .wl-site .wl-picker :is(.wl-picker-search, .wl-picker-groups button, .wl-picker-chosen button, .wl-picker-photo)::before {
     content: '';
     position: absolute;
     inset: 0;
@@ -511,37 +511,98 @@
     font-weight: 500;
   }
 
-  /* 사진 칸: 유리 카드 + 맑은 우물 */
-  .wl-site .wl-picker .wl-picker-tile {
-    padding: 7px 7px 11px;
-    border-radius: 24px;
+  /* 재료 칸 — 상자 없이 병이 주인공 (R-001 P3 콘텐츠가 곧 요소 · P4 걸침).
+   * 병은 둥근 유리 받침(제어 센터의 둥근 유리 버튼) 위에 서고, 병목은 받침 위로 넘어 나온다.
+   * 받침 안쪽 아래에 빛이 고여 병이 밑에서 비춰진다. 이름 · 분류는 받침 아래 맨 글자 — 카드 · 색 상자 없음.
+   * 고르면: 받침에 렌즈와 같은 잉크 테두리 + 체크, 이름이 굵어지고 병이 살짝 들린다(집어 든다, P8). */
+  .wl-site .wl-picker .wl-picker-grid {
+    gap: 30px 8px;
+    padding-block-start: 34px;
+  }
+  .wl-site .wl-picker .wl-picker-grid .wl-picker-tile {
+    justify-items: center;
+    gap: 1px;
+    padding: 0 2px 4px;
+    border: 0;
+    border-radius: 20px;
+    background: transparent;
+    box-shadow: none;
+    text-align: center;
   }
   .wl-site .wl-picker .wl-picker-photo {
-    border-radius: 18px;
-    background: color-mix(in srgb, var(--wl-white) 55%, transparent);
+    --wl-pick-glow: color-mix(in srgb, var(--wl-white) 75%, transparent);
+    width: min(100%, 128px);
+    aspect-ratio: 1;
+    margin-block-end: 10px;
+    border-radius: 50%;
+    overflow: visible;
+    background:
+      radial-gradient(closest-side at 50% 82%, var(--wl-pick-glow), transparent),
+      var(--wl-pick-skin);
+    transition: box-shadow 200ms ease-out;
   }
-  .wl-site .wl-picker .wl-picker-tile[aria-pressed='true'] {
+  .wl-site .wl-picker .wl-picker-photo img {
+    position: absolute;
+    left: 50%;
+    bottom: 5%;
+    z-index: 2;
+    width: 100%;
+    height: 136%;
+    translate: -50% 0;
+    object-fit: contain;
+    object-position: 50% 100%;
+    filter: drop-shadow(0 5px 5px color-mix(in srgb, var(--md-sys-color-scrim) 22%, transparent));
+    transition: translate 240ms var(--wl-curve);
+  }
+  .wl-site .wl-picker .wl-picker-mono {
+    position: relative;
+    z-index: 2;
+    color: var(--wl-ink);
+  }
+  .wl-site .wl-picker .wl-picker-tile[aria-pressed='true'] .wl-picker-photo {
     box-shadow:
       inset 0 0 0 1.5px var(--wl-pick-ring),
       var(--wl-glass-air);
   }
+  .wl-site .wl-picker .wl-picker-tile[aria-pressed='true'] .wl-picker-photo img {
+    translate: -50% -6px;
+  }
   .wl-site .wl-picker .wl-picker-check {
+    top: 2%;
+    right: 2%;
+    z-index: 3;
     background: var(--wl-ink);
     color: var(--md-sys-color-surface);
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--wl-white) 80%, transparent);
   }
+  .wl-site .wl-picker .wl-picker-tile strong {
+    max-width: 100%;
+    color: var(--wl-ink);
+    font-weight: 500;
+  }
+  .wl-site .wl-picker .wl-picker-tile[aria-pressed='true'] strong {
+    font-weight: 700;
+  }
   .wl-site .wl-picker :is(.wl-picker-tile small, .wl-picker-count) {
     color: color-mix(in srgb, var(--wl-ink) 72%, transparent);
     opacity: 1;
+  }
+  .wl-site .wl-picker-grid .wl-picker-tile:active {
+    scale: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wl-site .wl-picker .wl-picker-photo img {
+      transition: none;
+    }
   }
 }
 :root[data-design='waterline'][data-quality='liquid'][data-theme='dark'] {
   .wl-site .wl-picker {
     --wl-pick-ring: color-mix(in srgb, var(--wl-ink) 70%, transparent);
   }
-  /* 밤: 사진(병)이 읽히도록 우물은 밝게 둔다 */
+  /* 밤: 받침 안 빛을 더 모아 어두운 병(위스키 등)도 윤곽이 읽힌다 */
   .wl-site .wl-picker .wl-picker-photo {
-    background: color-mix(in srgb, var(--wl-white) 82%, transparent);
+    --wl-pick-glow: color-mix(in srgb, var(--wl-white) 42%, transparent);
   }
   .wl-site .wl-picker .wl-picker-check {
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--md-sys-color-scrim) 40%, transparent);
