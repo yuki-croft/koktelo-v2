@@ -33,6 +33,8 @@
   --wl-dock-pill: var(--wl-white);
   --wl-dock-pill-edge: var(--wl-tint-hair);
   --wl-dock-depth: 0 8px 26px color-mix(in srgb, var(--wl-ink) 10%, transparent);
+  /* 목록에서 가리킨 칸의 고정 강조 */
+  --wl-hover: color-mix(in srgb, var(--wl-ink) 7%, transparent);
 
   /* 유리 아닌 버튼 · 칩이 쓰는 재질 변수 */
   --wl-skin: color-mix(in srgb, var(--wl-tint-face) var(--wl-tint-alpha), transparent);
@@ -155,6 +157,37 @@
     box-shadow: inset 0 1px 0 var(--wl-tint-shine);
   }
 
+  /* 모션 — 틴트는 가볍게:
+   *   마우스를 따라다니는 목록 렌즈 · 반사광 없음 (FilterMenu가 리퀴드에서만 켠다) → 가리킨 칸은 고정 강조
+   *   펼침 목록 유리의 크기 애니메이션(매 프레임 레이아웃 + 블러 다시 그림) 없음 → 짧은 페이드
+   *   누를 때 렌즈 부풀기 · 글자 확대 · 밑줄 그리기 없음 */
+  .wl-site .wl-list > .wl-list-liquid {
+    transition: none;
+  }
+  .wl-site .wl-list > .wl-list-menu {
+    animation: wl-tint-fade 140ms ease-out backwards;
+  }
+  .wl-site .wl-list-menu button[data-hovered],
+  .wl-site .wl-list-menu button:focus-visible {
+    background: var(--wl-hover);
+  }
+  .wl-site .wl-list-menu .wl-menu-label,
+  .wl-site .wl-list-menu button[data-hovered] .wl-menu-label,
+  .wl-site .wl-list-menu button:focus-visible .wl-menu-label {
+    scale: none;
+    transition: none;
+  }
+  .wl-site .wl-list-menu .wl-menu-label::after {
+    content: none;
+  }
+  .wl-site .wl-moving-nav.wl-moving-nav > .wl-follow-lens.wl-follow-lens {
+    scale: none;
+  }
+  .wl-site .wl-moving-nav.wl-moving-nav > * > .wl-nav-label {
+    scale: none;
+    transition: none;
+  }
+
   /* 재료 선택 창: 큰 유리 판 안에 둥근 검색창 · 칩 · 사진 칸 */
   .wl-site .wl-picker {
     padding: 18px;
@@ -215,6 +248,7 @@
   --wl-dock-pill: color-mix(in srgb, var(--kt-fixed-light) 14%, transparent);
   --wl-dock-pill-edge: transparent;
   --wl-dock-depth: 0 10px 30px color-mix(in srgb, var(--md-sys-color-scrim) 28%, transparent);
+  --wl-hover: color-mix(in srgb, var(--wl-white) 10%, transparent);
 
   .wl-site::before {
     background:
@@ -231,5 +265,11 @@
   }
   .wl-picker-photo {
     background: color-mix(in srgb, var(--wl-white) 86%, transparent);
+  }
+}
+
+@keyframes wl-tint-fade {
+  from {
+    opacity: 0;
   }
 }

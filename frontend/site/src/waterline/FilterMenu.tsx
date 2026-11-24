@@ -11,6 +11,7 @@ import {
 import { Check, ChevronDown } from 'lucide-react'
 import { Glass } from '@ds/glass/Glass'
 import { GlassLens } from '@ds/glass/GlassLens'
+import { useQuality } from '@ds/quality/QualityContext'
 import { IngredientGuideContext, ingredientNote } from './ingredients'
 
 const menuOptics = { bezel: 14, scale: 24 }
@@ -38,6 +39,8 @@ export function FilterMenu({
 }) {
   const id = useId()
   const explain = useContext(IngredientGuideContext)
+  // 마우스를 따라다니는 목록 렌즈 · 반사광은 리퀴드에서만 (틴트 · 라이트는 고정 강조)
+  const follow = useQuality().quality === 'liquid'
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const surface = useRef<HTMLDivElement>(null)
@@ -137,7 +140,7 @@ export function FilterMenu({
       data-above={above || undefined}
       onPointerMove={(event) => {
         const panel = surface.current
-        if (!open || !panel || event.pointerType !== 'mouse') return
+        if (!follow || !open || !panel || event.pointerType !== 'mouse') return
         // 메뉴 밖(버튼 · 유리 가장자리)으로 나가면 목록 렌즈를 바로 거둔다
         if (pointing && !(event.target instanceof Element && event.target.closest('.wl-list-menu'))) {
           setPointing(false)
@@ -194,7 +197,7 @@ export function FilterMenu({
           data-pointing={hovered !== null || undefined}
           onKeyDown={move}
           onPointerMove={(event) => {
-            if (event.pointerType !== 'mouse') return
+            if (!follow || event.pointerType !== 'mouse') return
             const list = event.currentTarget
             const box = list.getBoundingClientRect()
             // Undo the opening scale so the lens stays aligned with the pointer height.
@@ -212,7 +215,7 @@ export function FilterMenu({
           }}
         >
           <div className="wl-menu-lens-clip" aria-hidden>
-            {pointing && <GlassLens className="wl-menu-lens" optics={menuOptics} />}
+            {follow && pointing && <GlassLens className="wl-menu-lens" optics={menuOptics} />}
           </div>
           <div className="wl-menu-items" role="presentation" ref={menu}>
             {options.map((item, i) => (
