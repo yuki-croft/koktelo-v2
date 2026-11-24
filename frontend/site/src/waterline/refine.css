@@ -50,7 +50,6 @@
   .wl-site .wl-choice > .wl-follow-lens:not([data-refract]) {
     background: color-mix(in srgb, var(--wl-white) 78%, transparent);
   }
-  .wl-brand,
   .wl-account {
     background: color-mix(in srgb, var(--wl-white) 72%, transparent);
     box-shadow: var(--wl-bevel);
@@ -168,7 +167,6 @@
       inset 0 1px 0 color-mix(in srgb, var(--wl-white) 35%, transparent),
       0 4px 12px color-mix(in srgb, var(--md-sys-color-scrim) 35%, transparent);
   }
-  .wl-brand,
   .wl-account {
     background: color-mix(in srgb, var(--wl-white) 10%, transparent);
   }
@@ -185,4 +183,34 @@
     --kt-glass-tint: color-mix(in oklab, var(--md-sys-color-surface) 70%, var(--wl-white));
     --kt-glass-alpha: 82%;
   }
+}
+
+/* ── 로고: 더 큰 흰 유리 배경 + 블러 (2026-11-24 사용자 요구) ── */
+:root[data-design='waterline'] {
+  .wl-site .wl-head > .wl-brand {
+    --kt-glass-tint: var(--wl-white);
+    --kt-glass-alpha: 58%;
+    --kt-glass-blur: 18px;
+    --kt-glass-line: var(--wl-glass-line);
+    --kt-glass-depth:
+      0 1px 2px color-mix(in srgb, var(--wl-ink) 6%, transparent),
+      0 8px 24px color-mix(in srgb, var(--wl-ink) 8%, transparent);
+    background: color-mix(in srgb, var(--kt-glass-tint) var(--kt-glass-alpha), transparent);
+    gap: 9px;
+    min-height: 58px;
+    padding: 0 26px 0 18px;
+    border-radius: 999px;
+    font-size: 23px;
+  }
+  .wl-site .wl-head > .wl-brand svg {
+    width: 32px;
+    height: 32px;
+  }
+}
+:root[data-design='waterline'][data-theme='dark'] .wl-site .wl-head > .wl-brand {
+  --kt-glass-tint: color-mix(in oklab, var(--md-sys-color-surface-container-high) 72%, var(--kt-color-official-container));
+  --kt-glass-alpha: 66%;
+}
+:root[data-design='waterline'][data-quality='standard'] .wl-site .wl-head > .wl-brand {
+  --kt-glass-alpha: 80%;
 }

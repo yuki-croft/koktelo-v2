@@ -45,7 +45,7 @@ export function Shore({ children }: { children: ReactNode }) {
     <Library.Provider value={{ saved, toggle }}>
       <div className="wl-site">
         <header className="wl-head" ref={header}>
-          <Link className="wl-brand" to="/">
+          <Glass as={Link} variant="dock" refract={false} className="wl-brand" to="/">
             <svg
               viewBox="0 0 32 32"
               width="32"
@@ -61,7 +61,7 @@ export function Shore({ children }: { children: ReactNode }) {
               <path d="m21 9 3.6-5" />
             </svg>
             콕텔로
-          </Link>
+          </Glass>
           <WaterlineNav
             className="wl-nav"
             aria-label="주 메뉴"
