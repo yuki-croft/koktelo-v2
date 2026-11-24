@@ -38,3 +38,17 @@ describe('detectAutoQuality (D-001 #8 B′)', () => {
     expect(resolveQuality('auto', desktop)).toBe('standard')
   })
 })
+
+describe('autoBest (ADR-019 수면 사이트)', () => {
+  const free: QualitySignals = { reducedTransparency: false, reducedMotion: false, deviceMemory: 8, hardwareConcurrency: 12 }
+  it('제약이 없으면 best를 고른다', () => {
+    expect(resolveQuality('auto', free, 'liquid')).toBe('liquid')
+  })
+  it('투명도 줄이기 · 저사양이면 best와 상관없이 lite', () => {
+    expect(resolveQuality('auto', { ...free, reducedTransparency: true }, 'liquid')).toBe('lite')
+    expect(resolveQuality('auto', { ...free, hardwareConcurrency: 4 }, 'liquid')).toBe('lite')
+  })
+  it('직접 고른 값은 그대로', () => {
+    expect(resolveQuality('standard', free, 'liquid')).toBe('standard')
+  })
+})

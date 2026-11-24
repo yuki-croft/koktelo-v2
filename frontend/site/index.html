@@ -8,7 +8,7 @@
     <title>콕텔로</title>
     <!--
       화면 깜빡임 방지: React보다 먼저 data-theme · data-quality를 정한다.
-      자동 품질 규칙은 src/design-system/quality/detect.ts와 같아야 한다 (DESIGN_SYSTEM §8, D-001 #8 B′ — auto는 standard · lite만).
+      자동 품질 규칙은 src/design-system/quality/detect.ts와 같아야 한다 (단 이 사이트는 제약이 없으면 liquid — App.tsx의 autoBest, ADR-019).
       저장 키는 src/design-system/theme/storage.ts의 STORAGE_KEYS와 같다.
     -->
     <script>
@@ -37,7 +37,7 @@
             (nav.hardwareConcurrency && nav.hardwareConcurrency <= 4)
           )
             quality = 'lite'
-          else quality = 'standard'
+          else quality = 'liquid'
         }
         root.dataset.theme = theme
         root.dataset.quality = quality

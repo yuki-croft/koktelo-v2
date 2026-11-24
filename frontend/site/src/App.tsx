@@ -36,11 +36,11 @@ const router = createBrowserRouter([
   },
 ])
 
-/** 콕텔로 사이트 — 수면 디자인 (ADR-019). 테마 · 품질은 제품 디자인 시스템의 프로바이더를 그대로 쓴다 */
+/** 콕텔로 사이트 — 수면 디자인 (ADR-019). 테마 · 품질은 제품 디자인 시스템의 프로바이더를 쓰고, 자동 품질은 제약이 없으면 liquid */
 export function App() {
   return (
     <ThemeProvider>
-      <QualityProvider>
+      <QualityProvider autoBest="liquid">
         <RouterProvider router={router} />
       </QualityProvider>
     </ThemeProvider>

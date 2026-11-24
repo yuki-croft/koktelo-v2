@@ -16,7 +16,8 @@ export interface QualitySignals {
   hardwareConcurrency?: number
 }
 
-export function detectAutoQuality(s: QualitySignals): Quality {
+/** best: 제약이 없을 때 auto가 고르는 값 — 제품 앱은 standard, 수면 사이트는 liquid (ADR-019) */
+export function detectAutoQuality(s: QualitySignals, best: Quality = 'standard'): Quality {
   if (s.reducedTransparency) return 'lite'
   if (
     (s.deviceMemory && s.deviceMemory <= 4) ||
@@ -24,11 +25,15 @@ export function detectAutoQuality(s: QualitySignals): Quality {
   ) {
     return 'lite'
   }
-  return 'standard'
+  return best
 }
 
-export function resolveQuality(pref: QualityPref, signals: QualitySignals): Quality {
-  return pref === 'auto' ? detectAutoQuality(signals) : pref
+export function resolveQuality(
+  pref: QualityPref,
+  signals: QualitySignals,
+  best: Quality = 'standard',
+): Quality {
+  return pref === 'auto' ? detectAutoQuality(signals, best) : pref
 }
 
 interface NavigatorHints {
