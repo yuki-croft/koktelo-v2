@@ -10,11 +10,9 @@ import {
 } from 'react'
 import { Check, ChevronDown } from 'lucide-react'
 import { Glass } from '@ds/glass/Glass'
-import { GlassLens } from '@ds/glass/GlassLens'
 import { useQuality } from '@ds/quality/QualityContext'
 import { IngredientGuideContext, ingredientNote } from './ingredients'
 
-const menuOptics = { bezel: 14, scale: 24 }
 /** 목록 렌즈 높이의 절반과 목록 위 · 아래 안쪽 여백 (controls.css .wl-menu-lens · .wl-menu-items와 같아야 한다) */
 const lensHalf = 24
 const listPad = { top: 4, bottom: 6 }
@@ -215,7 +213,7 @@ export function FilterMenu({
           }}
         >
           <div className="wl-menu-lens-clip" aria-hidden>
-            {follow && pointing && <GlassLens className="wl-menu-lens" optics={menuOptics} />}
+            {follow && pointing && <span className="wl-menu-lens" />}
           </div>
           <div className="wl-menu-items" role="presentation" ref={menu}>
             {options.map((item, i) => (

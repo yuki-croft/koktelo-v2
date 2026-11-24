@@ -417,3 +417,32 @@
     pointer-events: none;
   }
 }
+
+/* ── UI 글씨 선명하게 · 렌즈 완전 투명 (2026-11-24 사용자 요구) ──
+ * 흐려 보이던 원인: 고르지 않은 칸은 보조색(on-surface-variant) · 글자 밑 흰 그림자 · 고른 글자 1.045배 확대(소수 배율은 글자가 번진다).
+ * → 모든 칸을 본문 잉크색으로, 그림자 · 확대 없이. 고른 칸은 굵기로만 구분한다. */
+:root[data-design='waterline'] {
+  .wl-site :is(.wl-nav a, .wl-choice button) {
+    color: var(--wl-ink);
+    font-weight: 500;
+    text-shadow: none;
+  }
+  .wl-site :is(.wl-nav a, .wl-choice button):is([aria-current='page'], [aria-current='true'], [aria-pressed='true']) {
+    font-weight: 700;
+  }
+  .wl-site .wl-moving-nav > * > .wl-nav-label.wl-nav-label {
+    scale: none;
+  }
+  .wl-site .wl-head > .wl-brand.wl-brand.wl-brand {
+    text-shadow: none;
+  }
+}
+/* 리퀴드: 선택 렌즈는 채움 · 굴절 · 그림자 없이 가는 테두리 하나 (위치만 보인다) */
+:root[data-design='waterline'][data-quality='liquid'] {
+  .wl-site :is(.wl-moving-nav, .wl-choice) > .wl-follow-lens.wl-follow-lens,
+  .wl-site .wl-menu-lens-clip > .wl-menu-lens.wl-menu-lens {
+    background: transparent;
+    border: 1px solid var(--wl-lens-edge);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--wl-white) 40%, transparent);
+  }
+}

@@ -158,7 +158,6 @@ export function Write() {
     [board, setBoard] = useState('레시피'),
     [photo, setPhoto] = useState(''),
     [ingredients, setIngredients] = useState(''),
-    [boardOpen, setBoardOpen] = useState(false),
     [done, setDone] = useState(false)
   return (
     <Screen name="write">
@@ -183,7 +182,6 @@ export function Write() {
             items={['작성', '미리보기']}
             icons={[PenLine, Eye]}
             selected={preview ? '미리보기' : '작성'}
-            refract={!boardOpen}
             onSelect={(item) => setPreview(item === '미리보기')}
           />
         </aside>
@@ -201,7 +199,6 @@ export function Write() {
             value={board}
             options={BOARDS.filter((x) => x !== '칼럼')}
             refract={false}
-            onOpenChange={setBoardOpen}
             onChange={(v) => {
               setBoard(v)
               setDone(false)
@@ -281,7 +278,6 @@ function ScreenSettings() {
         label="테마"
         items={THEME_CHOICES.map(([l]) => l)}
         selected={labelOf(THEME_CHOICES, theme.pref)}
-        refract={false}
         onSelect={(l) => theme.setPref(valueOf(THEME_CHOICES, l))}
       />
       <ChoiceRail
@@ -289,7 +285,6 @@ function ScreenSettings() {
         label="유리 모드"
         items={QUALITY_CHOICES.map(([l]) => l)}
         selected={labelOf(QUALITY_CHOICES, quality.pref)}
-        refract={false}
         onSelect={(l) => quality.setPref(valueOf(QUALITY_CHOICES, l))}
       />
     </section>

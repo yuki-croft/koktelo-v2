@@ -151,7 +151,6 @@ export function ChoiceRail({
   items,
   icons,
   selected,
-  refract,
   onSelect,
 }: {
   appearance: ChoiceAppearance
@@ -159,7 +158,6 @@ export function ChoiceRail({
   items: string[]
   icons?: readonly LucideIcon[]
   selected: string
-  refract?: boolean
   onSelect: (item: string) => void
 }) {
   return (
@@ -168,7 +166,6 @@ export function ChoiceRail({
       aria-label={label}
       activeKey={selected}
       appearance={appearance}
-      refract={refract}
       className="wl-rail wl-choice"
     >
       {items.map((item, index) => {

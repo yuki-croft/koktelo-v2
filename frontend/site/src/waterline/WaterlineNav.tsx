@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef } from 'react'
 import { Glass } from '@ds/glass/Glass'
-import { GlassLens } from '@ds/glass/GlassLens'
 import { LENS_FEEL, type LensBox } from '@ds/glass/lensMotion'
 import { useLensMotionMode, useLensMover } from '@ds/glass/useLensMover'
 
@@ -16,13 +15,11 @@ export type ChoiceAppearance = Exclude<keyof typeof lensSize, 'main'>
 type NavProps = ComponentPropsWithoutRef<'nav'> & {
   activeKey: string
   appearance?: keyof typeof lensSize
-  refract?: boolean
 }
 
 export function WaterlineNav({
   activeKey,
   appearance = 'main',
-  refract = true,
   className,
   children,
   ...props
@@ -86,11 +83,8 @@ export function WaterlineNav({
       {...props}
     >
       <Glass variant="dock" className="wl-nav-surface" refract={false} aria-hidden />
-      {refract ? (
-        <GlassLens className="wl-follow-lens" ref={setLens} displacementRef={displacement} />
-      ) : (
-        <span className="wl-follow-lens" ref={setLens} aria-hidden />
-      )}
+      {/* 선택 렌즈는 굴절 없이 완전 투명 — 글자 위를 휘게 하지 않아 선명하다 (2026-11-24 사용자 요구) */}
+      <span className="wl-follow-lens" ref={setLens} aria-hidden />
       {children}
     </nav>
   )

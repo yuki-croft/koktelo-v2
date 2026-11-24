@@ -30,7 +30,7 @@
   --wl-dock-face: var(--md-sys-color-surface-container);
   --wl-dock-alpha: 62%;
   --wl-dock-ink: var(--wl-ink);
-  --wl-dock-mute: var(--md-sys-color-on-surface-variant);
+  --wl-dock-mute: var(--wl-dock-ink);
   --wl-dock-hair: color-mix(in srgb, var(--wl-white) 70%, transparent);
   --wl-dock-pill: var(--wl-white);
   --wl-dock-pill-edge: var(--wl-tint-hair);
@@ -266,7 +266,7 @@
   --wl-dock-face: var(--wl-tint-face);
   --wl-dock-alpha: 74%;
   --wl-dock-ink: var(--kt-fixed-light);
-  --wl-dock-mute: color-mix(in srgb, var(--kt-fixed-light) 66%, transparent);
+  --wl-dock-mute: var(--wl-dock-ink);
   --wl-dock-hair: color-mix(in srgb, var(--kt-fixed-light) 12%, transparent);
   --wl-dock-pill: color-mix(in srgb, var(--kt-fixed-light) 14%, transparent);
   --wl-dock-pill-edge: transparent;
