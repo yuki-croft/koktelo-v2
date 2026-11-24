@@ -120,11 +120,13 @@
 
   .wl-choice[data-appearance='methods'] {
     --wl-choice-tint: var(--wl-dock-tint);
-    width: min(100%, 344px);
+    /* 검색줄(48)보다 키가 크게 58, 폭은 조금 넓게 384 (2026-11-24 사용자 요구) */
+    width: min(100%, 384px);
     gap: 1px;
     padding: 3px;
   }
   .wl-choice[data-appearance='methods'] button {
+    min-height: 52px;
     padding: 6px 7px;
   }
   .wl-site .wl-choice[data-appearance='methods'] button::before {
