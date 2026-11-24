@@ -232,9 +232,13 @@
     isolation: isolate;
     max-width: 100%;
     width: fit-content;
+    /* 닫힐 때 유리가 다 줄어들 때까지(360ms) 위층에 머문다 — 바로 내려가면 뒤 사진에 가려졌다 (2026-11-24 사용자 보고) */
+    z-index: 0;
+    transition: z-index 0s 360ms;
   }
   .wl-list[data-open] {
     z-index: 5;
+    transition-delay: 0s;
   }
   .wl-site .wl-list .wl-list-trigger {
     position: relative;
