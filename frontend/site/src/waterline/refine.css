@@ -446,3 +446,104 @@
     box-shadow: inset 0 1px 0 color-mix(in srgb, var(--wl-white) 40%, transparent);
   }
 }
+
+/* ── 추천 › 내 재료를 리퀴드 글래스로 (2026-11-24 사용자 요구) ──
+ * 검색창 · 분류 캡슐 · 고른 재료 · 사진 칸을 내비와 같은 유리(옅은 흰 틴트 + 대각 반사 테두리 + 옅은 공중 그림자)로.
+ * 고른 표시는 선택 렌즈와 같은 말: 채움 없이 잉크색 가는 테두리 + 굵은 글자. 파란 강조 없음.
+ * 판에 backdrop-filter는 쓰지 않는다(@ds/glass 전용) — 바탕이 옅은 그라데이션이라 투명 틴트만으로 유리처럼 읽힌다. */
+:root[data-design='waterline'][data-quality='liquid'] {
+  .wl-site .wl-picker {
+    --wl-pick-skin: color-mix(in srgb, var(--wl-navglass-tint) var(--wl-navglass-alpha), transparent);
+    --wl-pick-ring: color-mix(in srgb, var(--wl-ink) 55%, transparent);
+  }
+  .wl-site .wl-picker :is(.wl-picker-search, .wl-picker-groups button, .wl-picker-chosen button, .wl-picker-tile) {
+    position: relative;
+    border: 0;
+    background: var(--wl-pick-skin);
+    box-shadow: var(--wl-glass-air);
+  }
+  .wl-site .wl-picker :is(.wl-picker-search, .wl-picker-groups button, .wl-picker-chosen button, .wl-picker-tile)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 1.25px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, var(--wl-spec-a) 0%, transparent 30%, transparent 70%, var(--wl-spec-b) 100%);
+    -webkit-mask: linear-gradient(var(--md-sys-color-scrim) 0 0) content-box, linear-gradient(var(--md-sys-color-scrim) 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(var(--md-sys-color-scrim) 0 0) content-box exclude, linear-gradient(var(--md-sys-color-scrim) 0 0);
+    pointer-events: none;
+  }
+
+  /* 검색창: 도감 검색과 같은 알약 */
+  .wl-site .wl-picker .wl-picker-search {
+    min-height: 48px;
+    padding: 0 6px 0 16px;
+    border-radius: 999px;
+    color: var(--wl-ink);
+  }
+  .wl-site .wl-picker .wl-picker-search:focus-within {
+    outline: 2px solid var(--wl-ink);
+    outline-offset: 2px;
+  }
+
+  /* 분류 캡슐: 고른 것은 렌즈처럼 투명 + 잉크 테두리 */
+  .wl-site .wl-picker .wl-picker-groups {
+    padding-block: 4px 10px;
+  }
+  .wl-site .wl-picker .wl-picker-groups button {
+    font-weight: 500;
+  }
+  .wl-site .wl-picker .wl-picker-groups button[aria-pressed='true'] {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--wl-pick-ring);
+    color: var(--wl-ink);
+    font-weight: 700;
+  }
+  .wl-site .wl-picker .wl-picker-groups button[aria-pressed='true']::before {
+    content: none;
+  }
+
+  /* 고른 재료: 작은 유리 알약 */
+  .wl-site .wl-picker .wl-picker-chosen button {
+    color: var(--wl-ink);
+    font-weight: 500;
+  }
+
+  /* 사진 칸: 유리 카드 + 맑은 우물 */
+  .wl-site .wl-picker .wl-picker-tile {
+    padding: 7px 7px 11px;
+    border-radius: 24px;
+  }
+  .wl-site .wl-picker .wl-picker-photo {
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--wl-white) 55%, transparent);
+  }
+  .wl-site .wl-picker .wl-picker-tile[aria-pressed='true'] {
+    box-shadow:
+      inset 0 0 0 1.5px var(--wl-pick-ring),
+      var(--wl-glass-air);
+  }
+  .wl-site .wl-picker .wl-picker-check {
+    background: var(--wl-ink);
+    color: var(--md-sys-color-surface);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--wl-white) 80%, transparent);
+  }
+  .wl-site .wl-picker :is(.wl-picker-tile small, .wl-picker-count) {
+    color: color-mix(in srgb, var(--wl-ink) 72%, transparent);
+    opacity: 1;
+  }
+}
+:root[data-design='waterline'][data-quality='liquid'][data-theme='dark'] {
+  .wl-site .wl-picker {
+    --wl-pick-ring: color-mix(in srgb, var(--wl-ink) 70%, transparent);
+  }
+  /* 밤: 사진(병)이 읽히도록 우물은 밝게 둔다 */
+  .wl-site .wl-picker .wl-picker-photo {
+    background: color-mix(in srgb, var(--wl-white) 82%, transparent);
+  }
+  .wl-site .wl-picker .wl-picker-check {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--md-sys-color-scrim) 40%, transparent);
+  }
+}
