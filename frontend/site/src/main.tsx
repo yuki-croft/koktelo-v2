@@ -10,6 +10,7 @@ import './waterline/ingredients.css'
 import './waterline/settings.css'
 import './waterline/picker.css'
 import './waterline/refine.css'
+import './waterline/tint.css'
 import { App } from './App'
 
 const container = document.getElementById('root')

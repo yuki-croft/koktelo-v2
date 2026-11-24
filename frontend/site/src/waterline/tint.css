@@ -1,0 +1,160 @@
+/*
+ * 틴트 모드 (data-quality='standard') — 사용자 레퍼런스 사이트(sites.google.com/view/kokv2)의 틴트 디자인을 차용.
+ * 레퍼런스에서 가져온 것:
+ *   · 짙게 칠한 유리 면(다크: 흑연 남색, 라이트: 서리 흰색) + 위쪽 머리카락 같은 빛 테두리 + 위가 살짝 밝은 결
+ *   · 선택은 파란 채움 캡슐 + 흰 글자 (세그먼트 · 분류 칩), 하단 탭은 한 톤 밝은 회색 알약
+ *   · 로고는 파란 원 배지 안에 흰 아이콘
+ *   · 칩 · 검색창 · 카드는 같은 짙은 캡슐에 얇은 테두리
+ * 굴절 · 반사광 움직임은 없다 (Glass가 standard에서 굴절을 끈다). 다른 수면 CSS 뒤에 불러온다.
+ */
+:root[data-design='waterline'][data-quality='standard'] {
+  --wl-tint-face: var(--md-sys-color-surface-container-lowest);
+  --wl-tint-alpha: 84%;
+  --wl-tint-hair: color-mix(in srgb, var(--wl-ink) 9%, transparent);
+  --wl-tint-shine: color-mix(in srgb, var(--wl-white) 100%, transparent);
+  --wl-tint-grain: linear-gradient(180deg, color-mix(in srgb, var(--wl-white) 55%, transparent), transparent 55%);
+  --wl-tint-raise: color-mix(in srgb, var(--wl-ink) 7%, transparent);
+  /* 파란 채움 — 위가 밝은 하늘색, 아래가 깊은 파랑 (흰 글자 4.5:1 이상) */
+  --wl-blue: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--md-sys-color-tertiary-container) 78%, var(--md-sys-color-on-tertiary-fixed-variant)),
+    color-mix(in oklab, var(--md-sys-color-tertiary-container) 30%, var(--md-sys-color-on-tertiary-fixed-variant))
+  );
+  --wl-blue-solid: color-mix(in oklab, var(--md-sys-color-tertiary-container) 50%, var(--md-sys-color-on-tertiary-fixed-variant));
+  --wl-on-blue: var(--md-sys-color-surface-container-lowest);
+
+  /* 유리 아닌 버튼 · 칩이 쓰는 재질 변수 */
+  --wl-skin: color-mix(in srgb, var(--wl-tint-face) var(--wl-tint-alpha), transparent);
+  --wl-glaze: var(--wl-tint-grain);
+  --wl-edge: var(--wl-tint-hair);
+  --wl-glass-line: var(--wl-tint-hair);
+  --wl-bevel: inset 0 1px 0 var(--wl-tint-shine), 0 4px 14px var(--wl-tint-raise);
+
+  /* 모든 유리 면: 짙은 틴트 + 머리카락 테두리 + 위 빛 */
+  .wl-site [data-variant][data-variant] {
+    --kt-glass-tint: var(--wl-tint-face);
+    --kt-glass-alpha: calc(var(--wl-tint-alpha) - 10%);
+    --kt-glass-blur: 24px;
+    --kt-glass-line: var(--wl-tint-hair);
+    --kt-glass-depth: inset 0 1px 0 var(--wl-tint-shine), 0 8px 28px var(--wl-tint-raise);
+  }
+  .wl-site [data-variant][data-variant]:not([data-variant='action']) {
+    background-image: var(--wl-tint-grain);
+  }
+
+  /* 하단 주 메뉴: 선택은 한 톤 밝은 알약 */
+  .wl-site .wl-nav > .wl-follow-lens.wl-follow-lens.wl-follow-lens {
+    border-color: var(--wl-tint-hair);
+    background: color-mix(in srgb, var(--wl-ink) 8%, transparent);
+    box-shadow: inset 0 1px 0 var(--wl-tint-shine);
+  }
+
+  /* 세그먼트 · 선택 바: 파란 채움 캡슐 + 흰 글자 */
+  .wl-site .wl-choice > .wl-follow-lens.wl-follow-lens.wl-follow-lens {
+    border-color: transparent;
+    background: var(--wl-blue);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--wl-on-blue) 35%, transparent),
+      0 2px 8px color-mix(in srgb, var(--wl-blue-solid) 35%, transparent);
+  }
+  .wl-site .wl-choice button:is([aria-pressed='true'], [aria-current='true']) {
+    position: relative;
+    z-index: 2;
+    color: var(--wl-on-blue);
+    text-shadow: none;
+  }
+
+  /* 주 행동 버튼(유리 action)도 파란 채움 */
+  .wl-site [data-variant='action'][data-variant='action'] {
+    --kt-glass-tint: var(--wl-blue-solid);
+    --kt-glass-on: var(--wl-on-blue);
+    --kt-glass-alpha: 90%;
+    background-image: var(--wl-blue);
+    color: var(--wl-on-blue);
+  }
+
+  /* 로고: 파란 원 배지 안 흰 아이콘 */
+  .wl-site .wl-head > .wl-brand {
+    --kt-glass-tint: var(--wl-tint-face);
+    --kt-glass-alpha: calc(var(--wl-tint-alpha) - 10%);
+    background: color-mix(in srgb, var(--wl-tint-face) var(--wl-tint-alpha), transparent);
+    background-image: var(--wl-tint-grain);
+    padding-inline-start: 10px;
+    text-shadow: none;
+  }
+  .wl-site .wl-head > .wl-brand svg {
+    box-sizing: border-box;
+    width: 38px;
+    height: 38px;
+    padding: 7px;
+    border-radius: 50%;
+    background: var(--wl-blue);
+    color: var(--wl-on-blue);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--wl-on-blue) 40%, transparent);
+  }
+  .wl-site .wl-account {
+    background: color-mix(in srgb, var(--wl-tint-face) var(--wl-tint-alpha), transparent);
+  }
+
+  /* 펼침 목록 · 목록 렌즈 */
+  .wl-site .wl-list-liquid {
+    border-color: var(--wl-tint-hair);
+  }
+  .wl-site .wl-menu-lens-clip > .wl-menu-lens {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--wl-ink) 8%, transparent);
+    box-shadow: inset 0 1px 0 var(--wl-tint-shine);
+  }
+
+  /* 재료 선택 창: 검색 · 칩 · 사진 칸 */
+  .wl-picker-search,
+  .wl-site .wl-picker-groups button,
+  .wl-site .wl-picker-grid .wl-picker-tile {
+    border-color: var(--wl-tint-hair);
+    background: var(--wl-tint-grain), color-mix(in srgb, var(--wl-tint-face) var(--wl-tint-alpha), transparent);
+    box-shadow: var(--wl-bevel);
+  }
+  .wl-site .wl-picker-groups button[aria-pressed='true'] {
+    border-color: transparent;
+    background: var(--wl-blue);
+    color: var(--wl-on-blue);
+  }
+  .wl-site .wl-picker-grid .wl-picker-tile[aria-pressed='true'] {
+    border-color: var(--wl-blue-solid);
+    box-shadow:
+      0 0 0 1px var(--wl-blue-solid),
+      var(--wl-bevel);
+  }
+  .wl-picker-check {
+    background: var(--wl-blue);
+    color: var(--wl-on-blue);
+  }
+  .wl-picker-search:focus-within {
+    outline-color: var(--wl-blue-solid);
+  }
+}
+
+/* 다크 틴트 = 레퍼런스 그대로: 흑연 남색 유리 + 옅은 빛 테두리, 바탕 위쪽에 파란 빛 */
+:root[data-design='waterline'][data-theme='dark'][data-quality='standard'] {
+  --wl-tint-face: color-mix(in oklab, var(--md-sys-color-scrim) 74%, var(--kt-color-official-container));
+  --wl-tint-alpha: 82%;
+  --wl-tint-hair: color-mix(in srgb, var(--wl-white) 11%, transparent);
+  --wl-tint-shine: color-mix(in srgb, var(--wl-white) 14%, transparent);
+  --wl-tint-grain: linear-gradient(180deg, color-mix(in srgb, var(--wl-white) 6%, transparent), transparent 60%);
+  --wl-tint-raise: color-mix(in srgb, var(--md-sys-color-scrim) 45%, transparent);
+  --wl-on-blue: var(--kt-fixed-light);
+
+  .wl-site::before {
+    background:
+      radial-gradient(70vmax 40vmax at 50% -8%, color-mix(in srgb, var(--md-sys-color-tertiary-container) 22%, transparent), transparent 70%),
+      radial-gradient(50vmax 40vmax at 0% 30%, color-mix(in srgb, var(--kt-color-official-container) 45%, transparent), transparent 70%),
+      color-mix(in oklab, var(--md-sys-color-scrim) 82%, var(--kt-color-official-container));
+  }
+  .wl-site .wl-nav > .wl-follow-lens.wl-follow-lens.wl-follow-lens,
+  .wl-site .wl-menu-lens-clip > .wl-menu-lens {
+    background: color-mix(in srgb, var(--wl-white) 12%, transparent);
+  }
+  .wl-picker-photo {
+    background: color-mix(in srgb, var(--wl-white) 86%, transparent);
+  }
+}
