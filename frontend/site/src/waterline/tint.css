@@ -48,9 +48,9 @@
   /* 라이트 바탕: 레퍼런스처럼 옅은 회백색 + 왼쪽 위 옅은 파란 안개 */
   .wl-site::before {
     background:
-      radial-gradient(60vmax 45vmax at 6% 0%, color-mix(in srgb, var(--kt-color-official-container) 55%, transparent), transparent 70%),
-      radial-gradient(50vmax 40vmax at 100% 100%, color-mix(in srgb, var(--md-sys-color-tertiary-fixed) 22%, transparent), transparent 70%),
-      color-mix(in oklab, var(--md-sys-color-surface) 70%, var(--md-sys-color-surface-container));
+      radial-gradient(60vmax 45vmax at 6% 0%, color-mix(in srgb, var(--kt-color-official-container) 80%, transparent), transparent 70%),
+      radial-gradient(50vmax 40vmax at 100% 100%, color-mix(in srgb, var(--md-sys-color-tertiary-fixed) 36%, transparent), transparent 70%),
+      color-mix(in oklab, var(--md-sys-color-surface) 50%, var(--md-sys-color-surface-container));
   }
 
   /* 모든 유리 면: 틴트 + 얇은 테두리 + 위 빛 */

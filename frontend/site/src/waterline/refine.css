@@ -317,3 +317,21 @@
     content: none;
   }
 }
+
+/* ── 라이트 색 한 톤 진하게 (2026-11-24 사용자 요구) — 바탕 물빛 · 바탕 종이 · 표지 카드의 하늘빛 · 물빛 ── */
+:root[data-design='waterline']:not([data-theme='dark']) {
+  --wl-wash-strength: 72%;
+  --wl-ice: color-mix(in oklab, var(--kt-color-official-container) 84%, var(--kt-color-official));
+  --wl-water: color-mix(in oklab, var(--kt-color-flavor-fizz-container) 86%, var(--md-sys-color-tertiary));
+  --wl-ground: color-mix(in oklab, var(--md-sys-color-surface) 55%, var(--md-sys-color-surface-container));
+
+  .wl-site {
+    background: var(--wl-ground);
+  }
+  .wl-site::before {
+    background:
+      radial-gradient(60vmax 50vmax at 8% 0%, color-mix(in srgb, var(--wl-wash-a) var(--wl-wash-strength), transparent), transparent 70%),
+      radial-gradient(55vmax 45vmax at 100% 100%, color-mix(in srgb, var(--wl-wash-b) var(--wl-wash-strength), transparent), transparent 70%),
+      var(--wl-ground);
+  }
+}
