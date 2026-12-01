@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko" data-design="waterline">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fff2ed" />
+    <meta name="description" content="칵테일 도감, 재료 진열장과 레시피를 나누는 바 저널" />
+    <title>콕텔로 · 바 저널</title>
+    <script>
+      try {
+        const theme = localStorage.getItem('koktelo.theme')
+        document.documentElement.dataset.theme = theme === 'dark' || theme === 'light'
+          ? theme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

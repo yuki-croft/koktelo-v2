@@ -1,0 +1,27 @@
+/*
+ * 품질 모드별 토큰 조정 — 소유: Claude (DESIGN_SYSTEM §8)
+ * 글래스 표면 자체의 단계는 Glass.module.css가 data-quality로 처리한다.
+ */
+:root[data-quality='lite'] {
+  /* 그림자는 level 0~1만 */
+  --md-sys-elevation-level2: var(--md-sys-elevation-level1);
+  --md-sys-elevation-level3: var(--md-sys-elevation-level1);
+  --md-sys-elevation-level4: var(--md-sys-elevation-level1);
+  --md-sys-elevation-level5: var(--md-sys-elevation-level1);
+  /* 스켈레톤: 정적 */
+  --kt-skeleton-animation: none;
+}
+
+:root[data-quality='standard'],
+:root[data-quality='liquid'] {
+  --kt-skeleton-animation: kt-shimmer 1.4s var(--md-sys-motion-easing-linear) infinite;
+}
+
+@keyframes kt-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}

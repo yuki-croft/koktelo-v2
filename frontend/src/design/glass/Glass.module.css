@@ -1,0 +1,256 @@
+/*
+ * 리퀴드 글래스 — 이 파일만 backdrop-filter를 쓴다 (ADR-006).
+ * 구역별 재질: D-004 잠정 — 화면 전체에 같은 유리를 깔지 않고 구역의 역할에 맞는 재질을 쓴다.
+ *   bar     상단 앱 바        서리 · 굴절 없음 · 아래 머리카락 선 (읽는 동안 조용해야 한다)
+ *   dock    하단 내비 캡슐    탐색 틴트 · 얕은 가장자리 굴절 · 베벨 · 뜬 그림자
+ *   control 사진 위 아이콘    고정 밝은 틴트(테마 무관, 아이콘 3:1) · 강한 굴절 · 누르면 눌림
+ *   action  주 행동(FAB)      primary-container 틴트(84~100%) · 두꺼운 베벨 · 눌림 · 반사광 · 굴절 없음
+ *   sheet   시트 · 다이얼로그 거의 불투명한 서리 · 굴절 없음 (본문을 읽는 표면)
+ *   hero    D-001 #7 비교 전용 — 화면에서 쓰지 않는다
+ * 틴트 불투명도 = --kt-glass-alpha-* (가장 어둡거나 밝은 배경에서도 글자 4.5:1, color.css 생성).
+ * 기본 · 변형 규칙은 :where()로 감싸 우선순위 0 — 쓰는 쪽 클래스(위치 · 크기 · 모서리)가 항상 이긴다.
+ * 품질 단계 규칙(배경 · 블러 · 그림자 · 필터)은 쓰는 쪽이 덮어쓰지 않는다.
+ */
+:where(.glass) {
+  --kt-glass-tint: var(--kt-glass-surface);
+  --kt-glass-on: var(--md-sys-color-on-surface);
+  --kt-glass-alpha: var(--kt-glass-alpha-nav);
+  --kt-glass-blur: 20px;
+  --kt-glass-line: var(--kt-glass-edge);
+  /* liquid 입체감(안쪽) · 떠 있는 그림자(바깥) · lite 그림자 — 없으면 투명 그림자 */
+  --kt-glass-rim: 0 0 0 0 transparent;
+  --kt-glass-depth: 0 0 0 0 transparent;
+  --kt-glass-lift: 0 0 0 0 transparent;
+  position: relative;
+  isolation: isolate;
+  /* lite · 미지원 브라우저: 같은 틴트를 불투명하게 (투명도 줄이기 = 더 진한 틴트) */
+  background: var(--kt-glass-tint);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  box-shadow: var(--kt-glass-lift);
+}
+
+/*
+ * 글자색은 틴트 하한과 한 쌍이라 우선순위 0에 두지 않는다 —
+ * base.css의 button { color: inherit }에 지면 다크 테마의 밝은 컨트롤 위에 밝은 아이콘이 된다.
+ */
+.glass {
+  color: var(--kt-glass-on);
+}
+
+:where(.glass[data-variant='bar']) {
+  --kt-glass-blur: 24px;
+}
+
+:where(.glass[data-variant='dock']) {
+  --kt-glass-blur: 24px;
+  --kt-glass-rim: var(--kt-glass-bevel);
+  --kt-glass-depth: var(--kt-glass-float);
+  --kt-glass-lift: var(--md-sys-elevation-level2);
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+:where(.glass[data-variant='control']) {
+  --kt-glass-tint: var(--kt-fixed-light);
+  --kt-glass-on: var(--kt-fixed-on-light);
+  --kt-glass-alpha: var(--kt-glass-alpha-control);
+  /* 작은 컨트롤은 블러를 낮춰 굴절이 보이게 — 글자 대비는 블러가 아니라 틴트 하한이 보장한다 */
+  --kt-glass-blur: 6px;
+  --kt-glass-line: color-mix(in srgb, var(--kt-fixed-light) 50%, transparent);
+  --kt-glass-rim: var(--kt-glass-bevel);
+  --kt-glass-depth: var(--kt-glass-float-near);
+  --kt-glass-lift: var(--md-sys-elevation-level1);
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+:where(.glass[data-variant='action']) {
+  --kt-glass-tint: var(--md-sys-color-primary-container);
+  --kt-glass-on: var(--md-sys-color-on-primary-container);
+  --kt-glass-alpha: var(--kt-glass-alpha-action);
+  --kt-glass-blur: 12px;
+  --kt-glass-line: color-mix(in srgb, var(--md-sys-color-on-primary-container) 12%, transparent);
+  --kt-glass-rim: var(--kt-glass-bevel-thick);
+  --kt-glass-depth: var(--kt-glass-float);
+  --kt-glass-lift: var(--md-sys-elevation-level3);
+  border-radius: var(--md-sys-shape-corner-large);
+}
+
+:where(.glass[data-variant='sheet']) {
+  --kt-glass-tint: var(--kt-glass-surface-sheet);
+  --kt-glass-alpha: var(--kt-glass-alpha-sheet);
+  --kt-glass-blur: 32px;
+  --kt-glass-rim: inset 0 1px 0 0 var(--kt-glass-highlight);
+  --kt-glass-depth: var(--md-sys-elevation-level3);
+  --kt-glass-lift: var(--md-sys-elevation-level3);
+  border-radius: var(--md-sys-shape-corner-extra-large);
+}
+
+:where(.glass[data-variant='hero']) {
+  --kt-glass-blur: 24px;
+  --kt-glass-rim: inset 0 1px 0 0 var(--kt-glass-highlight);
+  border-radius: var(--md-sys-shape-corner-extra-large);
+}
+
+/*
+ * 누름 (liquid만, D-006 잠정) — 누르면 빠르게 줄고, 놓으면 Expressive 스프링으로 튕겨 돌아온다.
+ * 전환은 도착 상태의 값을 쓴다: 기본 상태 = 놓을 때(튕김), :active = 누를 때(빠르게).
+ */
+:where(.glass:is([data-variant='control'], [data-variant='action'])) {
+  transition: scale var(--kt-motion-spring-expressive-fast-spatial-duration)
+    var(--kt-motion-spring-expressive-fast-spatial);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  /* standard: 블러만, 틴트 10%p 더 진하게 · 바깥 그림자만 (베벨 · 굴절 · 반사광 없음) */
+  :global(:root[data-quality='standard']) .glass {
+    background: color-mix(
+      in srgb,
+      var(--kt-glass-tint) min(100%, calc(var(--kt-glass-alpha) + 10%)),
+      transparent
+    );
+    border-color: var(--kt-glass-line);
+    box-shadow: var(--kt-glass-depth);
+    -webkit-backdrop-filter: blur(var(--kt-glass-blur)) saturate(140%);
+    backdrop-filter: blur(var(--kt-glass-blur)) saturate(140%);
+  }
+
+  /* liquid: 블러 + 채도 + 재질별 베벨 · 그림자 */
+  :global(:root[data-quality='liquid']) .glass {
+    background: color-mix(in srgb, var(--kt-glass-tint) var(--kt-glass-alpha), transparent);
+    border-color: var(--kt-glass-line);
+    box-shadow: var(--kt-glass-rim), var(--kt-glass-depth);
+    -webkit-backdrop-filter: blur(var(--kt-glass-blur)) saturate(var(--kt-glass-saturate));
+    backdrop-filter: blur(var(--kt-glass-blur)) saturate(var(--kt-glass-saturate));
+  }
+
+  /*
+   * 가장자리 굴절: Glass.tsx가 Chromium 데스크톱에서만 data-refract와 --kt-glass-filter(url(#…))를 붙인다.
+   * 블러 다음에 휘게 한다 — 반대 순서면 요소 밖(투명)이 블러에 섞여 테두리가 뜬다.
+   */
+  :global(:root[data-quality='liquid']) .glass[data-refract] {
+    backdrop-filter: blur(var(--kt-glass-blur)) var(--kt-glass-filter)
+      saturate(var(--kt-glass-saturate));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root[data-quality='liquid'])
+      .glass:is(button, a, [role='button']):is(
+        [data-variant='control'],
+        [data-variant='action']
+      ):active {
+      scale: 0.94;
+      transition-duration: var(--kt-motion-spring-standard-fast-spatial-duration);
+      transition-timing-function: var(--kt-motion-spring-standard-fast-spatial);
+    }
+  }
+
+  /* 선택 렌즈 (liquid + Chromium): 내용 위에서 맑게 — 블러 · 틴트 없이 가장자리만 휜다 */
+  :global(:root[data-quality='liquid']) .lens[data-refract] {
+    z-index: 2;
+    background: transparent;
+    -webkit-backdrop-filter: var(--kt-glass-filter);
+    backdrop-filter: var(--kt-glass-filter);
+  }
+
+  /* 반사광: 내용 아래 · 배경 위 (isolation 덕분에 z-index -1이 요소 밖으로 안 나간다) */
+  :global(:root[data-quality='liquid']) .glass[data-specular]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      160px circle at var(--kt-glass-x, 30%) var(--kt-glass-y, 0%),
+      var(--kt-glass-specular),
+      transparent 70%
+    );
+  }
+}
+
+/*
+ * GlassNav — 바깥 재질은 형제 면(.navSurface)에 둔다 (nav가 backdrop root가 되지 않게, GlassNav.tsx 참고).
+ * 쌓임: 면 0 → 항목 1 → 렌즈 (굴절하면 2 = 항목 위, 아니면 0 = 항목 아래)
+ */
+:where(.nav) {
+  position: relative;
+}
+
+.navSurface {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.nav > :where(:not(.navSurface, .lens)) {
+  position: relative;
+  z-index: 1;
+}
+
+/*
+ * 렌즈 (GlassLens) — 내비 선택 · 스위치 손잡이. 위치 · 크기는 쓰는 쪽(transform · width · height).
+ * lite · standard: 선택 컨테이너 색 알약을 내용 아래에 (불투명이라 대비는 M3 짝이 보장).
+ */
+.lens {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-secondary-container);
+  pointer-events: none;
+}
+
+.lens[data-empty] {
+  visibility: hidden;
+}
+
+/* liquid: 옅은 유리 알약 + 베벨 · 가까운 그림자 (굴절이 되면 위 @supports 규칙이 맑게 바꾼다) */
+:global(:root[data-quality='liquid']) .lens {
+  background: color-mix(in srgb, var(--kt-glass-surface) 35%, transparent);
+  box-shadow: var(--kt-glass-bevel), var(--kt-glass-float-near);
+}
+
+/* 누르는 동안 렌즈가 살짝 부풀어 캡슐 밖으로 나온다 (iOS 26 탭 바 · Alidoost) */
+@media (prefers-reduced-motion: no-preference) {
+  :global(:root[data-quality='liquid']) .lens {
+    transition: scale var(--kt-motion-spring-expressive-fast-spatial-duration)
+      var(--kt-motion-spring-expressive-fast-spatial);
+  }
+
+  :global(:root[data-quality='liquid']) .nav:has(> :active) .lens {
+    scale: 1.1;
+  }
+}
+
+/* 굴절 필터 정의를 담는 보이지 않는 SVG (body 끝에 포털) */
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/*
+ * D-004 비교 시안 — /dev/style 전용, 승자가 정해지면 지운다 (GPT M-3 요청 · M-6 "남은 비교").
+ * 조상에 data-glass-trial="dock-soft sheet-blur-12 …"를 붙인다. 파일 맨 끝 = 같은 우선순위의 품질 규칙보다 뒤.
+ *   dock-soft    독의 테두리 · 베벨 · 그림자만 약하게 (틴트 하한 · 크기 · 터치 영역 같음)
+ *   sheet-blur-12 Dense 틴트 80% 그대로, 블러만 32 → 12px
+ *   sheet-solid  시트를 불투명 M3 표면으로 (블러 · 베벨 없음) — 대조군
+ */
+:global([data-glass-trial~='dock-soft']) .glass[data-variant='dock'] {
+  --kt-glass-line: color-mix(in srgb, var(--kt-glass-edge) 50%, transparent);
+  --kt-glass-rim: inset 0 1px 0 0 color-mix(in srgb, var(--kt-glass-highlight) 50%, transparent);
+  --kt-glass-depth: var(--kt-glass-float-near);
+}
+
+:global([data-glass-trial~='sheet-blur-12']) .glass[data-variant='sheet'] {
+  --kt-glass-blur: 12px;
+}
+
+:global([data-glass-trial~='sheet-solid']) .glass[data-variant='sheet'] {
+  --kt-glass-alpha: 100%;
+  --kt-glass-rim: 0 0 0 0 transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

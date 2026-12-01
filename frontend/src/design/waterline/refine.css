@@ -1,0 +1,848 @@
+/*
+ * 수면 다듬기 (2026-11-24 사용자 요구) — 다른 수면 CSS 뒤에 불러와 덧그린다.
+ *   1 내비 선택 밑줄 삭제 → 선택은 렌즈 + 글자 굵기로만
+ *   2 내비 · 선택 바 · 목록을 같은 흰 유리로
+ *   3 바탕에 옅은 색
+ *   5 글씨: iOS 기준 위계 (Pretendard 하나, 영문 기울인 세리프 제거)
+ *   6 모드: 리퀴드(맑은 유리) · 틴트(tint.css — 레퍼런스 사이트의 틴트 디자인, data-quality standard)
+ *   7 다크: 깊은 남색 · 자두색 바탕 + 옅은 흰빛 유리 + 빛 테두리
+ * 규칙: 토큰 색만 · backdrop-filter 없음(유리는 @ds/glass).
+ */
+:root[data-design='waterline'] {
+  /* ── 2 흰 유리 ─────────────────────────────────────── */
+  --wl-white: var(--kt-fixed-light);
+  --wl-dock-tint: var(--wl-white);
+  --wl-glass-line: color-mix(in srgb, var(--wl-ink) 10%, transparent);
+  --wl-lens-edge: color-mix(in srgb, var(--wl-ink) 14%, transparent);
+  --wl-glaze: linear-gradient(180deg, color-mix(in srgb, var(--wl-white) 70%, transparent), transparent);
+  --wl-skin: color-mix(in srgb, var(--wl-white) 62%, transparent);
+  --wl-edge: var(--wl-glass-line);
+  --wl-bevel:
+    inset 0 1px 0 color-mix(in srgb, var(--wl-white) 90%, transparent),
+    0 1px 2px color-mix(in srgb, var(--wl-ink) 6%, transparent),
+    0 6px 18px color-mix(in srgb, var(--wl-ink) 7%, transparent);
+  /* 3 바탕에 섞을 색 (라이트: 하늘빛 · 살구빛) */
+  --wl-wash-a: var(--kt-color-official-container);
+  --wl-wash-b: var(--kt-color-flavor-fruity-container);
+  --wl-wash-strength: 46%;
+
+  .wl-site :is(.wl-choice, .wl-moving-nav) > .wl-nav-surface,
+  .wl-site .wl-list-liquid,
+  .wl-site .wl-rail,
+  .wl-site .wl-catalog-search,
+  .wl-site .wl-measure {
+    --wl-choice-tint: var(--wl-white);
+    --kt-glass-tint: var(--wl-white);
+    --kt-glass-line: var(--wl-glass-line);
+    --kt-glass-depth:
+      0 1px 2px color-mix(in srgb, var(--wl-ink) 6%, transparent),
+      0 8px 24px color-mix(in srgb, var(--wl-ink) 8%, transparent);
+  }
+  .wl-site .wl-choice[data-appearance] {
+    --wl-choice-tint: var(--wl-white);
+  }
+  .wl-site .wl-moving-nav > .wl-follow-lens,
+  .wl-site .wl-menu-lens-clip > .wl-menu-lens,
+  .wl-site .wl-list-liquid {
+    border-color: var(--wl-lens-edge);
+  }
+  .wl-site .wl-moving-nav > .wl-follow-lens:not([data-refract]),
+  .wl-site .wl-choice > .wl-follow-lens:not([data-refract]) {
+    background: color-mix(in srgb, var(--wl-white) 78%, transparent);
+  }
+  .wl-account {
+    background: color-mix(in srgb, var(--wl-white) 72%, transparent);
+    box-shadow: var(--wl-bevel);
+  }
+
+  /* ── 1 밑줄 삭제: 선택은 렌즈 + 글자로 ─────────────── */
+  .wl-site
+    :is(.wl-nav a, .wl-choice button, .k-tabs button, .k-segment button, .wl-options button, .k-chip)::before,
+  .wl-site .wl-menu-label::after {
+    content: none;
+  }
+  .wl-site :is(.wl-nav a, .wl-choice button) {
+    color: var(--md-sys-color-on-surface-variant);
+    transition: color 220ms var(--wl-curve);
+  }
+  .wl-site :is(.wl-nav a, .wl-choice button):is([aria-current='page'], [aria-current='true'], [aria-pressed='true']) {
+    color: var(--wl-ink);
+    font-weight: 600;
+  }
+
+  /* ── 3 바탕에 옅은 색 ─────────────────────────────── */
+  .wl-site {
+    isolation: isolate;
+    background: var(--md-sys-color-surface);
+  }
+  .wl-site::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(60vmax 50vmax at 8% 0%, color-mix(in srgb, var(--wl-wash-a) var(--wl-wash-strength), transparent), transparent 70%),
+      radial-gradient(55vmax 45vmax at 100% 100%, color-mix(in srgb, var(--wl-wash-b) var(--wl-wash-strength), transparent), transparent 70%),
+      var(--md-sys-color-surface);
+  }
+
+  /* ── 5 글씨 (iOS 위계: 큰 제목은 굵고 촘촘하게, 본문은 조금 넓게) ─ */
+  .wl-site {
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    letter-spacing: -0.01em;
+  }
+  .k-screen:not(.k-screen--design) h1 {
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+  .k-screen h2 {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .wl-brand {
+    font-weight: 700;
+    letter-spacing: -0.04em;
+  }
+  .wl-lead i,
+  .wl-detail article > i {
+    font: 500 clamp(18px, 2vw, 26px) / 1.2 'Pretendard Variable', Pretendard, sans-serif;
+    font-style: normal;
+    letter-spacing: -0.01em;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+}
+
+/* ── 7 다크: 밤의 바 — 깊은 남색 · 자두색 바탕, 옅은 흰빛 유리 ── */
+:root[data-design='waterline'][data-theme='dark'] {
+  --wl-wash-a: var(--kt-color-expert-container);
+  --wl-wash-b: var(--md-sys-color-primary-container);
+  --wl-wash-strength: 38%;
+  --wl-glass-line: color-mix(in srgb, var(--wl-white) 16%, transparent);
+  --wl-lens-edge: color-mix(in srgb, var(--wl-white) 26%, transparent);
+  --wl-rim: color-mix(in srgb, var(--wl-white) 30%, transparent);
+  --wl-glaze: linear-gradient(180deg, color-mix(in srgb, var(--wl-white) 10%, transparent), transparent);
+  --wl-skin: color-mix(in srgb, var(--wl-white) 8%, transparent);
+  --wl-bevel:
+    inset 0 1px 0 color-mix(in srgb, var(--wl-white) 22%, transparent),
+    0 8px 24px color-mix(in srgb, var(--md-sys-color-scrim) 40%, transparent);
+
+  .wl-site {
+    background: color-mix(in oklab, var(--md-sys-color-surface) 62%, var(--kt-color-official-container));
+  }
+  .wl-site::before {
+    background:
+      radial-gradient(60vmax 50vmax at 0% 0%, color-mix(in srgb, var(--wl-wash-a) var(--wl-wash-strength), transparent), transparent 70%),
+      radial-gradient(55vmax 45vmax at 100% 100%, color-mix(in srgb, var(--wl-wash-b) 26%, transparent), transparent 70%),
+      color-mix(in oklab, var(--md-sys-color-surface) 62%, var(--kt-color-official-container));
+  }
+  .wl-site :is(.wl-choice, .wl-moving-nav) > .wl-nav-surface,
+  .wl-site .wl-list-liquid,
+  .wl-site .wl-rail,
+  .wl-site .wl-catalog-search,
+  .wl-site .wl-measure {
+    /* 밤 유리: 바탕보다 한 톤 밝은 남색 유리 + 옅은 흰빛 테두리 — 밝은 사진 위에서도 글자가 읽힌다 */
+    --kt-glass-tint: color-mix(in oklab, var(--md-sys-color-surface-container-high) 72%, var(--kt-color-official-container));
+    --kt-glass-alpha: 66%;
+    --kt-glass-on: var(--wl-ink);
+    --kt-glass-depth: 0 10px 30px color-mix(in srgb, var(--md-sys-color-scrim) 45%, transparent);
+  }
+  .wl-site .wl-moving-nav > .wl-follow-lens:not([data-refract]),
+  .wl-site .wl-choice > .wl-follow-lens:not([data-refract]) {
+    background: color-mix(in srgb, var(--wl-white) 16%, transparent);
+  }
+  .wl-site :is(.wl-moving-nav, .wl-choice) > .wl-follow-lens {
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--wl-white) 35%, transparent),
+      0 4px 12px color-mix(in srgb, var(--md-sys-color-scrim) 35%, transparent);
+  }
+  .wl-account {
+    background: color-mix(in srgb, var(--wl-white) 10%, transparent);
+  }
+  .wl-nav a {
+    text-shadow: none;
+  }
+  /* 사진이 가장 밝은 주인공 — 사진 테두리에 옅은 빛 선 */
+  .wl-picture {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--wl-white) 10%, transparent);
+  }
+}
+
+/* ── 로고: 맑은 리퀴드 글래스 — 블러 8px, 가장자리 굴절 · 위 반사광 · 아래 안쪽 그늘로 유리 느낌 ── */
+:root[data-design='waterline'] {
+  .wl-site .wl-head > .wl-brand {
+    --kt-glass-tint: var(--wl-white);
+    --kt-glass-alpha: 22%;
+    --kt-glass-blur: 8px;
+    --kt-glass-line: color-mix(in srgb, var(--wl-white) 70%, transparent);
+    --kt-glass-rim:
+      inset 0 1.5px 0 color-mix(in srgb, var(--wl-white) 95%, transparent),
+      inset 0 -2px 4px color-mix(in srgb, var(--wl-ink) 10%, transparent),
+      inset 0 0 0 1px color-mix(in srgb, var(--wl-white) 30%, transparent);
+    --kt-glass-depth: 0 6px 16px color-mix(in srgb, var(--wl-ink) 10%, transparent);
+    background: color-mix(in srgb, var(--kt-glass-tint) var(--kt-glass-alpha), transparent);
+    gap: 9px;
+    min-height: 58px;
+    padding: 0 26px 0 18px;
+    border-radius: 999px;
+    font-size: 23px;
+    text-shadow: 0 1px 2px color-mix(in srgb, var(--wl-white) 70%, transparent);
+  }
+  .wl-site .wl-head > .wl-brand svg {
+    width: 32px;
+    height: 32px;
+  }
+}
+:root[data-design='waterline'][data-theme='dark'] .wl-site .wl-head > .wl-brand {
+  --kt-glass-tint: var(--wl-white);
+  --kt-glass-alpha: 8%;
+  --kt-glass-line: color-mix(in srgb, var(--wl-white) 28%, transparent);
+  --kt-glass-rim:
+    inset 0 1.5px 0 color-mix(in srgb, var(--wl-white) 45%, transparent),
+    inset 0 -2px 4px color-mix(in srgb, var(--md-sys-color-scrim) 30%, transparent);
+  --kt-glass-depth: 0 6px 18px color-mix(in srgb, var(--md-sys-color-scrim) 40%, transparent);
+  text-shadow: 0 1px 3px color-mix(in srgb, var(--md-sys-color-scrim) 60%, transparent);
+}
+
+/* ── 곡률 통일 (2026-11-24 사용자 요구) — 버튼은 전부 알약, 입력 칸은 유리 검색창과 같은 둥근 상자 ── */
+:root[data-design='waterline'] {
+  /* 주 버튼(레시피 보기 · 글쓰기 · 등록 · 로그인 · 추가): 들쭉날쭉한 곡률 대신 다른 버튼과 같은 알약 */
+  .wl-site .wl-action.wl-action {
+    border-radius: 999px;
+    padding-inline: 20px 18px;
+  }
+
+  /* 글 적는 칸 · 입력 칸: 테마의 유리 면 + 얇은 테두리 + 18px 곡률 (검색창과 같은 재질) */
+  .wl-site form :is(input:not([type='file']), textarea) {
+    border: 1px solid var(--wl-glass-line);
+    border-radius: 18px;
+    background: var(--wl-glaze), var(--wl-skin);
+    box-shadow: var(--wl-bevel);
+    padding: 11px 16px;
+    font: inherit;
+    line-height: 1.5;
+  }
+  .wl-site form textarea {
+    min-height: 120px;
+  }
+  .wl-site form textarea[rows='2'] {
+    min-height: 0;
+  }
+  .wl-site form :is(input, textarea)::placeholder {
+    color: var(--md-sys-color-on-surface-variant);
+  }
+  .wl-site form textarea:focus-visible {
+    outline: 2px solid var(--wl-ink);
+    outline-offset: 2px;
+  }
+
+  /* 사진 고르기: 알약 버튼 + 고른 파일 이름 */
+  .wl-file {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    min-width: 0;
+  }
+  .wl-site .wl-file-pick {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px 0 14px;
+    border: 1px solid var(--wl-edge);
+    border-radius: 999px;
+    background: var(--wl-glaze), var(--wl-skin);
+    box-shadow: var(--wl-bevel);
+    color: var(--wl-ink);
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .wl-site .wl-file-pick input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    min-height: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .wl-site .wl-file-pick:has(input:focus-visible) {
+    outline: 2px solid var(--wl-ink);
+    outline-offset: 2px;
+  }
+  .wl-file-name {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 14px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+/* ── 버튼 유리 = 중앙 내비 유리 (2026-11-24 사용자 요구) ──
+ * 주 버튼(레시피 보기 · 글쓰기 · 등록 · 로그인 · 추가) · 사진 고르기 · 사람 모양(로그인) 버튼 · 로고는
+ * 리퀴드에서 하단 내비 캡슐과 같은 유리: 같은 틴트 · 투명도 · 블러 · 테두리 · 위 빛 한 줄 · 뜬 그림자.
+ * (틴트 모드는 tint.css — 주 버튼은 파란 포인트, 나머지는 틴트 유리) */
+:root[data-design='waterline'] {
+  --wl-navglass-tint: var(--wl-white);
+  --wl-navglass-alpha: 48%;
+  --wl-navglass-depth:
+    0 1px 2px color-mix(in srgb, var(--wl-ink) 6%, transparent),
+    0 8px 24px color-mix(in srgb, var(--wl-ink) 8%, transparent);
+}
+:root[data-design='waterline'][data-theme='dark'] {
+  --wl-navglass-tint: color-mix(in oklab, var(--md-sys-color-surface-container-high) 72%, var(--kt-color-official-container));
+  --wl-navglass-alpha: 66%;
+  --wl-navglass-depth: 0 10px 30px color-mix(in srgb, var(--md-sys-color-scrim) 45%, transparent);
+}
+:root[data-design='waterline'][data-quality='liquid'] {
+  .wl-site :is(.wl-action, .wl-file-pick, .wl-account, .wl-head > .wl-brand)[data-variant] {
+    --kt-glass-tint: var(--wl-navglass-tint);
+    --kt-glass-on: var(--wl-ink);
+    --kt-glass-alpha: var(--wl-navglass-alpha);
+    --kt-glass-blur: 5px;
+    --kt-glass-line: var(--wl-glass-line);
+    --kt-glass-rim: inset 0 1px 0 var(--kt-glass-highlight);
+    --kt-glass-depth: var(--wl-navglass-depth);
+    border-color: var(--kt-glass-line);
+    background: color-mix(in srgb, var(--kt-glass-tint) var(--kt-glass-alpha), transparent);
+    box-shadow: var(--kt-glass-rim), var(--kt-glass-depth);
+    color: var(--wl-ink);
+    text-shadow: none;
+  }
+  .wl-site .wl-action.wl-action::before {
+    content: none;
+  }
+}
+
+/* ── 라이트 색 한 톤 진하게 (2026-11-24 사용자 요구) — 바탕 물빛 · 바탕 종이 · 표지 카드의 하늘빛 · 물빛 ── */
+:root[data-design='waterline']:not([data-theme='dark']) {
+  --wl-wash-strength: 72%;
+  --wl-ice: color-mix(in oklab, var(--kt-color-official-container) 84%, var(--kt-color-official));
+  --wl-water: color-mix(in oklab, var(--kt-color-flavor-fizz-container) 86%, var(--md-sys-color-tertiary));
+  --wl-ground: color-mix(in oklab, var(--md-sys-color-surface) 55%, var(--md-sys-color-surface-container));
+
+  .wl-site {
+    background: var(--wl-ground);
+  }
+  .wl-site::before {
+    background:
+      radial-gradient(100vmax 85vmax at 8% 0%, color-mix(in srgb, var(--wl-wash-a) var(--wl-wash-strength), transparent), transparent 82%),
+      radial-gradient(95vmax 80vmax at 100% 100%, color-mix(in srgb, var(--wl-wash-b) var(--wl-wash-strength), transparent), transparent 82%),
+      var(--wl-ground);
+  }
+}
+
+/* 로고 배경: 라이트에서 내비 유리보다 조금 더 하얗게 (리퀴드 48% → 70%, 틴트 22% → 46%) */
+:root[data-design='waterline'][data-quality='liquid']:not([data-theme='dark']) .wl-site .wl-head > .wl-brand[data-variant] {
+  --kt-glass-alpha: 70%;
+}
+
+/* ── 리퀴드 글래스 다듬기 — iOS 26 Liquid Glass 키트(Figma 커뮤니티)에서 배운 원칙 (2026-11-24 사용자 요구) ──
+ * 1 대각 반사 테두리: 가장자리를 따라 도는 얇은 빛 선이 왼쪽 위 · 오른쪽 아래에서 가장 밝고 옆구리에서 사라진다
+ *   (빛이 유리 두께를 타고 모서리에 모이는 모습). 고르게 두른 테두리 대신 이것이 유리의 윤곽을 만든다.
+ * 2 그림자는 거의 없다 — 아주 넓고 옅게. 윤곽은 그림자가 아니라 빛 테두리와 바탕 흐림으로 드러난다.
+ * 3 바탕은 흐리고(블러 8px) 채도를 올려 유리 뒤 색이 맑게 비친다. 틴트는 옅게.
+ * 대상: 내비 · 선택 바 캡슐, 로고, 사람 모양 버튼, 주 버튼, 사진 고르기, 펼침 목록, 검색창 · 입력 띠 · 측정 칸.
+ * 리퀴드 전용 (틴트는 평평한 별도 디자인). */
+:root[data-design='waterline'] {
+  --wl-spec-a: color-mix(in srgb, var(--wl-white) 95%, transparent);
+  --wl-spec-b: color-mix(in srgb, var(--wl-white) 70%, transparent);
+  --wl-glass-air: 0 6px 22px color-mix(in srgb, var(--wl-ink) 6%, transparent);
+}
+:root[data-design='waterline'][data-theme='dark'] {
+  --wl-spec-a: color-mix(in srgb, var(--wl-white) 55%, transparent);
+  --wl-spec-b: color-mix(in srgb, var(--wl-white) 32%, transparent);
+  --wl-glass-air: 0 10px 30px color-mix(in srgb, var(--md-sys-color-scrim) 35%, transparent);
+}
+:root[data-design='waterline'][data-quality='liquid'] {
+  .wl-site
+    :is(
+      .wl-nav-surface,
+      .wl-head > .wl-brand,
+      .wl-account,
+      .wl-action,
+      .wl-file-pick,
+      .wl-list-liquid,
+      .wl-catalog-search,
+      .wl-rail,
+      .wl-measure
+    )[data-variant] {
+    --kt-glass-blur: 8px;
+    --kt-glass-saturate: 190%;
+    --kt-glass-rim: 0 0 0 0 transparent;
+    --kt-glass-depth: var(--wl-glass-air);
+  }
+  /* 주 버튼 · 로고 · 사람 버튼 · 사진 고르기는 내비 유리 규칙(위)이 그림자를 직접 그리므로 같은 값으로 */
+  .wl-site :is(.wl-action, .wl-file-pick, .wl-account, .wl-head > .wl-brand)[data-variant][data-variant] {
+    --kt-glass-rim: 0 0 0 0 transparent;
+    --kt-glass-depth: var(--wl-glass-air);
+  }
+  .wl-site
+    :is(
+      .wl-nav-surface,
+      .wl-head > .wl-brand,
+      .wl-account,
+      .wl-action,
+      .wl-file-pick,
+      .wl-list-liquid,
+      .wl-catalog-search,
+      .wl-rail,
+      .wl-measure
+    )[data-variant]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    padding: 1.25px;
+    border: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+      135deg,
+      var(--wl-spec-a) 0%,
+      transparent 30%,
+      transparent 70%,
+      var(--wl-spec-b) 100%
+    );
+    -webkit-mask:
+      linear-gradient(var(--md-sys-color-scrim) 0 0) content-box,
+      linear-gradient(var(--md-sys-color-scrim) 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(var(--md-sys-color-scrim) 0 0) content-box exclude,
+      linear-gradient(var(--md-sys-color-scrim) 0 0);
+    pointer-events: none;
+  }
+}
+
+/* ── UI 글씨 선명하게 · 렌즈 완전 투명 (2026-11-24 사용자 요구) ──
+ * 흐려 보이던 원인: 고르지 않은 칸은 보조색(on-surface-variant) · 글자 밑 흰 그림자 · 고른 글자 1.045배 확대(소수 배율은 글자가 번진다).
+ * → 모든 칸을 본문 잉크색으로, 그림자 · 확대 없이. 고른 칸은 굵기로만 구분한다. */
+:root[data-design='waterline'] {
+  .wl-site :is(.wl-nav a, .wl-choice button) {
+    color: var(--wl-ink);
+    font-weight: 500;
+    text-shadow: none;
+  }
+  .wl-site :is(.wl-nav a, .wl-choice button):is([aria-current='page'], [aria-current='true'], [aria-pressed='true']) {
+    font-weight: 700;
+  }
+  .wl-site .wl-moving-nav > * > .wl-nav-label.wl-nav-label {
+    scale: none;
+  }
+  .wl-site .wl-head > .wl-brand.wl-brand.wl-brand {
+    text-shadow: none;
+  }
+}
+/* 리퀴드: 선택 렌즈는 채움 · 굴절 · 그림자 없이 가는 테두리 하나 (위치만 보인다) */
+:root[data-design='waterline'][data-quality='liquid'] {
+  .wl-site :is(.wl-moving-nav, .wl-choice) > .wl-follow-lens.wl-follow-lens,
+  .wl-site .wl-menu-lens-clip > .wl-menu-lens.wl-menu-lens {
+    background: transparent;
+    border: 1px solid var(--wl-lens-edge);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--wl-white) 40%, transparent);
+  }
+}
+
+/* ── 추천 › 내 재료를 리퀴드 글래스로 (2026-11-24 사용자 요구) ──
+ * 검색창 · 분류 캡슐 · 고른 재료 · 사진 칸을 내비와 같은 유리(옅은 흰 틴트 + 대각 반사 테두리 + 옅은 공중 그림자)로.
+ * 고른 표시는 선택 렌즈와 같은 말: 채움 없이 잉크색 가는 테두리 + 굵은 글자. 파란 강조 없음.
+ * 판에 backdrop-filter는 쓰지 않는다(@ds/glass 전용) — 바탕이 옅은 그라데이션이라 투명 틴트만으로 유리처럼 읽힌다. */
+:root[data-design='waterline'][data-quality='liquid'] {
+  .wl-site .wl-picker {
+    --wl-pick-skin: color-mix(in srgb, var(--wl-navglass-tint) var(--wl-navglass-alpha), transparent);
+    --wl-pick-ring: color-mix(in srgb, var(--wl-ink) 55%, transparent);
+  }
+  .wl-site .wl-picker :is(.wl-picker-search, .wl-picker-groups button, .wl-picker-chosen button, .wl-picker-photo) {
+    position: relative;
+    border: 0;
+    background: var(--wl-pick-skin);
+    box-shadow: var(--wl-glass-air);
+  }
+  .wl-site .wl-picker :is(.wl-picker-search, .wl-picker-groups button, .wl-picker-chosen button, .wl-picker-photo)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 1.25px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, var(--wl-spec-a) 0%, transparent 30%, transparent 70%, var(--wl-spec-b) 100%);
+    -webkit-mask: linear-gradient(var(--md-sys-color-scrim) 0 0) content-box, linear-gradient(var(--md-sys-color-scrim) 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(var(--md-sys-color-scrim) 0 0) content-box exclude, linear-gradient(var(--md-sys-color-scrim) 0 0);
+    pointer-events: none;
+  }
+
+  /* 검색창: 도감 검색과 같은 알약 */
+  .wl-site .wl-picker .wl-picker-search {
+    min-height: 48px;
+    padding: 0 6px 0 16px;
+    border-radius: 999px;
+    color: var(--wl-ink);
+  }
+  .wl-site .wl-picker .wl-picker-search:focus-within {
+    outline: 2px solid var(--wl-ink);
+    outline-offset: 2px;
+  }
+
+  /* 분류 캡슐: 고른 것은 렌즈처럼 투명 + 잉크 테두리 */
+  .wl-site .wl-picker .wl-picker-groups {
+    padding-block: 4px 10px;
+  }
+  .wl-site .wl-picker .wl-picker-groups button {
+    font-weight: 500;
+  }
+  .wl-site .wl-picker .wl-picker-groups button[aria-pressed='true'] {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--wl-pick-ring);
+    color: var(--wl-ink);
+    font-weight: 700;
+  }
+  .wl-site .wl-picker .wl-picker-groups button[aria-pressed='true']::before {
+    content: none;
+  }
+
+  /* 고른 재료: 작은 유리 알약 */
+  .wl-site .wl-picker .wl-picker-chosen button {
+    color: var(--wl-ink);
+    font-weight: 500;
+  }
+
+  /* 재료 칸 — 상자 없이 병이 주인공 (R-001 P3 콘텐츠가 곧 요소 · P4 걸침).
+   * 병은 둥근 유리 받침(제어 센터의 둥근 유리 버튼) 위에 서고, 병목은 받침 위로 넘어 나온다.
+   * 받침 안쪽 아래에 빛이 고여 병이 밑에서 비춰진다. 이름 · 분류는 받침 아래 맨 글자 — 카드 · 색 상자 없음.
+   * 고르면: 받침에 렌즈와 같은 잉크 테두리 + 체크, 이름이 굵어지고 병이 살짝 들린다(집어 든다, P8). */
+  .wl-site .wl-picker .wl-picker-grid {
+    gap: 30px 8px;
+    padding-block-start: 34px;
+  }
+  .wl-site .wl-picker .wl-picker-grid .wl-picker-tile {
+    justify-items: center;
+    gap: 1px;
+    padding: 0 2px 4px;
+    border: 0;
+    border-radius: 20px;
+    background: transparent;
+    box-shadow: none;
+    text-align: center;
+  }
+  .wl-site .wl-picker .wl-picker-photo {
+    --wl-pick-glow: color-mix(in srgb, var(--wl-white) 75%, transparent);
+    width: min(100%, 128px);
+    aspect-ratio: 1;
+    margin-block-end: 10px;
+    border-radius: 50%;
+    overflow: visible;
+    background:
+      radial-gradient(closest-side at 50% 82%, var(--wl-pick-glow), transparent),
+      var(--wl-pick-skin);
+    transition: box-shadow 200ms ease-out;
+  }
+  .wl-site .wl-picker .wl-picker-photo img {
+    position: absolute;
+    left: 50%;
+    bottom: 5%;
+    z-index: 2;
+    width: 100%;
+    height: 136%;
+    translate: -50% 0;
+    object-fit: contain;
+    object-position: 50% 100%;
+    filter: drop-shadow(0 5px 5px color-mix(in srgb, var(--md-sys-color-scrim) 22%, transparent));
+    transition: translate 240ms var(--wl-curve);
+  }
+  .wl-site .wl-picker .wl-picker-mono {
+    position: relative;
+    z-index: 2;
+    color: var(--wl-ink);
+  }
+  .wl-site .wl-picker .wl-picker-tile[aria-pressed='true'] .wl-picker-photo {
+    box-shadow:
+      inset 0 0 0 1.5px var(--wl-pick-ring),
+      var(--wl-glass-air);
+  }
+  .wl-site .wl-picker .wl-picker-tile[aria-pressed='true'] .wl-picker-photo img {
+    translate: -50% -6px;
+  }
+  .wl-site .wl-picker .wl-picker-check {
+    top: 2%;
+    right: 2%;
+    z-index: 3;
+    background: var(--wl-ink);
+    color: var(--md-sys-color-surface);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--wl-white) 80%, transparent);
+  }
+  .wl-site .wl-picker .wl-picker-tile strong {
+    max-width: 100%;
+    color: var(--wl-ink);
+    font-weight: 500;
+  }
+  .wl-site .wl-picker .wl-picker-tile[aria-pressed='true'] strong {
+    font-weight: 700;
+  }
+  .wl-site .wl-picker :is(.wl-picker-tile small, .wl-picker-count) {
+    color: color-mix(in srgb, var(--wl-ink) 72%, transparent);
+    opacity: 1;
+  }
+  .wl-site .wl-picker-grid .wl-picker-tile:active {
+    scale: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wl-site .wl-picker .wl-picker-photo img {
+      transition: none;
+    }
+  }
+}
+:root[data-design='waterline'][data-quality='liquid'][data-theme='dark'] {
+  .wl-site .wl-picker {
+    --wl-pick-ring: color-mix(in srgb, var(--wl-ink) 70%, transparent);
+  }
+  /* 밤: 받침 안 빛을 더 모아 어두운 병(위스키 등)도 윤곽이 읽힌다 */
+  .wl-site .wl-picker .wl-picker-photo {
+    --wl-pick-glow: color-mix(in srgb, var(--wl-white) 42%, transparent);
+  }
+  .wl-site .wl-picker .wl-picker-check {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--md-sys-color-scrim) 40%, transparent);
+  }
+}
+
+/* ── 내비 모바일 전환 (2026-11-24 사용자 요구) ──
+ * 폭이 줄어 아이콘이 글자 위로 올라가면(780px 이하) 칸이 44 → 56px로 높아져 바가 54 → 66px가 된다 (아이콘 17 → 21px).
+ * 바 폭 · 높이 · 아이콘 크기 · 글자 크기 · 간격은 CSS 전환으로, 아이콘 · 글자의 자리 이동은 WaterlineNav의 FLIP으로 함께 움직인다.
+ * lite · 동작 줄이기에서는 바로 바뀐다. 리퀴드 · 틴트 공통. */
+:root[data-design='waterline'] {
+  .wl-site .wl-nav.wl-nav > a {
+    min-height: 44px;
+  }
+  /* 줄 높이를 글자에 맞춰 둔다 — 넉넉한 본문 줄 높이(24px)면 세로로 바뀌는 첫 프레임에 칸이 3px 튄다 */
+  .wl-site .wl-nav.wl-nav > a > .wl-nav-label {
+    line-height: 16px;
+  }
+  .wl-site .wl-nav.wl-nav > a svg {
+    width: 17px;
+    height: 17px;
+  }
+  @media (max-width: 780px) {
+    .wl-site .wl-nav.wl-nav > a {
+      min-height: 56px;
+      gap: 4px;
+    }
+    .wl-site .wl-nav.wl-nav > a svg {
+      width: 21px;
+      height: 21px;
+    }
+  }
+}
+:root[data-design='waterline']:not([data-quality='lite']) {
+  @media (prefers-reduced-motion: no-preference) {
+    .wl-site .wl-nav.wl-nav {
+      transition: width 420ms var(--md-sys-motion-easing-emphasized);
+    }
+    .wl-site .wl-nav.wl-nav > a {
+      transition:
+        min-height 420ms var(--md-sys-motion-easing-emphasized),
+        gap 420ms var(--md-sys-motion-easing-emphasized),
+        font-size 420ms var(--md-sys-motion-easing-emphasized),
+        color 220ms var(--wl-curve);
+    }
+    .wl-site .wl-nav.wl-nav > a svg {
+      transition:
+        width 420ms var(--md-sys-motion-easing-emphasized),
+        height 420ms var(--md-sys-motion-easing-emphasized);
+    }
+  }
+}
+
+/* ── 배치 비율 — 사용자 레퍼런스(code_artifact.html "수면 리퀴드 글래스 개선판", 2026-11-24) ──
+ * 생김새(색 · 유리 · 모서리 모양 · 버튼 · 내비)는 그대로 두고, 화면 배치 비율만 레퍼런스 값으로 맞춘다:
+ * 본문 폭 1280 · 좌우 여백 · 두 단 비율과 간격 · 사진 높이 · 제목 크기 · 구역 사이 간격.
+ * 추천 › 내 재료의 재료 선택 UI(.wl-picker*)는 건드리지 않는다. 모바일 경계는 내비 전환과 같은 780px 유지. */
+:root[data-design='waterline'] {
+  --k-max: 1280px;
+  --k-gutter: clamp(18px, 3.6vw, 44px);
+
+  /* 레퍼런스처럼 구역 사이는 각 구역의 margin만으로 잰다 — 공통 grid gap(32~51px)이 겹쳐 더해지지 않게 */
+  .wl-site .k-screen {
+    gap: 0;
+    padding-block: clamp(18px, 3vw, 36px) 118px;
+  }
+  .wl-site .k-screen:not(.k-screen--design) h1 {
+    font-size: clamp(34px, 4.6vw, 62px);
+  }
+  .wl-site .k-screen h2 {
+    font-size: clamp(20px, 2.2vw, 26px);
+  }
+
+  /* 홈 표지: 글 0.88 : 사진 1.12 */
+  .wl-site .wl-cover {
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+    gap: clamp(24px, 4vw, 56px);
+    padding: clamp(28px, 4.5vw, 64px);
+  }
+  .wl-site .wl-cover .wl-picture {
+    height: clamp(320px, 50vh, 520px);
+  }
+  .wl-site .wl-lead {
+    gap: 14px;
+  }
+  .wl-site .wl-lead p {
+    max-width: 44ch;
+  }
+  .wl-site .wl-float {
+    inset: auto 5% 12%;
+  }
+  .wl-site .wl-sectionhead {
+    margin: 44px 0 18px;
+  }
+  /* 화면 제목 줄 — 아래 두 단의 margin-top 24px만 남긴다 (레퍼런스는 margin이 겹쳐 24px) */
+  .wl-site .k-screen > .wl-sectionhead:first-child {
+    margin-block: 0;
+  }
+  .wl-site :is(.wl-strip, .wl-shelf) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 14px 24px;
+  }
+
+  /* 두 단 화면 (도감 · 상세 · 추천 · 저널 · 글쓰기): 0.85 : 1.15, 간격 24 ~ 72 */
+  .wl-site :is(.wl-catalog, .wl-detail, .wl-journal, .wl-desk, .wl-match) {
+    gap: clamp(24px, 5vw, 72px);
+    margin-top: 24px;
+  }
+  .wl-site :is(.wl-catalog, .wl-detail) aside {
+    top: 84px;
+  }
+  .wl-site :is(.wl-catalog, .wl-story) .wl-picture {
+    height: clamp(280px, 42vw, 480px);
+  }
+  .wl-site .wl-detail .wl-picture {
+    height: clamp(300px, 44vw, 500px);
+  }
+  .wl-site .wl-match .wl-result .wl-picture {
+    height: clamp(280px, 40vw, 440px);
+  }
+  .wl-site .wl-bookmark {
+    right: 18px;
+    bottom: 18px;
+  }
+  .wl-site .wl-detail article > dl {
+    margin: 0 0 28px;
+  }
+  .wl-site .wl-detail ol {
+    margin: 12px 0 28px;
+  }
+  .wl-site .wl-entry {
+    gap: 6px;
+    padding: 20px 18px;
+  }
+  .wl-site .wl-desk {
+    padding: clamp(22px, 4vw, 44px);
+  }
+
+  /* 마이: 프로필 판 · 화면 설정 판 */
+  .wl-site .wl-profile {
+    gap: 16px;
+    padding: clamp(26px, 4.5vw, 56px);
+    margin-bottom: 32px;
+  }
+  .wl-site .wl-settings {
+    margin-top: 38px;
+  }
+
+  /* 로그인: 사진 1.15 : 판 1, 판이 사진 위로 10% 걸친다 */
+  .wl-site .wl-login {
+    grid-template-columns: 1.15fr 1fr;
+    margin-top: 24px;
+  }
+  .wl-site .wl-login .wl-picture {
+    height: clamp(340px, 50vh, 520px);
+  }
+  .wl-site .wl-sign {
+    padding: clamp(24px, 4vw, 48px);
+    margin: 24px 8% 24px -10%;
+  }
+  .wl-site .wl-sign h1 {
+    font-size: clamp(30px, 3.6vw, 42px);
+  }
+
+  @media (max-width: 780px) {
+    .wl-site :is(.wl-cover, .wl-catalog, .wl-detail, .wl-journal, .wl-desk, .wl-match, .wl-login) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+    .wl-site .wl-cover {
+      padding: 20px;
+      gap: 18px;
+    }
+    .wl-site .wl-cover .wl-picture {
+      height: 280px;
+    }
+    .wl-site .wl-lead {
+      gap: 8px;
+    }
+    .wl-site .wl-float {
+      inset: auto 2% 10%;
+    }
+    .wl-site .wl-detail .wl-picture {
+      height: 245px;
+    }
+    .wl-site :is(.wl-story, .wl-match .wl-result) .wl-picture {
+      height: 210px;
+    }
+    .wl-site .wl-login {
+      gap: 0;
+    }
+    .wl-site .wl-login .wl-picture {
+      height: 180px;
+    }
+    .wl-site .wl-sign {
+      margin: -52px 12px 12px;
+    }
+  }
+}
+
+/* ── 파랗던 보조 버튼 · 글쓰기 판 (2026-11-24 사용자 요구: "색이 너무 파래") ──
+ * 보조 링크 버튼(전체 보기 · 저널로 등 .wl-link-action): 아래쪽 하늘빛 광택 · 안쪽 3px 고리 때문에 파랬다.
+ *   리퀴드에서는 주 버튼(레시피 보기 · 글쓰기)과 같은 유리 면 · 대각 반사 테두리 · 옅은 그림자로 맞춘다.
+ *   (틴트는 원래 흰 면이라 그대로. 유리 흐림(backdrop)은 Glass 전용이므로 면 색만 같게.)
+ * 글쓰기 판(.wl-desk): 하늘빛 → 종이 그라데이션을 하늘빛 30%만 섞은 아주 옅은 색으로. 틴트 다크의 평평한 면은 그대로. */
+:root[data-design='waterline'][data-quality='liquid'] .wl-site .wl-link-action.wl-link-action.wl-link-action {
+  position: relative;
+  border-color: var(--wl-glass-line);
+  background: color-mix(in srgb, var(--wl-navglass-tint) var(--wl-navglass-alpha), transparent);
+  box-shadow: var(--wl-glass-air);
+  color: var(--wl-ink);
+  text-shadow: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    padding: 1.25px;
+    border-radius: inherit;
+    background: linear-gradient(
+      135deg,
+      var(--wl-spec-a) 0%,
+      transparent 30%,
+      transparent 70%,
+      var(--wl-spec-b) 100%
+    );
+    -webkit-mask:
+      linear-gradient(var(--md-sys-color-scrim) 0 0) content-box,
+      linear-gradient(var(--md-sys-color-scrim) 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(var(--md-sys-color-scrim) 0 0) content-box exclude,
+      linear-gradient(var(--md-sys-color-scrim) 0 0);
+    pointer-events: none;
+  }
+}
+:root[data-design='waterline'] .wl-site .wl-desk {
+  background: linear-gradient(
+    125deg,
+    color-mix(in srgb, var(--wl-ice) 30%, var(--wl-paper)),
+    var(--wl-paper) 70%
+  );
+}

@@ -1,0 +1,19 @@
+/*
+ * 모양 토큰 — 소유: Claude · D-001 #6 CONVERGED: M3 원값 + GPT 대안 C
+ *   폭 전체 사진 카드(히어로 · 오늘의 칵테일 · 추천 결과) = large(16), 목록 · 그리드 카드 = medium(12)
+ *   기각안 비교: <html data-shape="round"> = B
+ */
+:root {
+  --md-sys-shape-corner-none: 0;
+  --md-sys-shape-corner-extra-small: 4px;
+  --md-sys-shape-corner-small: 8px;
+  --md-sys-shape-corner-medium: 12px;
+  --md-sys-shape-corner-large: 16px;
+  --md-sys-shape-corner-extra-large: 28px;
+  --md-sys-shape-corner-full: 9999px;
+}
+
+:root[data-shape='round'] {
+  --md-sys-shape-corner-medium: 16px;
+  --md-sys-shape-corner-large: 20px;
+}

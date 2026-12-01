@@ -1,0 +1,213 @@
+/* Layout and controls required by the live product when using the original Waterline styles. */
+:root[data-design='waterline'] {
+  --k-radius-photo: var(--md-sys-shape-corner-medium);
+
+  .wl-content {
+    width: min(100%, var(--k-max));
+    min-height: calc(100svh - 80px);
+    margin-inline: auto;
+    padding: 0 var(--k-gutter) 118px;
+  }
+  .k-screen {
+    min-width: 0;
+    display: grid;
+  }
+  .wl-content > .k-screen {
+    padding-bottom: 0;
+  }
+  .wl-account-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition:
+      translate var(--wl-header-duration) ease-in-out,
+      opacity var(--wl-header-duration) ease-in-out;
+  }
+  .wl-head[data-hidden] > .wl-account-tools:not(:focus-within) {
+    translate: 0 -88px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .wl-site .wl-choice > a {
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
+    min-height: 44px;
+    padding-inline: 12px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .wl-site .wl-choice > a[aria-current='page'] {
+    font-weight: 600;
+  }
+  .wl-site .wl-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .wl-picture.photo,
+  .wl-row-photo {
+    display: grid;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+  .wl-drink-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .wl-row {
+    position: relative;
+  }
+  .wl-row-photo {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+  }
+  .wl-row-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .wl-row-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+  :is(.wl-catalog, .wl-journal) section > .state {
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .wl-journal-feed > .state {
+    border-top: 1px solid var(--wl-line);
+  }
+  .wl-journal-tools {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .wl-journal-tools .wl-list {
+    width: min(126px, 100%);
+  }
+  .wl-entry:last-of-type {
+    border-bottom: 1px solid var(--wl-line);
+  }
+  .wl-post-card a {
+    display: grid;
+    gap: inherit;
+    overflow-wrap: anywhere;
+  }
+  .wl-post-card a:hover h2,
+  .wl-row-link:hover strong {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+  .wl-post-card h2 svg {
+    vertical-align: middle;
+  }
+  .wl-story .wl-picture {
+    width: 100%;
+  }
+  .wl-list-trigger > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .wl-site .wl-list-trigger > small {
+    flex: none;
+  }
+  .wl-site .wl-list-trigger:disabled {
+    cursor: not-allowed;
+  }
+  .wl-site .wl-catalog-filters .wl-list-trigger {
+    gap: 5px;
+    padding-inline: 10px;
+  }
+  .wl-site .wl-catalog-filters .wl-list-trigger > small {
+    font-size: 12px;
+  }
+  .wl-site .wl-filter-retry:not([data-variant]) {
+    justify-self: start;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    font-size: 13px;
+  }
+  .wl-menu-label {
+    overflow-wrap: anywhere;
+  }
+  .post-reading-copy {
+    min-width: 0;
+  }
+  .post-reading > .post-reading-copy {
+    width: min(100%, 770px);
+    margin: 24px auto 0;
+  }
+  .wl-detail .article-sheet,
+  .post-reading .article-sheet {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .wl-detail .article-sheet > * {
+    min-width: 0;
+    width: 100%;
+  }
+  .wl-desk form {
+    display: grid;
+    gap: 16px;
+  }
+  .wl-recipe-ingredients a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--kt-color-official);
+  }
+  .wl-recipe-ingredients .photo {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+  }
+  .wl-recipe-ingredients .photo img {
+    object-fit: contain;
+  }
+  .wl-recipe-ingredients dd {
+    margin-inline-start: 0;
+    text-align: end;
+  }
+  .wl-sign .auth-form {
+    width: 100%;
+  }
+  .wl-sign .auth-form > .wl-action {
+    justify-self: start;
+  }
+  .shelf-controls .wl-list {
+    width: min(100%, 175px);
+    min-width: 0;
+  }
+  .shelf-controls .wl-list-trigger {
+    width: 100%;
+    white-space: normal;
+  }
+  .shelf-controls .wl-list-trigger svg {
+    margin-inline-start: auto;
+  }
+  @media (max-width: 780px) {
+    .wl-site .wl-catalog > aside {
+      position: static;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wl-account-tools {
+      transition: none;
+    }
+  }
+}
