@@ -15,6 +15,9 @@ export const aiStates: Record<AiReplyState, string> = {
 export const dateText = (value: string) =>
   new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium' }).format(new Date(value))
 export const numberText = (value: number) => value.toLocaleString('ko-KR')
+export const abvText = (abv: number, estimated: boolean) =>
+  estimated ? `추정 ${abv}%` : `${abv}%`
+export const ABV_ESTIMATE_NOTE = '재료 도수와 계량으로 계산한 추정값이에요. 얼음이 녹는 양은 빼고 계산했어요.'
 
 export function errorText(error: unknown) {
   if (error instanceof ApiError) {

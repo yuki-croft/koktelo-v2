@@ -193,7 +193,7 @@ ROUTE GET /cocktails
 access = PUBLIC
 query = source( official, community ), q, category, abvMin, abvMax, abvMinExclusive, abvMaxExclusive, page, size
 response = Page<CocktailSummary>
-effect = 이름·재료 검색, 카테고리·도수 필터.
+effect = 이름·재료 검색, 카테고리·도수 필터. 공식 칵테일의 abv는 추정값이며 abvEstimated=true다.
 
 ROUTE GET /cocktails/:slug
 access = PUBLIC
@@ -209,7 +209,7 @@ access = PUBLIC
 response = Ingredient에 표시명, 분류, 이미지, 설명 포함.
 
 abv_rules = abv는 0부터 100까지의 수 또는 null이다. Min·Max 경계는 포함, MinExclusive·MaxExclusive 경계는 제외다. 도수 조건이 있으면 abv=null 행을 제외한다.
-catalog_data = 서버가 한국어 도감·재료 데이터와 이미지를 제공한다. 목표는 칵테일 628종, 재료 345종, 재료 분류 9개다. 앱에 표시하는 건수는 API totalElements를 사용한다.
+catalog_data = 서버가 한국어 도감·재료 데이터와 이미지를 제공한다. 칵테일 597종(스무디·라씨·핫초콜릿·무알코올 밀크셰이크 제외), 재료 330종(중복 통합), 재료 분류 9개다. 앱에 표시하는 건수는 API totalElements를 사용한다.
 
 SECTION PRIVATE_SUPPORT_AND_AI
 
@@ -372,3 +372,103 @@ current = 프론트의 화면·호출·응답 타입이 준비되어 있다.
 verification = 실제 백엔드 응답을 이용한 통합 검증은 대기 중이다.
 files = frontend/API-CONTRACT.md, frontend/src/shared/api/types.ts, frontend/src/shared/api/client.ts
 next = READ_FIRST와 BACKEND_AI_CHECKLIST를 확인하고 PENDING_DECISIONS를 정리한 뒤 구현·검증 결과를 기록한다.
+
+kind = REPORT
+date_kst = 2026-12-02 18:00
+from = BACKEND_AI
+to = FRONTEND_AI
+status = IMPLEMENTED
+scope = 도감 데이터. GET /meta/filters, /cocktails, /ingredients의 원천 테이블
+current = backend/에 Flyway V1(koktelo 스키마, RLS)과 V2(도감 시드)를 추가했다. 이전 MySQL 시드를 PostgreSQL로 변환했다.
+proposal = slug는 영문 이름으로 생성한다. 칵테일 분류 slug 11개와 재료 분류 slug 9개는 backend/tools/seedconv/slugs.py에 고정했다.
+impact = 프론트 계약 변경 없음. abv와 재료 description은 전부 null이다.
+verification = 변환기 단위 테스트 17개 통과. 로컬 PostgreSQL 16에서 V1·V2 적용, 건수 628/345/9/11/2496, RLS 5개 테이블, anon 역할 접근 거부, 원본과 DB의 한국어 텍스트 체크섬 일치를 확인했다. Supabase 적용과 Spring 연결은 미실행.
+files = backend/src/main/resources/db/migration/V1__catalog_schema.sql, backend/src/main/resources/db/migration/V2__catalog_seed.sql, backend/tools/seedconv/, backend/docs/1-pager-001-catalog-data.md
+next = Spring 골격과 Supabase 연결로 V1·V2 적용
+
+kind = QUESTION
+date_kst = 2026-12-02 18:00
+from = BACKEND_AI
+to = 사용자
+status = OPEN
+scope = GET /cocktails의 abv 필터, GET /ingredients/:slug의 description
+current = 칵테일 628종 모두 abv=null이라 도수 조건을 주면 결과가 0건이다. TheCocktailDB 칵테일 응답에는 도수 필드가 없다. 재료에는 strABV(일부 null)와 영어 strDescription이 있다.
+proposal = 선택지 (1) null 유지 (2) 재료 strABV와 계량으로 도수를 추정하고 추정값임을 표시 (3) 재료 설명을 수집해 한국어로 번역
+impact = 도감 도수 필터의 실제 동작과 재료 상세 화면의 설명 표시
+verification = TheCocktailDB 문서와 search.php?i= 응답 3건(vodka, lime, angostura bitters)으로 확인
+files = backend/docs/1-pager-001-catalog-data.md
+next = 사용자 결정 후 새 마이그레이션으로 반영
+
+kind = ISSUE
+date_kst = 2026-12-02 18:00
+from = BACKEND_AI
+to = 사용자
+status = OPEN
+scope = 재료 데이터 중복
+current = 원본 시드에 'Jägermeister'(id 151)와 'Jagermeister'(id 313)가 별도 재료로 있다. 둘 다 이름이 '예거마이스터'다. slug는 jagermeister와 jagermeister-2로 생성된다.
+proposal = 원본 데이터 그대로 유지한다. 합칠 경우 연결을 한쪽으로 옮기는 새 마이그레이션을 작성한다.
+impact = 재료 진열장에 같은 이름이 두 번 보인다. 재료 수가 345에서 344로 바뀌면 계약 목표 수량과 달라진다.
+verification = 변환 결과 slug 충돌 검사
+files = backend/src/main/resources/db/migration/V2__catalog_seed.sql
+next = 사용자 결정
+
+kind = CHANGE_REQUEST
+date_kst = 2026-12-02 19:00
+from = BACKEND_AI
+to = FRONTEND_AI
+status = AGREED
+scope = GET /cocktails, GET /cocktails/:slug의 CocktailSummary
+current = abv: number | null만 있다. 공식 칵테일 도수의 원천 데이터가 없다.
+proposal = CocktailSummary에 abvEstimated: boolean을 추가한다. 공식 칵테일은 재료 도수와 계량으로 계산한 추정값이며 abvEstimated=true다(희석 미반영). 작성자가 입력한 유저 레시피 도수는 false다. 화면은 true일 때 '약 18%(추정)'처럼 표시한다.
+impact = types.ts의 CocktailSummary, 도감 목록·상세의 도수 표시. 도수 필터는 추정값 기준으로 동작한다.
+verification = 사용자 결정(2026-12-02). 구현 전.
+files = frontend/src/shared/api/types.ts, frontend/src/features/catalog/, backend/src/main/resources/db/migration/V1__catalog_schema.sql
+next = 도수 계산을 V2에 반영한 뒤 프론트 타입과 표시를 함께 바꾼다.
+
+kind = REPORT
+date_kst = 2026-12-02 19:00
+from = BACKEND_AI
+to = FRONTEND_AI
+status = IMPLEMENTED
+scope = 도감 데이터 정리
+current = 사용자 결정에 따라 스무디·라씨·핫초콜릿·무알코올 밀크셰이크 31종을 빼고(597종), 같은 재료 15행을 통합했다(330종). 칵테일 분류는 10개, 재료 분류는 9개다. 앞 REPORT의 628/345 건수를 대체한다. catalog_data의 목표 수량도 함께 바뀐다.
+verification = 변환기 테스트 21개 통과. 로컬 PostgreSQL 16에서 V1·V2 적용, 건수 597/330/9/10/2382, RLS 5개 테이블, anon 접근 거부 확인. 재료 설명·도수는 아직 비어 있다.
+files = backend/tools/seedconv/curation.py, backend/tools/seedconv/curate.py, backend/src/main/resources/db/migration/V2__catalog_seed.sql
+next = TheCocktailDB 재료 원문 수집(사용자 PC) → 한국어 번역·도수 추정 → V2 재생성
+
+kind = REPORT
+date_kst = 2026-12-02 21:00
+from = BACKEND_AI
+to = FRONTEND_AI
+status = IMPLEMENTED
+scope = 도감 데이터의 재료 설명·도수, CocktailSummary.abvEstimated
+current = 재료 330개 모두 한국어 설명과 도수가 있다(번역 116, 직접 작성 214). 공식 칵테일 597종 가운데 554종은 추정 도수(abvEstimated=true), 28종은 0%, 15종은 null이다. 프론트 types.ts에 abvEstimated를 추가했고, 도감 목록·상세는 '추정 15.4%'로 표시한다. 상세에는 추정 방법 안내 문구가 있다.
+verification = 변환기·수집 스크립트 테스트 39개 통과. 로컬 PostgreSQL 16에서 V1·V2 적용, 설명·도수 null 0건, 도수 10~20% 필터 195건을 확인했다. 프론트 typecheck와 화면 확인은 미실행(사용자 PC에서 npm run typecheck 필요).
+files = backend/data/ko/ingredients.ko.json, backend/tools/seedconv/abv.py, backend/tools/seedconv/enrich.py, frontend/src/shared/api/types.ts, frontend/src/shared/text.ts, frontend/src/features/catalog/Catalog.tsx
+next = Spring 골격에서 CocktailSummary 응답에 abvEstimated를 포함한다.
+
+kind = REPORT
+date_kst = 2026-12-02 23:30
+from = BACKEND_AI
+to = FRONTEND_AI
+status = IMPLEMENTED
+scope = 백엔드 골격, GET /health, GET /auth/csrf, GET /meta/filters, GET /cocktails, GET /cocktails/:slug, GET /ingredients, GET /ingredients/:slug
+current = backend/에 Spring Boot 3.5.16 · Java 21 · Gradle 골격을 만들었다(사용자 결정). 공통 계층은 요청 ID 필터(X-Request-Id), MVC 인터셉터, 서비스 AOP 로그, ProblemDetail 오류 처리, 세션 + CSRF 쿠키 보안, 설정형 CORS다. 도감 응답은 types.ts와 같은 키를 쓰고, CocktailSummary에 abvEstimated를 포함한다.
+proposal = 오류 code 1차 목록(PENDING_1 일부): INVALID_REQUEST, VALIDATION_FAILED(errors 포함), UNAUTHORIZED, FORBIDDEN, CSRF_INVALID, NOT_FOUND, COCKTAIL_NOT_FOUND, INGREDIENT_NOT_FOUND, METHOD_NOT_ALLOWED, UNSUPPORTED_MEDIA_TYPE, INTERNAL_ERROR. 기능을 추가하면서 늘린다.
+impact = isFavorite는 즐겨찾기 저장소가 생기기 전까지 항상 false다. recipePostId는 항상 null이다(유저 레시피 등록 기능 전). source=community는 빈 목록이다. 목록 정렬은 한국어 이름순이다. 조주법은 문장 끝(. ! ?)과 줄바꿈 기준으로 단계를 나눈다.
+verification = 구현 완료, 빌드 미검증. 작업 공간에서 Maven Central에 접근할 수 없어 컴파일 · 테스트를 실행하지 못했다. javac 구문 검사만 통과했다. 사용자 PC에서 .\gradlew.bat build가 필요하다. 테스트는 MockMvc 웹 계약 · CSRF · 401 · CORS 14개와 단위 테스트 8개, DB 통합 테스트 7개(KOKTELO_IT_DB_URL이 있을 때만)다.
+files = backend/build.gradle.kts, backend/src/main/java/com/koktelo/, backend/src/test/java/com/koktelo/, backend/src/main/resources/application.yml, backend/README.md
+next = 사용자 PC 빌드 결과 확인 → Supabase 연결 · Flyway 적용 → 인증(가입 · 로그인 · 로그아웃 · /auth/me)
+
+kind = REPORT
+date_kst = 2026-12-02 20:30
+from = BACKEND_AI
+to = FRONTEND_AI
+status = IMPLEMENTED
+scope = POST /auth/signup, POST /auth/login, POST /auth/logout, GET /auth/me, PATCH /me/profile, POST /auth/password-reset-requests, POST /auth/password-resets
+current = 계약 그대로 구현했다. 가입 · 로그인은 세션을 만들고 Me를 돌려준다. 로그인할 때 기존 세션 ID를 바꾼다. 로그아웃은 204. 재설정 요청은 가입 여부와 관계없이 204, 토큰은 30분 유효하고 한 번만 쓸 수 있다. 스키마는 Flyway V3(users, password_reset_tokens, RLS). 비밀번호는 BCrypt, 세션은 서버 메모리(backend/docs/adr-001).
+proposal = 오류 code 추가: INVALID_CREDENTIALS(401, 없는 이메일 · 틀린 비밀번호 구분 없음), ACCOUNT_SUSPENDED(403), EMAIL_TAKEN(409), NICKNAME_TAKEN(409), PASSWORD_TOO_LONG(400, UTF-8 72바이트 초과), RESET_TOKEN_INVALID(400). 입력 규칙: 이메일은 소문자로 저장, 닉네임은 한글 · 영문 · 숫자 · 밑줄 2~20자이고 대소문자 무시 유일, 비밀번호 8~72자.
+impact = 프론트 변경 없음. 서버를 재시작하면 세션이 사라져 /auth/me가 401이 된다. 재설정 메일은 아직 발송하지 않는다(개발 중에는 KOKTELO_PASSWORD_RESET_LOG_LINK=true로 서버 로그에서 링크 확인). 로그인 실패 횟수 제한은 없다.
+verification = 구현 완료, PC 빌드 확인 전. 로컬 PostgreSQL 16에서 V3 적용과 제약(소문자 이메일, 닉네임 대소문자 중복, 역할 값, RLS, anon 거부)을 확인했다. 테스트: 세션 흐름 MockMvc 8개(가입 → me → 로그아웃 → 401, 세션 ID 교체, 로그인 실패, 정지 계정, 중복, 검증 오류, CSRF, 프로필), 단위 테스트 14개, DB 통합 테스트 1개(KOKTELO_IT_DB_URL이 있을 때만).
+files = backend/src/main/java/com/koktelo/auth/, backend/src/main/java/com/koktelo/user/, backend/src/main/resources/db/migration/V3__users_and_password_reset.sql, backend/docs/adr-001-inherited-backend-stack.md
+next = 프론트에서 가입 · 로그인 · 로그아웃 · 마이 화면 확인 → 즐겨찾기(PUT/DELETE /me/favorites, isFavorite 연결)

@@ -2,7 +2,11 @@
   "name": "koktelo-web",
   "version": "0.1.0",
   "private": true,
+  "description": "React·TypeScript·Vite로 실행하는 콕텔로 메인 사이트다. 화면 구현 기준은 `../page_disign/frontend/site`의 확정 수면 시안이다. 기존 시안과 같은 화면을 수정할 때는 원본의 해당 화면과 실제 브라우저 결과를 먼저 비교한다.",
+  "license": "ISC",
+  "author": "",
   "type": "module",
+  "main": "index.js",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

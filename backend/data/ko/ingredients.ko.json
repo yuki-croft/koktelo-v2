@@ -1,0 +1,2312 @@
+{
+ "1": {
+  "nameEn": "Light rum",
+  "description": "실버 럼, 화이트 럼이라고도 부르는 가벼운 럼입니다. 은은한 단맛 외에는 향이 거의 없고, 숙성 뒤 여과해 색을 빼기도 합니다. 맛이 부드러워 그대로 마시기보다 칵테일 베이스로 많이 씁니다.",
+  "descriptionSource": "translated",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "2": {
+  "nameEn": "Lime",
+  "description": "지름 3~6cm 정도의 둥글고 초록빛을 띠는 감귤류 과일로, 새콤한 과즙이 풍부합니다. 키 라임, 페르시안 라임 등 여러 품종이 있으며 비타민 C가 많습니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "3": {
+  "nameEn": "Sugar",
+  "description": "단맛이 나고 물에 잘 녹는 탄수화물을 통틀어 부르는 이름으로, 음식과 음료에 널리 쓰입니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "4": {
+  "nameEn": "Mint",
+  "description": "상쾌하고 시원한 향을 내는 꿀풀과 허브입니다. 잎을 가볍게 으깨 향을 내거나 장식으로 올리며, 모히토와 민트 줄렙에 빠지지 않습니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "5": {
+  "nameEn": "Soda water",
+  "description": "물에 이산화탄소를 녹여 톡 쏘는 맛을 낸 탄산수입니다. 맛을 바꾸지 않고 청량감을 더해 하이볼과 피즈에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "6": {
+  "nameEn": "Bourbon",
+  "description": "옥수수를 주원료로 증류해 오크통에서 숙성한 미국 위스키입니다. 이름은 프랑스 부르봉 왕가에서 왔으며, 18세기부터 증류되어 왔습니다.",
+  "descriptionSource": "translated",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "7": {
+  "nameEn": "Angostura bitters",
+  "description": "트리니다드 토바고의 앙고스투라 사가 물, 알코올(44.7%), 용담 뿌리, 허브와 향신료로 만드는 농축 비터스입니다. 몇 방울만 넣어 음료의 풍미를 더하며, 처음 만들어진 베네수엘라 앙고스투라 마을에서 이름을 따왔습니다.",
+  "descriptionSource": "translated",
+  "abv": 44.7,
+  "abvSource": "written"
+ },
+ "8": {
+  "nameEn": "Water",
+  "description": "투명하고 거의 색이 없는 물질로, 강과 호수, 바다와 생물 체액의 주성분입니다. 칵테일에서는 농도를 맞추거나 설탕을 녹일 때 씁니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "9": {
+  "nameEn": "Vodka",
+  "description": "주로 물과 에탄올로 이루어진 증류주로, 전통적으로 발효한 곡물이나 감자를 증류해 만듭니다. 맛과 향이 깨끗해 여러 칵테일의 베이스로 쓰이며, 표준 도수는 40%입니다.",
+  "descriptionSource": "translated",
+  "abv": 40.0,
+  "abvSource": "thecocktaildb"
+ },
+ "10": {
+  "nameEn": "Gin",
+  "description": "주니퍼 베리에서 주된 향을 얻는 증류주입니다. 중세에 약초술로 시작해 지금은 산지와 스타일이 매우 다양한 술이 되었으며, 마티니와 진 토닉의 베이스입니다.",
+  "descriptionSource": "translated",
+  "abv": 40.0,
+  "abvSource": "thecocktaildb"
+ },
+ "11": {
+  "nameEn": "Tequila",
+  "description": "블루 아가베로 만드는 멕시코의 증류주로, 주로 할리스코주 테킬라 시 주변과 고지대에서 생산됩니다. 메스칼의 한 종류이며 마르가리타의 베이스입니다.",
+  "descriptionSource": "translated",
+  "abv": 40.0,
+  "abvSource": "thecocktaildb"
+ },
+ "12": {
+  "nameEn": "Lemon",
+  "description": "아시아가 원산지인 운향과 상록수의 노란 열매입니다. 과즙에는 구연산이 5~6% 들어 있어 신맛이 강하고, 과즙과 껍질(제스트) 모두 요리와 음료에 씁니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "13": {
+  "nameEn": "Coca-Cola",
+  "description": "코카콜라 컴퍼니가 만드는 탄산음료입니다. 19세기 말 존 펨버턴이 약으로 개발했으며, 이후 세계 청량음료 시장을 이끌었습니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "14": {
+  "nameEn": "Campari",
+  "description": "쓴 오렌지와 허브로 만든 이탈리아의 붉은 비터 리큐어입니다. 쌉싸름한 맛이 특징이며 네그로니와 아메리카노의 핵심 재료입니다.",
+  "descriptionSource": "written",
+  "abv": 25,
+  "abvSource": "written"
+ },
+ "15": {
+  "nameEn": "Sweet Vermouth",
+  "description": "여러 식물 성분으로 향을 낸 강화 와인인 베르무트 가운데 단맛이 있는 붉은 스타일입니다. 18세기 이탈리아 토리노에서 시작되었고, 맨해튼과 네그로니에 들어갑니다.",
+  "descriptionSource": "translated",
+  "abv": 16,
+  "abvSource": "written"
+ },
+ "16": {
+  "nameEn": "Blended whiskey",
+  "description": "몰트위스키와 그레인위스키 등 여러 원액을 섞어 맛을 고르게 맞춘 위스키입니다. 부드럽고 무난해 칵테일에 두루 씁니다.",
+  "descriptionSource": "written",
+  "abv": 40.0,
+  "abvSource": "thecocktaildb"
+ },
+ "17": {
+  "nameEn": "Powdered sugar",
+  "description": "설탕을 곱게 갈아 가루로 만든 것으로, 차가운 음료에도 잘 녹습니다. 슈가 파우더, 분당이라고도 합니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "18": {
+  "nameEn": "Cherry",
+  "description": "달콤하고 새콤한 작은 핵과입니다. 칵테일 잔에 장식으로 올리거나 으깨 과일 향을 더합니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "19": {
+  "nameEn": "Dry Vermouth",
+  "description": "여러 식물 성분으로 향을 낸 강화 와인인 베르무트 가운데 단맛이 적은 스타일입니다. 18세기 토리노에서 아페리티프로 유행했으며, 드라이 마티니에 들어갑니다.",
+  "descriptionSource": "translated",
+  "abv": 18,
+  "abvSource": "written"
+ },
+ "20": {
+  "nameEn": "Olive",
+  "description": "올리브나무 열매를 소금물에 절인 것으로, 짭짤한 맛이 납니다. 마티니의 대표 장식입니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "21": {
+  "nameEn": "Triple sec",
+  "description": "쓴 오렌지와 단 오렌지 껍질을 말려 만드는 오렌지 리큐어로, 퀴라소의 한 종류입니다. 그대로 마시기도 하지만 마르가리타, 사이드카, 코스모폴리탄 같은 칵테일에 주로 씁니다.",
+  "descriptionSource": "translated",
+  "abv": 30,
+  "abvSource": "written"
+ },
+ "22": {
+  "nameEn": "Lime juice",
+  "description": "라임을 짠 즙입니다. 강한 신맛과 상큼한 향으로 다이키리, 마르가리타, 김렛 등 수많은 칵테일의 맛을 잡아 줍니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "23": {
+  "nameEn": "Salt",
+  "description": "주로 염화나트륨으로 이루어진 광물로, 바닷물에 가장 많이 녹아 있는 성분입니다. 칵테일에서는 잔 테두리에 묻히거나 맛을 살리는 데 조금 씁니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "24": {
+  "nameEn": "Ice",
+  "description": "음료를 차갑게 하고 적당히 희석하는 기본 재료입니다. 큐브, 크러시드, 큰 덩어리 등 모양에 따라 녹는 속도가 다릅니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "25": {
+  "nameEn": "Maraschino cherry",
+  "description": "체리를 설탕 시럽에 절여 선명한 붉은색과 단맛을 낸 장식용 체리입니다. 맨해튼과 셜리 템플에 올립니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "26": {
+  "nameEn": "Orange peel",
+  "description": "오렌지 껍질을 얇게 벗겨 낸 것입니다. 잔 위에서 비틀어 향기로운 오일을 뿌리거나 장식으로 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "27": {
+  "nameEn": "Ginger ale",
+  "description": "생강으로 맛을 낸 탄산음료입니다. 진한 생강 맛의 골든 스타일과, 색이 옅고 맛이 부드러운 드라이 스타일이 있습니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "28": {
+  "nameEn": "Apricot brandy",
+  "description": "살구 향과 단맛을 더한 리큐어로, 살구를 증류한 브랜디를 쓰기도 합니다. 칵테일에 진한 과일 향을 더합니다.",
+  "descriptionSource": "written",
+  "abv": 24.0,
+  "abvSource": "thecocktaildb"
+ },
+ "29": {
+  "nameEn": "Lemon juice",
+  "description": "레몬을 짠 즙입니다. 산뜻한 신맛으로 위스키 사워, 톰 콜린스, 사이드카 등 사워 계열 칵테일에 빠지지 않습니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "30": {
+  "nameEn": "Southern Comfort",
+  "description": "중성 증류주에 과일, 향신료, 위스키 향을 더한 미국 리큐어입니다. 1874년 뉴올리언스의 바텐더 마틴 윌크스 헤론이 처음 만들었습니다.",
+  "descriptionSource": "translated",
+  "abv": 35,
+  "abvSource": "written"
+ },
+ "31": {
+  "nameEn": "Amaretto",
+  "description": "이탈리아어로 '조금 쓴'이라는 뜻의 아몬드 향 리큐어로, 이탈리아 사론노와 관련이 깊습니다. 살구씨나 아몬드로 만들며, 그대로 마시거나 칵테일과 커피에 넣습니다.",
+  "descriptionSource": "translated",
+  "abv": 28.0,
+  "abvSource": "thecocktaildb"
+ },
+ "32": {
+  "nameEn": "Sloe gin",
+  "description": "진에 자두와 비슷한 작은 열매 슬로를 담가 만든 붉은 리큐어입니다. 도수는 15~30%이며, 유럽연합에서는 25% 이상이어야 슬로 진이라고 부를 수 있습니다.",
+  "descriptionSource": "translated",
+  "abv": 26,
+  "abvSource": "written"
+ },
+ "33": {
+  "nameEn": "Orange bitters",
+  "description": "말린 오렌지 껍질과 향신료로 만든 비터스입니다. 몇 방울로 마티니나 올드 패션드에 시트러스 향과 쌉싸름함을 더합니다.",
+  "descriptionSource": "written",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "34": {
+  "nameEn": "Yellow Chartreuse",
+  "description": "카르투시오회 수도사들이 1737년부터 만들어 온 프랑스 리큐어 샤르트뢰즈의 노란색 제품입니다. 130가지 허브와 식물, 꽃으로 만들며, 그린보다 달고 부드럽습니다.",
+  "descriptionSource": "translated",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "35": {
+  "nameEn": "Lemon peel",
+  "description": "레몬 껍질을 얇게 벗겨 낸 것입니다. 잔 위에서 비틀어 상큼한 오일 향을 더하거나 장식으로 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "36": {
+  "nameEn": "Creme de Cacao",
+  "description": "카카오 콩으로 만든 초콜릿 향 리큐어입니다. 알렉산더, 그래스호퍼 같은 크림 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 25,
+  "abvSource": "written"
+ },
+ "37": {
+  "nameEn": "Light cream",
+  "description": "지방이 적은 가벼운 크림입니다. 생크림보다 묽어 크림 칵테일을 부드럽게 만듭니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "38": {
+  "nameEn": "Nutmeg",
+  "description": "육두구 씨를 간 향신료로, 따뜻하고 달콤한 향이 납니다. 에그노그나 알렉산더 위에 살짝 갈아 올립니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "39": {
+  "nameEn": "Brandy",
+  "description": "와인을 증류해 만드는 술로, 보통 도수는 35~60%이며 식후주로 많이 마십니다. 나무통에서 숙성하거나 캐러멜 색소로 숙성한 색을 내기도 합니다.",
+  "descriptionSource": "translated",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "40": {
+  "nameEn": "Lemon vodka",
+  "description": "보드카에 레몬 향을 더한 플레이버 보드카입니다. 상큼한 시트러스 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 35,
+  "abvSource": "written"
+ },
+ "41": {
+  "nameEn": "Pineapple juice",
+  "description": "파인애플을 짠 주스입니다. 새콤달콤하고 거품이 잘 나서 피냐 콜라다 같은 트로피컬 칵테일에 많이 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "42": {
+  "nameEn": "Blackberry brandy",
+  "description": "블랙베리로 만든 진한 과일 리큐어입니다. 달콤한 베리 향과 짙은 색을 더합니다.",
+  "descriptionSource": "written",
+  "abv": 35,
+  "abvSource": "written"
+ },
+ "43": {
+  "nameEn": "Kummel",
+  "description": "캐러웨이 씨, 커민, 펜넬로 향을 낸 독일·네덜란드의 리큐어입니다. 투명하고 허브 향이 독특합니다.",
+  "descriptionSource": "written",
+  "abv": 35,
+  "abvSource": "written"
+ },
+ "44": {
+  "nameEn": "Dark rum",
+  "description": "오래 숙성하거나 당밀을 더해 색과 맛이 진한 럼입니다. 캐러멜과 향신료 향이 풍부해 다크 앤 스토미, 마이타이에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 40.0,
+  "abvSource": "thecocktaildb"
+ },
+ "45": {
+  "nameEn": "Kahlua",
+  "description": "멕시코의 커피 리큐어로 럼, 설탕, 바닐라, 아라비카 커피가 들어갑니다. 1936년 페드로 도멕이 처음 만들었습니다.",
+  "descriptionSource": "translated",
+  "abv": 20,
+  "abvSource": "written"
+ },
+ "46": {
+  "nameEn": "Egg white",
+  "description": "달걀의 흰자 부분입니다. 흔들면 고운 거품이 생겨 위스키 사워, 진 피즈에 부드러운 질감을 줍니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "48": {
+  "nameEn": "White Creme de Menthe",
+  "description": "프랑스어로 '민트 크림'이라는 뜻의 달콤한 민트 리큐어 가운데 색이 없는 제품입니다. 그래스호퍼처럼 색을 바꾸지 않고 민트 향만 더할 때 씁니다.",
+  "descriptionSource": "translated",
+  "abv": 24,
+  "abvSource": "written"
+ },
+ "49": {
+  "nameEn": "Tea",
+  "description": "찻잎을 우린 차로, 칵테일에는 주로 홍차를 씁니다. 따뜻하게 우려 펀치나 핫 토디에 넣거나 식혀서 섞습니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "50": {
+  "nameEn": "Whipped cream",
+  "description": "지방 35% 이상인 크림을 거품기로 저어 가볍고 폭신하게 만든 크림입니다. 설탕이나 바닐라로 맛을 내기도 하며, 샹티이 크림이라고도 부릅니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "51": {
+  "nameEn": "Apple brandy",
+  "description": "사과를 발효해 증류한 브랜디입니다. 프랑스 노르망디의 칼바도스가 대표적이며, 사과 향이 진합니다.",
+  "descriptionSource": "written",
+  "abv": 35.0,
+  "abvSource": "thecocktaildb"
+ },
+ "52": {
+  "nameEn": "Applejack",
+  "description": "사과로 만드는 독한 술로, 미국 식민지 시대에 인기가 높았습니다. 이름은 얼려서 알코올을 농축하는 전통 제조법인 '재킹'에서 왔습니다.",
+  "descriptionSource": "translated",
+  "abv": 40.0,
+  "abvSource": "thecocktaildb"
+ },
+ "53": {
+  "nameEn": "Orange",
+  "description": "운향과 감귤류의 열매로, 쓴 오렌지와 구분해 단 오렌지라고도 합니다. 포멜로와 만다린의 교잡종입니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "54": {
+  "nameEn": "Wine",
+  "description": "주로 포도를 설탕이나 물을 더하지 않고 발효해 만드는 술입니다. 효모가 포도의 당을 알코올로 바꾸며, 품종과 효모에 따라 스타일이 달라집니다.",
+  "descriptionSource": "translated",
+  "abv": 14.0,
+  "abvSource": "thecocktaildb"
+ },
+ "55": {
+  "nameEn": "Benedictine",
+  "description": "1863년 프랑스 노르망디 페캉에서 만든 허브 리큐어입니다. 27가지 허브와 향신료로 만들며, 비엑스 카레, 바이 앤 바이에 들어갑니다.",
+  "descriptionSource": "written",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "56": {
+  "nameEn": "Champagne",
+  "description": "프랑스 샹파뉴 지역에서 재배한 포도로, 병 안에서 2차 발효해 거품을 만드는 스파클링 와인입니다. 포도 산지와 압착 방식 등 엄격한 규정을 지켜야 샴페인이라 부를 수 있습니다.",
+  "descriptionSource": "translated",
+  "abv": 13.0,
+  "abvSource": "thecocktaildb"
+ },
+ "57": {
+  "nameEn": "Green Creme de Menthe",
+  "description": "민트 향 리큐어인 크렘 드 멘트의 초록색 제품입니다. 그래스호퍼처럼 민트 향과 초록빛을 함께 낼 때 씁니다.",
+  "descriptionSource": "written",
+  "abv": 24,
+  "abvSource": "written"
+ },
+ "58": {
+  "nameEn": "Grand Marnier",
+  "description": "1880년 알렉상드르 마르니에 라포스톨이 만든 오렌지 리큐어로, 코냑과 쓴 오렌지 증류액, 설탕을 섞어 만듭니다. 대표 제품 코르동 루주의 도수는 40%입니다.",
+  "descriptionSource": "translated",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "59": {
+  "nameEn": "Bitters",
+  "description": "식물의 뿌리, 껍질, 허브를 알코올에 우려 쓴맛을 낸 농축 향료입니다. 몇 방울만 넣어 칵테일의 맛을 정돈합니다.",
+  "descriptionSource": "written",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "60": {
+  "nameEn": "Scotch",
+  "description": "스코틀랜드에서 법이 정한 방식으로 만드는 몰트 또는 그레인 위스키입니다. 싱글 몰트, 싱글 그레인, 블렌디드 등 다섯 가지로 나뉩니다.",
+  "descriptionSource": "translated",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "61": {
+  "nameEn": "Banana",
+  "description": "부드럽고 달콤한 열대 과일입니다. 블렌더에 갈아 바나나 다이키리처럼 걸쭉한 칵테일을 만듭니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "63": {
+  "nameEn": "Coffee liqueur",
+  "description": "커피로 향을 낸 달콤한 리큐어입니다. 화이트 러시안과 에스프레소 마티니에 들어갑니다.",
+  "descriptionSource": "written",
+  "abv": 20,
+  "abvSource": "written"
+ },
+ "64": {
+  "nameEn": "Tomato juice",
+  "description": "토마토로 만든 주스로, 그대로 마시거나 블러디 메리, 미첼라다 같은 칵테일에 넣습니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "65": {
+  "nameEn": "Tabasco sauce",
+  "description": "멕시코산 타바스코 고추와 식초로 만든 매운 소스입니다. 블러디 메리에 몇 방울 넣어 매운맛을 더합니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "66": {
+  "nameEn": "Celery salt",
+  "description": "셀러리 씨를 갈아 소금과 섞은 양념입니다. 블러디 메리의 맛을 내거나 잔 테두리에 묻힙니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "67": {
+  "nameEn": "Worcestershire sauce",
+  "description": "영국 우스터의 화학자 리와 페린스가 처음 만든 발효 액상 조미료입니다. 블러디 메리에 감칠맛과 깊이를 더할 때 몇 방울 넣습니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "68": {
+  "nameEn": "Blue Curacao",
+  "description": "퀴라소섬에서 자라는 쓴 오렌지 라라하의 말린 껍질로 향을 낸 리큐어에 파란 색을 더한 제품입니다. 오렌지 향과 선명한 색으로 블루 하와이안 같은 칵테일에 씁니다.",
+  "descriptionSource": "translated",
+  "abv": 25,
+  "abvSource": "written"
+ },
+ "69": {
+  "nameEn": "Lemonade",
+  "description": "레몬 맛이 특징인 단 음료를 통틀어 부르는 이름입니다. 레몬즙, 물, 설탕으로 만드는 탁한 레모네이드와 탄산이 든 맑은 레모네이드로 나뉩니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "70": {
+  "nameEn": "Añejo rum",
+  "description": "스페인어로 '오래된'이라는 뜻으로, 오크통에서 오래 숙성한 럼입니다. 색이 짙고 바닐라와 캐러멜 향이 풍부해 그대로 마시거나 깊은 맛이 필요한 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 38.0,
+  "abvSource": "thecocktaildb"
+ },
+ "71": {
+  "nameEn": "Tia maria",
+  "description": "자메이카 커피 원두와 럼, 바닐라로 만든 커피 리큐어입니다. 깔루아보다 덜 달고 커피 향이 깔끔합니다.",
+  "descriptionSource": "written",
+  "abv": 20,
+  "abvSource": "written"
+ },
+ "72": {
+  "nameEn": "Orange juice",
+  "description": "오렌지를 짠 주스입니다. 달콤하고 상큼해 스크루드라이버, 미모사 등 가장 널리 쓰이는 칵테일 주스입니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "73": {
+  "nameEn": "Maraschino liqueur",
+  "description": "마라스카 체리를 증류해 만드는 맑은 리큐어입니다. 달마티아 해안에서 자라는 작고 새콤한 마라스카 체리가 독특한 향을 냅니다.",
+  "descriptionSource": "translated",
+  "abv": 32,
+  "abvSource": "written"
+ },
+ "74": {
+  "nameEn": "Grenadine",
+  "description": "새콤달콤한 맛과 진한 붉은색이 특징인 무알코올 시럽입니다. 맛과 함께 붉은빛을 내기 위해 칵테일에 넣으며, 이름은 프랑스어로 석류를 뜻하는 '그르나드'에서 왔습니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "75": {
+  "nameEn": "Egg",
+  "description": "닭의 알입니다. 통째로 넣어 흔들면 플립이나 에그노그처럼 진하고 부드러운 칵테일이 됩니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "76": {
+  "nameEn": "Cachaca",
+  "description": "발효한 사탕수수즙을 증류한 브라질의 대표 증류주입니다. 브라질 밖에서는 주로 트로피컬 칵테일에 쓰이며, 카이피리냐가 가장 유명합니다.",
+  "descriptionSource": "translated",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "77": {
+  "nameEn": "Egg yolk",
+  "description": "달걀의 노른자 부분입니다. 고소하고 진한 맛을 더해 에그노그나 플립에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "78": {
+  "nameEn": "Cognac",
+  "description": "프랑스 코냑 시와 그 주변 샤랑트 지역에서 만드는 브랜디입니다. 원산지 통제 명칭(AOC) 규정에 따라 제조 방식과 이름 표기가 정해져 있습니다.",
+  "descriptionSource": "translated",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "79": {
+  "nameEn": "Cherry brandy",
+  "description": "체리 향과 단맛을 더한 리큐어입니다. 싱가포르 슬링에 들어가며, 진한 붉은색을 냅니다.",
+  "descriptionSource": "written",
+  "abv": 25,
+  "abvSource": "written"
+ },
+ "80": {
+  "nameEn": "Port",
+  "description": "포르투갈 북부 도루 계곡에서만 만드는 강화 와인입니다. 보통 단맛이 있는 레드 와인으로 디저트 와인으로 마시지만, 드라이와 화이트 스타일도 있습니다.",
+  "descriptionSource": "translated",
+  "abv": 20,
+  "abvSource": "written"
+ },
+ "81": {
+  "nameEn": "Chocolate ice-cream",
+  "description": "초콜릿 맛 아이스크림입니다. 블렌더에 갈아 디저트 칵테일을 진하고 차갑게 만듭니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "82": {
+  "nameEn": "Dubonnet Rouge",
+  "description": "1846년 프랑스에서 만든 와인 베이스 식전주로, 퀴닌과 허브, 향신료로 향을 냈습니다. 붉은색이며 은은한 쓴맛과 단맛이 있습니다.",
+  "descriptionSource": "written",
+  "abv": 15,
+  "abvSource": "written"
+ },
+ "83": {
+  "nameEn": "Sugar syrup",
+  "description": "설탕을 물에 녹인 시럽으로, 심플 시럽이라고도 합니다. 차가운 음료에도 잘 섞여 칵테일의 단맛을 맞추는 기본 재료입니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "84": {
+  "nameEn": "Pineapple",
+  "description": "여러 열매가 뭉쳐 하나의 과일을 이루는 열대 식물입니다. 수확 뒤에는 거의 익지 않으며, 새콤달콤한 맛으로 트로피컬 칵테일에 많이 씁니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "85": {
+  "nameEn": "Tonic water",
+  "description": "퀴닌을 녹인 탄산음료입니다. 원래 말라리아 예방용이었지만 지금은 퀴닌 함량이 낮고 특유의 쓴맛으로 마시며, 진 토닉에 들어갑니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "86": {
+  "nameEn": "Orange spiral",
+  "description": "오렌지 껍질을 길게 나선 모양으로 깎은 장식입니다. 잔에 걸쳐 향과 멋을 더합니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "87": {
+  "nameEn": "Strawberries",
+  "description": "전 세계에서 재배하는 딸기속 교잡종입니다. 향긋한 냄새, 선명한 붉은색, 즙이 많은 질감과 단맛으로 사랑받으며 생과일, 잼, 주스로 즐깁니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "88": {
+  "nameEn": "Heavy cream",
+  "description": "균질화하기 전의 우유에서 위로 떠오른 지방이 많은 층을 걷어 낸 유제품입니다. 지방 함량이 높아 거품을 내거나 크림 칵테일에 진한 질감을 줄 때 씁니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "89": {
+  "nameEn": "Galliano",
+  "description": "1896년 이탈리아 리보르노의 증류업자 아르투로 바카리가 만든 달콤한 허브 리큐어입니다. 팔각, 아니스, 주니퍼 베리, 바닐라 등이 들어가며, 하비 월뱅어에 쓰입니다.",
+  "descriptionSource": "translated",
+  "abv": 30,
+  "abvSource": "written"
+ },
+ "90": {
+  "nameEn": "Irish whiskey",
+  "description": "아일랜드에서 증류해 숙성한 위스키입니다. 보통 세 번 증류해 부드럽고 가벼우며, 아이리시 커피의 베이스입니다.",
+  "descriptionSource": "written",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "91": {
+  "nameEn": "Peach brandy",
+  "description": "복숭아 향을 더한 브랜디 리큐어입니다. 달콤한 복숭아 향으로 과일 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 35,
+  "abvSource": "written"
+ },
+ "92": {
+  "nameEn": "Sweet and sour",
+  "description": "레몬이나 라임즙과 심플 시럽을 거의 같은 비율로 섞은 노란빛 믹서입니다. 사워 믹스라고도 하며, 거품을 내려고 달걀흰자를 더하기도 합니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "93": {
+  "nameEn": "Green Chartreuse",
+  "description": "카르투시오회 수도사들이 1737년부터 130가지 허브로 만들어 온 프랑스 리큐어의 초록색 제품입니다. 허브 향이 강하고 도수가 높으며, 라스트 워드에 들어갑니다.",
+  "descriptionSource": "written",
+  "abv": 55,
+  "abvSource": "written"
+ },
+ "94": {
+  "nameEn": "Drambuie",
+  "description": "스카치위스키에 꿀, 허브, 향신료를 더한 황금빛 리큐어로, 도수는 40%입니다. 백 년 동안 매키넌 가문이 소유했고 2014년 윌리엄 그랜트 앤 선즈가 인수했습니다.",
+  "descriptionSource": "translated",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "95": {
+  "nameEn": "Orgeat syrup",
+  "description": "아몬드, 설탕, 장미수나 오렌지꽃물로 만드는 달콤한 시럽입니다. 원래는 보리와 아몬드를 섞어 만들었으며, 아몬드 향이 뚜렷해 마이타이에 들어갑니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "96": {
+  "nameEn": "Grapefruit juice",
+  "description": "자몽을 짠 주스입니다. 쌉싸름하고 새콤한 맛으로 팔로마, 그레이하운드에 들어갑니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "97": {
+  "nameEn": "Red wine",
+  "description": "적포도를 껍질째 발효해 붉은색과 떫은맛을 낸 와인입니다. 효모가 포도의 당을 알코올로 바꾸며, 상그리아나 와인 펀치에 쓰입니다.",
+  "descriptionSource": "translated",
+  "abv": 14.0,
+  "abvSource": "thecocktaildb"
+ },
+ "98": {
+  "nameEn": "Raspberry syrup",
+  "description": "라즈베리로 만든 달콤한 시럽입니다. 베리 향과 붉은색을 더합니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "99": {
+  "nameEn": "Sherry",
+  "description": "스페인 안달루시아 헤레스 데 라 프론테라 근처의 청포도로 만드는 강화 와인입니다. 주로 팔로미노 품종으로 만들며, 가벼운 피노·만사니야부터 진하고 묵직한 스타일까지 있습니다.",
+  "descriptionSource": "translated",
+  "abv": 17,
+  "abvSource": "written"
+ },
+ "100": {
+  "nameEn": "Coffee brandy",
+  "description": "커피 향을 더한 브랜디 리큐어입니다. 커피 리큐어처럼 크림 칵테일이나 커피 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 35,
+  "abvSource": "written"
+ },
+ "101": {
+  "nameEn": "Lime vodka",
+  "description": "보드카에 라임 향을 더한 플레이버 보드카입니다. 상큼한 시트러스 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 35,
+  "abvSource": "written"
+ },
+ "102": {
+  "nameEn": "Lemon-lime soda",
+  "description": "레몬과 라임 맛을 낸 투명한 탄산음료입니다. 스프라이트, 세븐업과 같은 종류입니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "103": {
+  "nameEn": "Rum",
+  "description": "당밀 같은 사탕수수 부산물이나 사탕수수즙을 발효해 증류한 술입니다. 투명한 증류액을 보통 오크통에서 숙성하며, 대부분 카리브해와 중남미에서 생산됩니다.",
+  "descriptionSource": "translated",
+  "abv": 40.0,
+  "abvSource": "thecocktaildb"
+ },
+ "104": {
+  "nameEn": "Milk",
+  "description": "포유류의 젖샘에서 나오는 흰 액체로, 어린 포유류의 주된 영양원입니다. 칵테일에서는 크림 대신 가볍고 부드러운 질감을 낼 때 씁니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "105": {
+  "nameEn": "151 proof rum",
+  "description": "도수가 151프루프, 즉 75.5%인 아주 독한 럼입니다. 일반 럼(35~40%)보다 훨씬 강해 불이 붙기 쉬우므로, 소량만 띄우거나 불을 붙이는 칵테일에 씁니다.",
+  "descriptionSource": "translated",
+  "abv": 75.5,
+  "abvSource": "written"
+ },
+ "106": {
+  "nameEn": "Lime peel",
+  "description": "라임 껍질을 얇게 벗겨 낸 것입니다. 잔 위에서 비틀어 향을 내거나 장식으로 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "107": {
+  "nameEn": "Ricard",
+  "description": "1932년 폴 리카르가 만든 아니스·감초 향의 프랑스 파스티스입니다. 물을 섞으면 뿌옇게 변하며, 아니스 술 가운데 세계에서 가장 많이 팔립니다.",
+  "descriptionSource": "translated",
+  "abv": 45,
+  "abvSource": "written"
+ },
+ "108": {
+  "nameEn": "Peychaud bitters",
+  "description": "1830년대 뉴올리언스의 약사 앙투안 페이쇼가 만든 비터스입니다. 아니스 향과 붉은색이 특징이며 사제락의 필수 재료입니다.",
+  "descriptionSource": "written",
+  "abv": 35,
+  "abvSource": "written"
+ },
+ "110": {
+  "nameEn": "Cointreau",
+  "description": "프랑스 생바르텔레미 다주에서 만드는 트리플 섹 계열의 오렌지 리큐어입니다. 식전주와 식후주로 마시며, 마르가리타와 코스모폴리탄 같은 유명 칵테일에 들어갑니다.",
+  "descriptionSource": "translated",
+  "abv": 40.0,
+  "abvSource": "thecocktaildb"
+ },
+ "111": {
+  "nameEn": "Anisette",
+  "description": "아니스 씨로 향을 낸 달콤한 리큐어입니다. 감초와 비슷한 향이 나며, 물을 섞으면 뿌옇게 변합니다.",
+  "descriptionSource": "written",
+  "abv": 25,
+  "abvSource": "written"
+ },
+ "112": {
+  "nameEn": "Anis",
+  "description": "아니스로 향을 낸 지중해식 리큐어입니다. 스페인의 아니스처럼 달콤하거나 쌉싸름한 스타일이 있습니다.",
+  "descriptionSource": "written",
+  "abv": 35,
+  "abvSource": "written"
+ },
+ "113": {
+  "nameEn": "Maple syrup",
+  "description": "단풍나무 수액을 졸여 만든 시럽입니다. 은은한 나무 향과 단맛이 있어 위스키 칵테일과 잘 어울립니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "114": {
+  "nameEn": "Creme de Cassis",
+  "description": "블랙커런트로 만드는 달콤하고 짙은 붉은색 리큐어입니다. 화이트 와인에 섞는 키르가 가장 유명하며, 식후주로 마시기도 합니다.",
+  "descriptionSource": "translated",
+  "abv": 15.0,
+  "abvSource": "thecocktaildb"
+ },
+ "115": {
+  "nameEn": "Grape juice",
+  "description": "포도를 짠 주스입니다. 달콤하고 진한 과일 맛을 더합니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "116": {
+  "nameEn": "Cream",
+  "description": "우유에서 분리한 지방이 많은 유제품입니다. 크림 칵테일에 부드럽고 진한 질감을 줍니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "117": {
+  "nameEn": "Apple juice",
+  "description": "사과를 짠 주스입니다. 달콤하고 산뜻해 과일 칵테일과 펀치에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "118": {
+  "nameEn": "Carrot",
+  "description": "단맛이 나는 주황색 뿌리채소입니다. 주스로 갈아 음료에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "119": {
+  "nameEn": "Passion fruit juice",
+  "description": "패션프루트를 짠 주스입니다. 향이 진하고 새콤해 트로피컬 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "120": {
+  "nameEn": "Yoghurt",
+  "description": "우유를 세균으로 발효해 만든 식품입니다. 유산균이 젖당을 분해해 만든 젖산이 걸쭉한 질감과 새콤한 맛을 냅니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "121": {
+  "nameEn": "Honey",
+  "description": "꿀벌이 꽃꿀을 모아 만든 천연 감미료입니다. 걸쭉해서 보통 물에 녹여 허니 시럽으로 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "122": {
+  "nameEn": "Chocolate syrup",
+  "description": "초콜릿 맛을 낸 묽은 시럽입니다. 우유나 크림 칵테일에 섞거나 잔에 뿌립니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "123": {
+  "nameEn": "Apple",
+  "description": "아삭하고 새콤달콤한 과일입니다. 얇게 썰어 장식하거나 펀치에 넣습니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "124": {
+  "nameEn": "Fruit juice",
+  "description": "여러 과일을 섞어 만든 주스입니다. 펀치나 무알코올 음료에 단맛과 과일 향을 더합니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "125": {
+  "nameEn": "Fruit",
+  "description": "제철 과일을 두루 가리킵니다. 썰어서 펀치나 상그리아에 넣거나 장식으로 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "126": {
+  "nameEn": "Mint syrup",
+  "description": "민트로 향을 낸 시럽입니다. 민트 잎 없이도 상쾌한 향과 단맛을 더합니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "127": {
+  "nameEn": "Cumin seed",
+  "description": "커민 씨앗으로, 따뜻하고 흙내음 나는 향신료입니다. 인도 음료나 짭짤한 음료에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "128": {
+  "nameEn": "Asafoetida",
+  "description": "인도 요리에 쓰는 향신료로, 식물 수지를 말려 가루로 만든 것입니다. 향이 매우 강해 아주 조금만 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "129": {
+  "nameEn": "Mango",
+  "description": "달콤하고 향이 진한 열대 과일입니다. 갈아서 프로즌 칵테일이나 트로피컬 칵테일에 넣습니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "130": {
+  "nameEn": "Ginger",
+  "description": "알싸하고 매운 향이 나는 뿌리줄기입니다. 저미거나 으깨 칵테일에 생강 향을 더합니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "131": {
+  "nameEn": "Cayenne pepper",
+  "description": "매운 고추를 말려 곱게 간 향신료입니다. 매운맛을 더하려고 아주 조금 넣습니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "132": {
+  "nameEn": "Aperol",
+  "description": "1919년 이탈리아 파도바에서 만든 주황색 식전 리큐어입니다. 쓴 오렌지와 허브로 만들며, 캄파리보다 쓴맛이 약하고 도수가 낮아 아페롤 스프리츠에 들어갑니다.",
+  "descriptionSource": "written",
+  "abv": 11.0,
+  "abvSource": "thecocktaildb"
+ },
+ "133": {
+  "nameEn": "Cantaloupe",
+  "description": "주황색 과육의 달콤한 멜론입니다. 갈거나 썰어 과일 음료에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "134": {
+  "nameEn": "Berries",
+  "description": "딸기, 블루베리, 라즈베리 같은 작은 베리류를 두루 가리킵니다. 으깨거나 장식으로 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "135": {
+  "nameEn": "Grapes",
+  "description": "알이 송이로 달리는 달콤한 과일입니다. 얼려서 얼음 대신 넣거나 장식으로 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "136": {
+  "nameEn": "Kiwi",
+  "description": "초록 과육에 작은 검은 씨가 박힌 새콤달콤한 과일입니다. 으깨거나 썰어 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "137": {
+  "nameEn": "Papaya",
+  "description": "주황색 과육의 부드럽고 달콤한 열대 과일입니다. 갈아서 트로피컬 음료에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "138": {
+  "nameEn": "Cocoa powder",
+  "description": "카카오 콩에서 기름을 짜고 남은 것을 곱게 간 가루입니다. 음료 위에 뿌리거나 초콜릿 맛을 낼 때 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "139": {
+  "nameEn": "Cornstarch",
+  "description": "옥수수에서 얻은 전분 가루입니다. 따뜻한 음료를 걸쭉하게 만들 때 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "140": {
+  "nameEn": "Chocolate",
+  "description": "카카오로 만든 달콤한 과자 재료입니다. 녹여 음료에 섞거나 갈아서 위에 뿌립니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "141": {
+  "nameEn": "Cinnamon",
+  "description": "계수나무 껍질을 말린 향신료로, 달콤하고 따뜻한 향이 납니다. 막대 그대로 넣거나 가루로 뿌립니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "142": {
+  "nameEn": "Vanilla",
+  "description": "바닐라 열매(꼬투리)로, 달콤하고 부드러운 향을 냅니다. 시럽이나 크림 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "143": {
+  "nameEn": "Butter",
+  "description": "우유의 지방을 굳혀 만든 유제품입니다. 핫 버터드 럼처럼 따뜻한 칵테일에 고소한 맛을 더합니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "144": {
+  "nameEn": "Vanilla extract",
+  "description": "바닐라 꼬투리를 알코올에 우려낸 농축 향료입니다. 몇 방울로 바닐라 향을 더합니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "145": {
+  "nameEn": "Half-and-half",
+  "description": "우유와 크림을 반씩 섞은 유제품으로, 미국과 캐나다에서 커피에 주로 넣습니다. 크림보다 가볍고 우유보다 진합니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "146": {
+  "nameEn": "Marshmallows",
+  "description": "설탕과 젤라틴으로 만든 폭신한 과자입니다. 따뜻한 음료 위에 띄우거나 장식으로 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "147": {
+  "nameEn": "Espresso",
+  "description": "곱게 간 원두에 높은 압력으로 뜨거운 물을 통과시켜 진하게 뽑은 커피입니다. 에스프레소 마티니의 핵심 재료입니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "148": {
+  "nameEn": "Absolut Citron",
+  "description": "스웨덴 오후스 근처에서 만드는 앱솔루트 보드카의 레몬 향 제품입니다. 시트러스 향이 있어 코스모폴리탄 같은 칵테일에 많이 씁니다.",
+  "descriptionSource": "written",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "149": {
+  "nameEn": "Peach Vodka",
+  "description": "보드카에 복숭아 향을 더한 플레이버 보드카입니다. 달콤한 과일 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 35,
+  "abvSource": "written"
+ },
+ "150": {
+  "nameEn": "Sirup of roses",
+  "description": "장미 꽃잎으로 향을 낸 시럽입니다. 은은한 꽃향기와 단맛을 더합니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "151": {
+  "nameEn": "Jägermeister",
+  "description": "56가지 허브와 향신료로 만드는 독일의 식후주로, 도수는 35%입니다. 독일 볼펜뷔텔에 본사를 둔 마스트 예거마이스터의 대표 제품입니다.",
+  "descriptionSource": "translated",
+  "abv": 35.0,
+  "abvSource": "thecocktaildb"
+ },
+ "152": {
+  "nameEn": "Coffee",
+  "description": "커피나무 열매의 씨앗인 커피콩을 볶아 우려낸 음료입니다. 커피나무는 에티오피아를 비롯한 열대 아프리카가 원산지이며, 칵테일에서는 아이리시 커피처럼 뜨겁게 쓰거나 차갑게 섞습니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "153": {
+  "nameEn": "Grain alcohol",
+  "description": "곡물을 발효해 도수를 아주 높게 증류한 중성 알코올입니다. 맛과 향이 거의 없고 매우 독해 펀치나 리큐어를 만들 때 소량 씁니다.",
+  "descriptionSource": "written",
+  "abv": 95,
+  "abvSource": "written"
+ },
+ "154": {
+  "nameEn": "Spiced rum",
+  "description": "럼에 바닐라, 계피, 정향 같은 향신료를 더한 럼입니다. 따뜻하고 달콤한 향이 있어 콜라나 진저 비어와 잘 어울립니다.",
+  "descriptionSource": "written",
+  "abv": 35,
+  "abvSource": "written"
+ },
+ "155": {
+  "nameEn": "Cardamom",
+  "description": "생강과 식물의 씨앗 꼬투리로 만든 향신료입니다. 향긋하고 상쾌한 향이 있어 차이나 따뜻한 음료에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "156": {
+  "nameEn": "Cloves",
+  "description": "정향나무의 꽃봉오리를 말린 향신료입니다. 강하고 달콤한 향이 있어 뱅쇼, 핫 토디 같은 따뜻한 음료에 넣습니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "157": {
+  "nameEn": "Black pepper",
+  "description": "후추 열매를 말린 향신료로, 톡 쏘는 매운 향이 납니다. 블러디 메리에 갈아 넣습니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "158": {
+  "nameEn": "Coriander",
+  "description": "고수 씨앗을 말린 향신료입니다. 시트러스와 비슷한 상큼한 향이 있어 진의 보태니컬로도 쓰입니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "160": {
+  "nameEn": "Condensed milk",
+  "description": "우유에 설탕을 넣어 졸인 진하고 달콤한 유제품입니다. 타이 커피나 디저트 음료에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "161": {
+  "nameEn": "Anise",
+  "description": "미나릿과 식물의 씨앗으로, 감초와 비슷한 달콤한 향이 납니다. 압생트, 우조 같은 아니스 술의 원료입니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "162": {
+  "nameEn": "Licorice root",
+  "description": "감초 식물의 뿌리로, 달콤하고 독특한 향이 납니다. 술이나 시럽에 우려 향을 냅니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "163": {
+  "nameEn": "Wormwood",
+  "description": "쓴맛이 강한 쑥의 일종입니다. 압생트와 베르무트에 향과 쓴맛을 주는 재료입니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "164": {
+  "nameEn": "Apricot",
+  "description": "새콤달콤한 주황색 핵과입니다. 썰어 넣거나 술에 담가 과일 향을 냅니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "165": {
+  "nameEn": "Almond flavoring",
+  "description": "아몬드 향을 낸 농축 향료입니다. 몇 방울로 고소한 아몬드 향을 더합니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "166": {
+  "nameEn": "Food coloring",
+  "description": "음식과 음료에 색을 내는 첨가물입니다. 맛은 바꾸지 않고 칵테일의 색만 바꿀 때 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "167": {
+  "nameEn": "Glycerine",
+  "description": "단맛이 나는 무색의 걸쭉한 액체입니다. 리큐어를 만들 때 질감을 부드럽게 하려고 소량 넣습니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "168": {
+  "nameEn": "Angelica root",
+  "description": "안젤리카 식물의 뿌리로, 흙내음과 허브 향이 납니다. 진과 허브 리큐어의 보태니컬로 쓰입니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "169": {
+  "nameEn": "Almond",
+  "description": "고소한 견과입니다. 갈거나 우려 아몬드 향을 냅니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "170": {
+  "nameEn": "Allspice",
+  "description": "올스파이스 나무의 열매를 말린 향신료입니다. 계피, 정향, 육두구를 섞은 듯한 향이 나며 티키 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "171": {
+  "nameEn": "Marjoram leaves",
+  "description": "꿀풀과의 허브로, 오레가노와 비슷하지만 더 달콤하고 부드러운 향이 납니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "172": {
+  "nameEn": "Caramel coloring",
+  "description": "설탕을 가열해 만든 갈색 색소입니다. 맛은 거의 없고 음료에 갈색을 냅니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "173": {
+  "nameEn": "Cranberries",
+  "description": "새콤하고 쌉싸름한 붉은 베리입니다. 장식으로 띄우거나 으깨 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "174": {
+  "nameEn": "Peppermint extract",
+  "description": "페퍼민트 오일을 알코올에 녹인 농축 향료입니다. 몇 방울로 시원한 민트 향을 냅니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "175": {
+  "nameEn": "Coconut syrup",
+  "description": "코코넛 향을 낸 시럽입니다. 트로피컬 칵테일에 코코넛 향과 단맛을 더합니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "176": {
+  "nameEn": "Johnnie Walker",
+  "description": "스코틀랜드의 블렌디드 스카치위스키 브랜드입니다. 레드 라벨, 블랙 라벨 등 라벨 색으로 등급을 구분합니다.",
+  "descriptionSource": "written",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "177": {
+  "nameEn": "Fennel seeds",
+  "description": "펜넬의 씨앗으로, 아니스와 비슷한 달콤한 향이 납니다. 압생트 같은 허브 술의 원료로 쓰입니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "178": {
+  "nameEn": "Brown sugar",
+  "description": "당밀이 남아 있어 갈색을 띠는 설탕입니다. 백설탕보다 캐러멜 향이 진해 따뜻한 칵테일과 잘 어울립니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "179": {
+  "nameEn": "Guava juice",
+  "description": "구아바를 짠 주스입니다. 향긋하고 달콤해 트로피컬 칵테일과 펀치에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "180": {
+  "nameEn": "Apple cider",
+  "description": "사과즙을 거르지 않은 탁한 음료입니다. 미국에서는 보통 알코올이 없는 사과 음료를 가리키며, 따뜻하게 데워 향신료와 함께 마십니다.",
+  "descriptionSource": "written",
+  "abv": 5.0,
+  "abvSource": "thecocktaildb"
+ },
+ "181": {
+  "nameEn": "Rye whiskey",
+  "description": "호밀을 주원료로 만든 위스키입니다. 버번보다 맵싸하고 건조한 맛이 나며, 맨해튼과 사제락의 전통 베이스입니다.",
+  "descriptionSource": "written",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "182": {
+  "nameEn": "Everclear",
+  "description": "미국의 곡물 중성 알코올 브랜드로, 도수가 75.5~95%에 이릅니다. 맛과 향이 거의 없고 매우 독해 펀치에 아주 조금씩 씁니다.",
+  "descriptionSource": "written",
+  "abv": 95,
+  "abvSource": "written"
+ },
+ "183": {
+  "nameEn": "Kool-Aid",
+  "description": "물에 타서 마시는 과일 맛 분말 음료 브랜드입니다. 달콤하고 색이 선명해 파티용 펀치에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "184": {
+  "nameEn": "Cranberry juice",
+  "description": "크랜베리 과즙으로, 보통 단맛을 더한 제품을 말합니다. 항산화 성분과 비타민 C가 많고 새콤한 맛이 강해 코스모폴리탄과 시 브리즈에 들어갑니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "185": {
+  "nameEn": "Carbonated soft drink",
+  "description": "탄산이 든 단 음료를 두루 가리킵니다. 콜라, 사이다 등 원하는 탄산음료로 대신할 수 있습니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "186": {
+  "nameEn": "Sherbet",
+  "description": "과일즙에 우유를 조금 넣어 얼린 디저트입니다. 아이스크림보다 가볍고 새콤해 펀치에 띄우기도 합니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "187": {
+  "nameEn": "Fresca",
+  "description": "자몽 맛이 나는 무설탕 탄산음료 브랜드입니다. 쌉싸름하고 상큼해 팔로마 같은 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "188": {
+  "nameEn": "Peach nectar",
+  "description": "복숭아 과육을 갈아 만든 걸쭉한 주스입니다. 벨리니처럼 복숭아 맛이 중심인 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "189": {
+  "nameEn": "Baileys irish cream",
+  "description": "아이리시위스키와 크림으로 만든 아일랜드 리큐어로, 도수는 17%입니다. 현재 상표는 디아지오가 소유하고 있습니다.",
+  "descriptionSource": "translated",
+  "abv": 17,
+  "abvSource": "written"
+ },
+ "190": {
+  "nameEn": "Firewater",
+  "description": "계피 향이 나는 매운 슈냅스입니다. 달콤하면서도 화끈한 맛이 있어 샷으로 마십니다.",
+  "descriptionSource": "written",
+  "abv": 50,
+  "abvSource": "written"
+ },
+ "191": {
+  "nameEn": "Absolut Peppar",
+  "description": "스웨덴 앱솔루트 보드카에 할라페뇨 등 고추의 매운 향을 더한 제품입니다. 블러디 메리처럼 매콤한 맛이 어울리는 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 40.0,
+  "abvSource": "thecocktaildb"
+ },
+ "192": {
+  "nameEn": "Cherry liqueur",
+  "description": "체리로 향을 낸 달콤한 리큐어입니다. 붉은색과 과일 향을 더합니다.",
+  "descriptionSource": "written",
+  "abv": 25,
+  "abvSource": "written"
+ },
+ "193": {
+  "nameEn": "Lager",
+  "description": "지금의 체코 지역에서 시작된 맥주로, 낮은 온도에서 숙성합니다. 독일어로 '저장고'라는 뜻이며, 색은 옅은 금색부터 짙은 색까지 다양합니다.",
+  "descriptionSource": "translated",
+  "abv": 4.0,
+  "abvSource": "thecocktaildb"
+ },
+ "194": {
+  "nameEn": "Cider",
+  "description": "사과즙을 발효해 만든 술입니다. 어떤 사과로도 만들 수 있지만 사이더용 사과가 가장 좋으며, 영국 서부 지역에서 특히 인기가 높습니다.",
+  "descriptionSource": "translated",
+  "abv": 4.0,
+  "abvSource": "thecocktaildb"
+ },
+ "195": {
+  "nameEn": "Blackcurrant cordial",
+  "description": "블랙커런트로 만든 진한 무알코올 음료 원액입니다. 물이나 탄산수에 타거나 맥주·사이더에 섞어 색과 단맛을 냅니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "196": {
+  "nameEn": "Frangelico",
+  "description": "헤이즐넛으로 향을 낸 이탈리아 리큐어입니다. 수도사 모양 병으로 유명하며, 고소하고 달콤한 맛이 커피와 잘 어울립니다.",
+  "descriptionSource": "written",
+  "abv": 20,
+  "abvSource": "written"
+ },
+ "198": {
+  "nameEn": "Whiskey",
+  "description": "발효한 곡물을 증류해 만드는 술로, 보리·옥수수·호밀·밀 등을 씁니다. 보통 그을린 오크통에서 숙성하며, 나라마다 종류와 규정이 엄격하게 정해져 있습니다.",
+  "descriptionSource": "translated",
+  "abv": 40.0,
+  "abvSource": "thecocktaildb"
+ },
+ "199": {
+  "nameEn": "Hot Damn",
+  "description": "계피 맛을 낸 붉은 슈냅스 브랜드입니다. 달콤하고 매콤한 계피 향이 강해 샷으로 많이 마십니다.",
+  "descriptionSource": "written",
+  "abv": 15,
+  "abvSource": "written"
+ },
+ "200": {
+  "nameEn": "Midori melon liqueur",
+  "description": "산토리가 만드는 머스크멜론 향의 달콤한 리큐어로, 선명한 초록색이 특징입니다. 이름은 일본어로 '초록'이라는 뜻이며, 도수는 20~21%입니다.",
+  "descriptionSource": "translated",
+  "abv": 20,
+  "abvSource": "written"
+ },
+ "201": {
+  "nameEn": "Beer",
+  "description": "세계에서 가장 오래되고 가장 많이 마시는 술입니다. 주로 맥아로 만든 보리를 발효해 알코올과 탄산이 생기며, 밀·옥수수·쌀도 씁니다.",
+  "descriptionSource": "translated",
+  "abv": 4.0,
+  "abvSource": "thecocktaildb"
+ },
+ "202": {
+  "nameEn": "Dr. Pepper",
+  "description": "1885년 미국 텍사스에서 처음 만든 탄산음료입니다. 체리와 바닐라를 닮은 독특한 맛이 납니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "204": {
+  "nameEn": "Pisco",
+  "description": "페루와 칠레의 와인 산지에서 포도즙을 발효해 증류한 브랜디입니다. 색은 투명하거나 노란빛에서 호박색까지 있으며, 피스코 사워의 베이스입니다.",
+  "descriptionSource": "translated",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "205": {
+  "nameEn": "Irish cream",
+  "description": "아이리시위스키와 크림, 초콜릿 향으로 만든 크림 리큐어입니다. 부드럽고 달콤해 커피나 디저트 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 17,
+  "abvSource": "written"
+ },
+ "206": {
+  "nameEn": "Goldschlager",
+  "description": "얇은 금박이 떠 있는 스위스의 시나몬 슈냅스로, 도수는 43.5%입니다. 1리터 병에 들어 있는 금은 약 13mg입니다.",
+  "descriptionSource": "translated",
+  "abv": 44.0,
+  "abvSource": "thecocktaildb"
+ },
+ "207": {
+  "nameEn": "Ale",
+  "description": "높은 온도에서 발효해 달콤하고 묵직하며 과일 향이 나는 맥주입니다. 원래는 홉을 넣지 않은 맥주를 가리키던 이름이었습니다.",
+  "descriptionSource": "translated",
+  "abv": 4.0,
+  "abvSource": "thecocktaildb"
+ },
+ "208": {
+  "nameEn": "Guinness stout",
+  "description": "1759년 아서 기네스가 더블린 세인트 제임스 게이트 양조장에서 시작한 아일랜드 드라이 스타우트입니다. 진한 색과 크리미한 거품이 특징이며, 블랙 앤 탠에 쓰입니다.",
+  "descriptionSource": "translated",
+  "abv": 4.2,
+  "abvSource": "written"
+ },
+ "209": {
+  "nameEn": "Chocolate liqueur",
+  "description": "초콜릿으로 맛을 낸 진하고 달콤한 리큐어입니다. 디저트 칵테일이나 초콜릿 마티니에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 20,
+  "abvSource": "written"
+ },
+ "210": {
+  "nameEn": "Sambuca",
+  "description": "아니스 향이 나는 이탈리아 리큐어로, 보통 투명합니다. 짙은 파란색의 블랙 삼부카와 구분해 화이트 삼부카라고도 하며, 물을 섞으면 뿌옇게 변합니다.",
+  "descriptionSource": "translated",
+  "abv": 38.0,
+  "abvSource": "thecocktaildb"
+ },
+ "211": {
+  "nameEn": "Erin Cream",
+  "description": "크림과 위스키로 만든 크림 리큐어입니다. 아이리시 크림처럼 커피나 크림 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 17,
+  "abvSource": "written"
+ },
+ "212": {
+  "nameEn": "Advocaat",
+  "description": "달걀, 설탕, 브랜디로 만드는 네덜란드의 전통 술입니다. 커스터드처럼 부드럽고 진한 맛이 나며, 도수는 보통 14~20%입니다.",
+  "descriptionSource": "translated",
+  "abv": 17.0,
+  "abvSource": "thecocktaildb"
+ },
+ "213": {
+  "nameEn": "Passion fruit syrup",
+  "description": "패션프루트로 만든 새콤달콤한 시럽입니다. 허리케인 같은 트로피컬 칵테일에 진한 과일 향을 더합니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "214": {
+  "nameEn": "Vanilla ice-cream",
+  "description": "바닐라 맛 아이스크림입니다. 블렌더에 갈거나 음료 위에 올려 디저트 칵테일을 만듭니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "215": {
+  "nameEn": "Oreo cookie",
+  "description": "초콜릿 쿠키 사이에 흰 크림을 넣은 과자입니다. 부숴 디저트 칵테일에 넣거나 장식으로 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "216": {
+  "nameEn": "Sprite",
+  "description": "코카콜라 컴퍼니가 만드는 레몬·라임 맛 탄산음료입니다. 투명하고 산뜻해 칵테일 믹서로 많이 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "217": {
+  "nameEn": "Pink lemonade",
+  "description": "레모네이드에 크랜베리나 딸기 같은 과일을 넣어 분홍빛을 낸 음료입니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "218": {
+  "nameEn": "Iced tea",
+  "description": "홍차를 우려 차갑게 식힌 음료로, 보통 단맛과 레몬 향을 더합니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "219": {
+  "nameEn": "Sarsaparilla",
+  "description": "사르사파릴라 덩굴 뿌리로 맛을 낸 탄산음료로, 루트 비어와 맛이 비슷합니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "220": {
+  "nameEn": "7-Up",
+  "description": "카페인이 없는 레몬·라임 맛 탄산음료 브랜드입니다. 미국에서는 닥터페퍼 그룹이, 그 밖의 나라에서는 펩시코가 권리를 갖고 있습니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "221": {
+  "nameEn": "Apple schnapps",
+  "description": "중성 곡물 증류주에 사과 향과 단맛을 더한 슈냅스입니다. 슈냅스는 과일 브랜디나 향을 더한 리큐어를 두루 부르는 독일어에서 온 말입니다.",
+  "descriptionSource": "translated",
+  "abv": 18.0,
+  "abvSource": "thecocktaildb"
+ },
+ "222": {
+  "nameEn": "Peppermint schnapps",
+  "description": "중성 곡물 증류주에 페퍼민트 향을 더한 투명한 슈냅스입니다. 크렘 드 멘트보다 덜 달고 민트 향이 시원해 핫초코나 샷에 씁니다.",
+  "descriptionSource": "translated",
+  "abv": 25,
+  "abvSource": "written"
+ },
+ "223": {
+  "nameEn": "Jack Daniels",
+  "description": "테네시주 린치버그의 잭 다니엘 증류소에서 만드는 테네시 위스키로, 세계에서 가장 많이 팔리는 미국 위스키입니다. 1956년부터 브라운포맨이 소유하고 있습니다.",
+  "descriptionSource": "translated",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "224": {
+  "nameEn": "Jim Beam",
+  "description": "미국 켄터키에서 만드는 버번위스키 브랜드입니다. 세계에서 가장 많이 팔리는 버번 가운데 하나입니다.",
+  "descriptionSource": "written",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "225": {
+  "nameEn": "Pina colada mix",
+  "description": "코코넛과 파인애플 맛을 미리 섞어 둔 믹서입니다. 럼만 더하면 피냐 콜라다를 만들 수 있습니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "226": {
+  "nameEn": "Daiquiri mix",
+  "description": "라임즙과 설탕을 미리 섞어 둔 믹서입니다. 럼만 더하면 다이키리를 쉽게 만들 수 있습니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "227": {
+  "nameEn": "Absolut Vodka",
+  "description": "스웨덴 남부 오후스 근처에서 만드는 보드카 브랜드입니다. 1879년 라스 올손 스미스가 세웠고, 2008년 프랑스 페르노리카가 인수했습니다.",
+  "descriptionSource": "translated",
+  "abv": 40.0,
+  "abvSource": "thecocktaildb"
+ },
+ "228": {
+  "nameEn": "Butterscotch schnapps",
+  "description": "중성 곡물 증류주에 버터스카치 사탕의 달콤한 버터 향을 더한 슈냅스입니다. 디저트 칵테일과 달콤한 샷에 씁니다.",
+  "descriptionSource": "translated",
+  "abv": 20,
+  "abvSource": "written"
+ },
+ "229": {
+  "nameEn": "Coconut liqueur",
+  "description": "코코넛으로 향을 낸 달콤한 리큐어입니다. 트로피컬 칵테일에 코코넛 향을 더합니다.",
+  "descriptionSource": "written",
+  "abv": 21,
+  "abvSource": "written"
+ },
+ "230": {
+  "nameEn": "Crown Royal",
+  "description": "1939년 캐나다에서 처음 만든 블렌디드 캐나다 위스키 브랜드입니다. 보라색 천 주머니에 담긴 병으로 유명하며 부드러운 맛이 특징입니다.",
+  "descriptionSource": "written",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "231": {
+  "nameEn": "Vermouth",
+  "description": "뿌리, 껍질, 꽃, 씨앗, 허브, 향신료로 향을 낸 강화 와인입니다. 18세기 중후반 이탈리아 토리노에서 시작되었으며, 약용에서 출발해 아페리티프로 유명해졌습니다.",
+  "descriptionSource": "translated",
+  "abv": 17,
+  "abvSource": "written"
+ },
+ "232": {
+  "nameEn": "Chambord raspberry liqueur",
+  "description": "17세기 말 프랑스 루아르 계곡의 리큐어를 본떠 만든 라즈베리 리큐어로, 도수는 16.5%입니다. 붉은 라즈베리와 블랙 라즈베리, 바닐라, 시트러스 껍질, 꿀, 코냑으로 만듭니다.",
+  "descriptionSource": "translated",
+  "abv": 16.5,
+  "abvSource": "written"
+ },
+ "233": {
+  "nameEn": "Godiva liqueur",
+  "description": "벨기에 초콜릿 브랜드 고디바의 이름을 단 초콜릿 리큐어입니다. 진하고 달콤해 디저트 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 15,
+  "abvSource": "written"
+ },
+ "234": {
+  "nameEn": "Absolut Kurant",
+  "description": "스웨덴 앱솔루트 보드카에 블랙커런트 향을 더한 제품입니다. 새콤한 베리 향이 있어 과일 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 40.0,
+  "abvSource": "thecocktaildb"
+ },
+ "235": {
+  "nameEn": "Pisang Ambon",
+  "description": "바나나 향이 나는 초록색 네덜란드 리큐어입니다. '피상'은 인도네시아어로 바나나라는 뜻입니다.",
+  "descriptionSource": "written",
+  "abv": 20,
+  "abvSource": "written"
+ },
+ "236": {
+  "nameEn": "Bitter lemon",
+  "description": "퀴닌으로 쓴맛을 내고 레몬 향을 더한 탄산음료입니다. 토닉 워터보다 시트러스 향이 강합니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "237": {
+  "nameEn": "Cherry Heering",
+  "description": "1818년 덴마크에서 처음 만든 체리 리큐어입니다. 진한 붉은색과 깊은 체리 맛으로 싱가포르 슬링과 블러드 앤 샌드에 들어갑니다.",
+  "descriptionSource": "written",
+  "abv": 24,
+  "abvSource": "written"
+ },
+ "238": {
+  "nameEn": "Hot chocolate",
+  "description": "초콜릿이나 코코아를 우유에 녹인 따뜻한 음료입니다. 리큐어를 더해 따뜻한 칵테일로 즐깁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "239": {
+  "nameEn": "Creme de Banane",
+  "description": "바나나로 향을 낸 달콤한 프랑스식 리큐어입니다. 바나나 향이 진해 트로피컬 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 20,
+  "abvSource": "written"
+ },
+ "240": {
+  "nameEn": "Malibu rum",
+  "description": "코코넛 향을 더한 럼 베이스 리큐어로, 도수는 21%입니다. 바텐더가 피냐 콜라다를 쉽게 만들도록 퀴라소섬에서 처음 만들어졌습니다.",
+  "descriptionSource": "translated",
+  "abv": 21.0,
+  "abvSource": "thecocktaildb"
+ },
+ "241": {
+  "nameEn": "Dark Creme de Cacao",
+  "description": "카카오로 만든 초콜릿 리큐어 가운데 짙은 갈색 제품입니다. 화이트 제품과 맛은 비슷하지만 색을 진하게 낼 때 씁니다.",
+  "descriptionSource": "written",
+  "abv": 25,
+  "abvSource": "written"
+ },
+ "242": {
+  "nameEn": "Vanilla vodka",
+  "description": "보드카에 바닐라 향을 더한 플레이버 보드카입니다. 달콤한 디저트 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 35,
+  "abvSource": "written"
+ },
+ "243": {
+  "nameEn": "Wild Turkey",
+  "description": "켄터키 로렌스버그 근처에서 증류해 병입하는 켄터키 스트레이트 버번위스키 브랜드입니다. 현재 캄파리 그룹이 소유하고 있습니다.",
+  "descriptionSource": "translated",
+  "abv": 50.5,
+  "abvSource": "written"
+ },
+ "244": {
+  "nameEn": "Grape soda",
+  "description": "포도 맛을 낸 보라색 탄산음료입니다. 달콤하고 색이 선명합니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "245": {
+  "nameEn": "Candy",
+  "description": "설탕으로 만든 사탕입니다. 잔 테두리에 장식하거나 술에 녹여 맛과 색을 냅니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "246": {
+  "nameEn": "Banana liqueur",
+  "description": "바나나로 향을 낸 달콤한 리큐어입니다. 바나나 다이키리처럼 바나나 맛 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 20,
+  "abvSource": "written"
+ },
+ "247": {
+  "nameEn": "Peach schnapps",
+  "description": "중성 곡물 증류주에 복숭아 향과 단맛을 더한 슈냅스입니다. 섹스 온 더 비치처럼 과일 향이 나는 칵테일에 많이 씁니다.",
+  "descriptionSource": "translated",
+  "abv": 20,
+  "abvSource": "written"
+ },
+ "248": {
+  "nameEn": "Kiwi liqueur",
+  "description": "키위로 향을 낸 초록빛 리큐어입니다. 새콤달콤한 과일 향을 더합니다.",
+  "descriptionSource": "written",
+  "abv": 20,
+  "abvSource": "written"
+ },
+ "249": {
+  "nameEn": "Peachtree schnapps",
+  "description": "복숭아 향과 단맛을 더한 슈냅스 브랜드로, 일반 피치 슈냅스와 같은 용도로 씁니다. 과일 향 칵테일과 샷에 잘 어울립니다.",
+  "descriptionSource": "written",
+  "abv": 20,
+  "abvSource": "written"
+ },
+ "250": {
+  "nameEn": "Surge",
+  "description": "코카콜라 컴퍼니가 1990년대에 내놓은 시트러스 맛 탄산음료입니다. 마운틴 듀와 비슷한 맛입니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "251": {
+  "nameEn": "Jello",
+  "description": "과일 맛 젤라틴 디저트 브랜드입니다. 술을 섞어 굳히면 젤로 샷이 됩니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "252": {
+  "nameEn": "Fruit punch",
+  "description": "여러 과일 맛을 섞은 달콤한 붉은 음료입니다. 파티용 펀치의 베이스로 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "253": {
+  "nameEn": "Cranberry vodka",
+  "description": "보드카에 크랜베리 향을 더한 플레이버 보드카입니다. 새콤한 베리 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 35,
+  "abvSource": "written"
+ },
+ "254": {
+  "nameEn": "Apfelkorn",
+  "description": "밀로 만든 독일 증류주 코른에 사과 향을 더한 리큐어입니다. 도수가 낮고 달콤한 사과 맛이 납니다.",
+  "descriptionSource": "written",
+  "abv": 18.0,
+  "abvSource": "thecocktaildb"
+ },
+ "255": {
+  "nameEn": "Schweppes Russchian",
+  "description": "슈웹스가 만든 탄산음료로, 쌉싸름한 맛과 은은한 과일 향이 납니다. 보드카와 섞어 마십니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "256": {
+  "nameEn": "Corona",
+  "description": "멕시코의 세르베세리아 모델로가 만들고 AB인베브가 소유한 맥주 브랜드입니다. 병 입구에 라임이나 레몬 조각을 꽂아 새콤한 맛을 더해 마시곤 합니다.",
+  "descriptionSource": "translated",
+  "abv": 4.0,
+  "abvSource": "thecocktaildb"
+ },
+ "257": {
+  "nameEn": "Bacardi Limon",
+  "description": "바카디 화이트 럼에 레몬, 라임, 자몽 향을 더한 시트러스 럼입니다. 콜라, 진저에일, 레모네이드와 잘 어울리고 차갑게 샷으로 마시기도 합니다.",
+  "descriptionSource": "translated",
+  "abv": 32.0,
+  "abvSource": "thecocktaildb"
+ },
+ "258": {
+  "nameEn": "Yukon Jack",
+  "description": "캐나다 위스키에 꿀을 더한 리큐어로, '캐나다 술의 검은 양'이라는 광고 문구로 알려졌습니다. 꿀 덕분에 일반 위스키보다 달며, 도수는 미국 판매용 50%, 캐나다 판매용 40%입니다.",
+  "descriptionSource": "translated",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "259": {
+  "nameEn": "Coconut rum",
+  "description": "럼에 코코넛 향과 단맛을 더한 리큐어입니다. 말리부처럼 트로피컬 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 21,
+  "abvSource": "written"
+ },
+ "260": {
+  "nameEn": "Tropicana",
+  "description": "펩시코가 만드는 오렌지 주스 브랜드입니다. 오렌지 주스 대신 같은 방법으로 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "262": {
+  "nameEn": "Root beer",
+  "description": "사사프라스 나무나 사르사파릴라 덩굴로 맛을 낸 북미의 달콤한 탄산음료입니다. 따르면 거품이 두툼하게 생기며, 아이스크림을 올린 플로트로도 즐깁니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "263": {
+  "nameEn": "Aquavit",
+  "description": "캐러웨이나 딜로 향을 낸 스칸디나비아의 증류주입니다. 허브 향이 뚜렷하며, 북유럽에서는 차갑게 샷으로 마십니다.",
+  "descriptionSource": "written",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "264": {
+  "nameEn": "Chocolate milk",
+  "description": "우유에 초콜릿이나 코코아를 섞은 음료입니다. 크림 칵테일을 가볍게 만들 때 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "265": {
+  "nameEn": "Kirschwasser",
+  "description": "체리를 씨째 발효해 증류한 무색의 독일 브랜디입니다. 단맛 없이 체리와 아몬드 향이 은은합니다.",
+  "descriptionSource": "written",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "266": {
+  "nameEn": "Strawberry liqueur",
+  "description": "딸기로 향을 낸 달콤한 리큐어입니다. 딸기 다이키리 같은 과일 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 18,
+  "abvSource": "written"
+ },
+ "267": {
+  "nameEn": "Black Sambuca",
+  "description": "아니스 리큐어 삼부카에 감초 등을 더해 검은빛을 낸 제품입니다. 일반 삼부카보다 향이 진합니다.",
+  "descriptionSource": "written",
+  "abv": 38,
+  "abvSource": "written"
+ },
+ "269": {
+  "nameEn": "Zima",
+  "description": "쿠어스 양조가 1993년 맥주 대안으로 내놓은 투명하고 탄산이 약한 술로, 도수는 4.7~5.4%입니다. 미국에서는 2008년에 생산이 중단되었습니다.",
+  "descriptionSource": "translated",
+  "abv": 5,
+  "abvSource": "written"
+ },
+ "270": {
+  "nameEn": "Pepsi Cola",
+  "description": "펩시코가 만드는 콜라입니다. 코카콜라 대신 같은 방법으로 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "271": {
+  "nameEn": "Orange Curacao",
+  "description": "퀴라소섬의 쓴 오렌지 라라하 껍질로 향을 낸 오렌지 리큐어입니다. 주황빛을 띠며 마이타이에 들어갑니다.",
+  "descriptionSource": "written",
+  "abv": 30,
+  "abvSource": "written"
+ },
+ "272": {
+  "nameEn": "Cream of coconut",
+  "description": "코코넛 과육에서 짠 크림에 설탕을 넣어 걸쭉하게 만든 것입니다. 피냐 콜라다의 핵심 재료입니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "273": {
+  "nameEn": "Absinthe",
+  "description": "아니스 향이 나는 독한 증류주로, 도수는 45~74%입니다. 쓴쑥(그랑 웜우드)의 꽃과 잎, 그린 아니스, 펜넬 등 허브로 만들며, 전통적으로 초록빛을 띱니다.",
+  "descriptionSource": "translated",
+  "abv": 68,
+  "abvSource": "written"
+ },
+ "275": {
+  "nameEn": "Tennessee whiskey",
+  "description": "테네시주에서 만드는 미국 위스키로, 숙성 전에 사탕단풍나무 숯으로 거르는 것이 특징입니다. 잭 다니엘이 대표적입니다.",
+  "descriptionSource": "written",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "276": {
+  "nameEn": "Ouzo",
+  "description": "그리스와 키프로스에서 즐겨 마시는 아니스 향 식전주입니다. 파스티스, 삼부카, 라키와 맛이 비슷하며, 물을 섞으면 뿌옇게 변합니다.",
+  "descriptionSource": "translated",
+  "abv": 38.0,
+  "abvSource": "thecocktaildb"
+ },
+ "277": {
+  "nameEn": "Limeade",
+  "description": "라임즙과 물, 설탕으로 만든 새콤달콤한 음료입니다. 레모네이드의 라임 버전입니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "278": {
+  "nameEn": "Melon liqueur",
+  "description": "멜론으로 향을 낸 초록빛 리큐어입니다. 달콤한 멜론 향을 더합니다.",
+  "descriptionSource": "written",
+  "abv": 20,
+  "abvSource": "written"
+ },
+ "279": {
+  "nameEn": "Mountain Dew",
+  "description": "펩시코가 만드는 시트러스 맛 탄산음료로, 카페인이 들어 있습니다. 형광 초록빛이 특징입니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "280": {
+  "nameEn": "Corn syrup",
+  "description": "옥수수 전분으로 만든 걸쭉하고 단 시럽입니다. 단맛과 함께 끈적한 질감을 줍니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "281": {
+  "nameEn": "Rumple Minze",
+  "description": "도수 50%의 독일 페퍼민트 슈냅스입니다. 민트 향이 아주 강하고 시원해 차갑게 샷으로 마십니다.",
+  "descriptionSource": "written",
+  "abv": 50,
+  "abvSource": "written"
+ },
+ "282": {
+  "nameEn": "Lime juice cordial",
+  "description": "라임즙에 설탕을 넣어 진하게 만든 음료 원액입니다. 김렛의 전통 재료이며 로즈 라임 주스가 대표적입니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "283": {
+  "nameEn": "Gold tequila",
+  "description": "숙성하거나 캐러멜 색소를 더해 금빛을 띠는 데킬라입니다. 실버 데킬라보다 맛이 부드럽습니다.",
+  "descriptionSource": "written",
+  "abv": 38,
+  "abvSource": "written"
+ },
+ "284": {
+  "nameEn": "Blueberry schnapps",
+  "description": "중성 곡물 증류주에 블루베리 향과 단맛을 더한 슈냅스입니다. 베리 향을 더하는 과일 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 20,
+  "abvSource": "written"
+ },
+ "285": {
+  "nameEn": "Maui",
+  "description": "트로피컬 과일 향을 낸 슈냅스입니다. 달콤한 과일 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 20,
+  "abvSource": "written"
+ },
+ "286": {
+  "nameEn": "Raspberry vodka",
+  "description": "보드카에 라즈베리 향을 더한 플레이버 보드카입니다. 베리 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 35,
+  "abvSource": "written"
+ },
+ "287": {
+  "nameEn": "Cherry Grenadine",
+  "description": "체리 향을 더한 그레나딘 시럽입니다. 붉은색과 새콤달콤한 체리 맛을 냅니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "288": {
+  "nameEn": "Agave Syrup",
+  "description": "블루 아가베 등 아가베로 만드는 감미료로, 꿀보다 달고 덜 끈적입니다. 대부분 멕시코와 남아프리카에서 생산되며, 마르가리타에 설탕 대신 넣기도 합니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "289": {
+  "nameEn": "demerara Sugar",
+  "description": "가이아나 데메라라 지역에서 시작된 굵은 갈색 설탕입니다. 은은한 당밀 향이 있어 올드 패션드나 티키 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "290": {
+  "nameEn": "Olive Brine",
+  "description": "소금, 식초, 물에 올리브를 절인 국물입니다. 올리브의 짭짤하고 진한 맛이 배어 있어 더티 마티니에 넣습니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "291": {
+  "nameEn": "Pineapple Syrup",
+  "description": "파인애플을 넣어 만든 심플 시럽으로, 새콤달콤하고 그윽한 맛이 납니다. 티키 칵테일의 전통 재료이며 20세기 초 칵테일에도 쓰였습니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "292": {
+  "nameEn": "St. Germain",
+  "description": "매년 봄 유럽에서 손으로 딴 엘더플라워 꽃으로 만드는 프랑스 리큐어입니다. 한 병에 꽃이 최대 1,000송이 들어가며, 보존료와 안정제를 넣지 않습니다.",
+  "descriptionSource": "translated",
+  "abv": 20,
+  "abvSource": "written"
+ },
+ "294": {
+  "nameEn": "Lavender",
+  "description": "꿀풀과에 속하는 47종의 꽃식물로, 지중해와 아프리카, 서남아시아가 원산지입니다. 은은한 꽃향기가 있어 시럽이나 장식으로 씁니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "295": {
+  "nameEn": "Peach Bitters",
+  "description": "식물 성분을 알코올에 우려 쓴맛을 낸 비터스에 복숭아 향을 더한 제품입니다. 몇 방울로 칵테일에 과일 향과 깊이를 더합니다.",
+  "descriptionSource": "translated",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "296": {
+  "nameEn": "Coconut milk",
+  "description": "코코넛 과육을 갈아 짠 하얀 즙입니다. 크림 오브 코코넛보다 묽고 달지 않습니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "297": {
+  "nameEn": "Prosecco",
+  "description": "글레라 품종으로 만드는 이탈리아 화이트 와인으로, 스파클링·약발포·비발포 스타일이 있습니다. 보통 스파클링으로 마시며, 아페롤 스프리츠와 벨리니에 들어갑니다.",
+  "descriptionSource": "translated",
+  "abv": 11,
+  "abvSource": "written"
+ },
+ "298": {
+  "nameEn": "Creme de Mure",
+  "description": "블랙베리로 만든 달콤한 리큐어로, 겨울에 몸을 데워 주는 술로 즐깁니다. 브램블 같은 칵테일에 넣어 베리 향을 더합니다.",
+  "descriptionSource": "translated",
+  "abv": 16.0,
+  "abvSource": "thecocktaildb"
+ },
+ "299": {
+  "nameEn": "Ginger Beer",
+  "description": "생강을 발효하거나 생강 추출물로 만든 탄산음료입니다. 진저에일보다 생강 맛이 훨씬 강하고 맵싸해 모스코 뮬과 다크 앤 스토미에 들어갑니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "300": {
+  "nameEn": "Raspberry Liqueur",
+  "description": "라즈베리로 향을 낸 달콤한 리큐어입니다. 붉은색과 베리 향을 더합니다.",
+  "descriptionSource": "written",
+  "abv": 18,
+  "abvSource": "written"
+ },
+ "301": {
+  "nameEn": "Lillet Blanc",
+  "description": "프랑스 포다삭에서 만드는 와인 베이스 식전주입니다. 보르도 와인 85%에 오렌지 껍질 등을 우린 리큐어 15%를 섞으며, 블랑은 세미용 포도로 만듭니다.",
+  "descriptionSource": "translated",
+  "abv": 17,
+  "abvSource": "written"
+ },
+ "302": {
+  "nameEn": "caramel sauce",
+  "description": "여러 종류의 설탕을 가열해 만든 갈색 과자 재료를 소스로 만든 것입니다. 설탕을 약 170℃까지 천천히 가열하면 캐러멜 특유의 향과 색이 생깁니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "303": {
+  "nameEn": "chocolate sauce",
+  "description": "초콜릿 맛이 나는 달콤한 소스로, 아이스크림에 뿌리거나 우유에 섞어 초코 우유를 만들 때 씁니다. 묽은 것부터 걸쭉한 것까지 농도가 다양합니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "304": {
+  "nameEn": "Mini-snickers bars",
+  "description": "마스사가 만드는 초콜릿 바를 작게 만든 제품입니다. 누가 위에 캐러멜과 땅콩을 올리고 밀크 초콜릿을 입혔습니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "307": {
+  "nameEn": "Blackberries",
+  "description": "검은빛의 새콤달콤한 베리입니다. 으깨 브램블 같은 칵테일에 넣거나 장식으로 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "308": {
+  "nameEn": "Gold rum",
+  "description": "오크통에서 짧게 숙성해 금빛을 띠는 럼입니다. 화이트 럼보다 맛이 진하고 다크 럼보다 가볍습니다.",
+  "descriptionSource": "written",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "309": {
+  "nameEn": "Pernod",
+  "description": "1805년 프랑스에서 시작된 아니스 향 식전주 브랜드입니다. 물을 섞으면 뿌옇게 변하며, 압생트 대신 쓰기도 합니다.",
+  "descriptionSource": "written",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "310": {
+  "nameEn": "Rosemary",
+  "description": "지중해가 원산지인 꿀풀과 여러해살이 허브로, 바늘 모양의 향긋한 상록 잎이 있습니다. 이름은 라틴어로 '바다의 이슬'이라는 뜻입니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "311": {
+  "nameEn": "Mezcal",
+  "description": "아가베를 땅속 화덕에서 구워 증류한 멕시코 증류주입니다. 스모키한 향이 특징이며, 데킬라도 메스칼의 한 종류입니다.",
+  "descriptionSource": "written",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "314": {
+  "nameEn": "Passoa",
+  "description": "브라질산 패션프루트즙으로 만드는 프랑스 리큐어로, 1986년에 나왔습니다. 검은 병에 담긴 붉은 술이며, 도수는 나라에 따라 14.9~17%입니다.",
+  "descriptionSource": "translated",
+  "abv": 17.0,
+  "abvSource": "thecocktaildb"
+ },
+ "315": {
+  "nameEn": "Elderflower cordial",
+  "description": "유럽 엘더베리의 꽃과 설탕물로 만드는 무알코올 음료 원액입니다. 북서유럽, 특히 영국에서 빅토리아 시대부터 즐겨 왔습니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "316": {
+  "nameEn": "Rosso Vermouth",
+  "description": "이탈리아어로 '붉은'이라는 뜻의 스위트 베르무트입니다. 허브와 향신료로 향을 낸 단맛 있는 강화 와인으로, 네그로니와 맨해튼에 들어갑니다.",
+  "descriptionSource": "written",
+  "abv": 15,
+  "abvSource": "written"
+ },
+ "317": {
+  "nameEn": "Blended Scotch",
+  "description": "여러 증류소의 몰트위스키와 그레인위스키를 섞어 만든 스카치위스키입니다. 맛이 고르고 부드러워 하이볼과 칵테일에 많이 씁니다.",
+  "descriptionSource": "written",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "318": {
+  "nameEn": "Honey syrup",
+  "description": "꿀을 같은 양의 따뜻한 물에 녹여 묽게 만든 시럽입니다. 차가운 음료에도 잘 섞여 비즈 니즈 같은 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "319": {
+  "nameEn": "Ginger Syrup",
+  "description": "생강을 설탕물에 끓여 만든 시럽으로, 단맛과 함께 알싸한 생강 향을 냅니다. 페니실린 같은 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "320": {
+  "nameEn": "Islay single malt Scotch",
+  "description": "스코틀랜드 아일라섬에서 단일 증류소가 맥아만으로 만든 위스키입니다. 피트로 말린 맥아를 써서 스모키한 향이 강하며, 칵테일에 소량 띄워 향을 더합니다.",
+  "descriptionSource": "written",
+  "abv": 43,
+  "abvSource": "written"
+ },
+ "321": {
+  "nameEn": "Falernum",
+  "description": "카리브해와 트로피컬 칵테일에 쓰는 달콤한 시럽으로, 아몬드, 생강, 라임에 바닐라, 정향, 올스파이스 향이 납니다. 알코올이 든 것과 없는 것이 있으며, 오르자 시럽처럼 씁니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "322": {
+  "nameEn": "blackstrap rum",
+  "description": "사탕수수 시럽을 세 번 끓여 얻은 진한 블랙스트랩 당밀로 만든 럼입니다. 색이 아주 짙고 쌉싸름한 당밀 향이 강해 티키 칵테일에 깊은 맛을 더합니다.",
+  "descriptionSource": "written",
+  "abv": 40,
+  "abvSource": "written"
+ },
+ "323": {
+  "nameEn": "Strawberry schnapps",
+  "description": "중성 곡물 증류주에 딸기 향과 단맛을 더한 슈냅스입니다. 딸기 향 칵테일과 샷에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 20,
+  "abvSource": "written"
+ },
+ "324": {
+  "nameEn": "Vanilla syrup",
+  "description": "바닐라로 향을 낸 시럽입니다. 커피나 크림 칵테일에 달콤한 바닐라 향을 더합니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "325": {
+  "nameEn": "Raisins",
+  "description": "포도를 말린 것입니다. 단맛이 진해 술에 담가 향을 내거나 따뜻한 음료에 넣습니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "326": {
+  "nameEn": "Blueberries",
+  "description": "작고 푸른 새콤달콤한 베리입니다. 으깨거나 장식으로 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "327": {
+  "nameEn": "Cherry Juice",
+  "description": "체리를 짠 주스입니다. 새콤달콤한 맛과 붉은색을 더합니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "328": {
+  "nameEn": "Red Chili Flakes",
+  "description": "말린 붉은 고추를 굵게 부순 양념입니다. 매운맛을 더하거나 잔 테두리 소금에 섞습니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "329": {
+  "nameEn": "Basil",
+  "description": "꿀풀과의 요리용 허브로, 전 세계 요리에 쓰입니다. 서양에서는 보통 스위트 바질을 가리키며, 잎을 으깨 칵테일에 향을 냅니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "330": {
+  "nameEn": "Cucumber",
+  "description": "수분이 많고 시원한 향이 나는 채소입니다. 얇게 썰어 진 칵테일에 넣거나 장식으로 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "332": {
+  "nameEn": "Hpnotiq",
+  "description": "보드카와 코냑에 트로피컬 과일 향을 더한 프랑스 리큐어입니다. 선명한 하늘색이 특징입니다.",
+  "descriptionSource": "written",
+  "abv": 17,
+  "abvSource": "written"
+ },
+ "333": {
+  "nameEn": "White Wine",
+  "description": "청포도나 껍질을 제거한 포도즙을 발효해 만든 와인입니다. 산뜻한 산미가 있어 스프리처, 키르 같은 칵테일에 씁니다.",
+  "descriptionSource": "written",
+  "abv": 12,
+  "abvSource": "written"
+ },
+ "334": {
+  "nameEn": "Apricot Nectar",
+  "description": "살구 과육을 갈아 만든 걸쭉한 주스입니다. 진한 살구 맛을 더합니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "335": {
+  "nameEn": "Pomegranate juice",
+  "description": "석류 열매로 만든 주스로, 생과즙이나 농축 시럽으로 요리에 씁니다. 새콤달콤한 맛과 붉은색을 더합니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "336": {
+  "nameEn": "Watermelon",
+  "description": "서아프리카에서 처음 재배된 박과 덩굴식물의 열매로, 품종이 천 가지가 넘습니다. 수분이 많고 달아 여름 칵테일에 갈거나 으깨 넣습니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "337": {
+  "nameEn": "Rosemary Syrup",
+  "description": "로즈마리를 넣어 만든 설탕 시럽으로, 단맛과 함께 상쾌한 허브 향을 더합니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "338": {
+  "nameEn": "Hot Sauce",
+  "description": "고추로 만든 매운 소스를 두루 가리킵니다. 블러디 메리에 몇 방울 넣어 매운맛을 냅니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "339": {
+  "nameEn": "Soy Sauce",
+  "description": "콩을 발효해 만든 짭짤한 조미료입니다. 블러디 메리 계열 칵테일에 감칠맛을 더할 때 조금 씁니다.",
+  "descriptionSource": "written",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "340": {
+  "nameEn": "Figs",
+  "description": "뽕나뭇과에 속하는 아시아 원산 식물의 열매로, 재배 지역에서는 중요한 작물입니다. 달콤하고 진한 맛이 있어 칵테일에 으깨거나 장식으로 씁니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "341": {
+  "nameEn": "Thyme",
+  "description": "꿀풀과 백리향속에 속하는 향긋한 상록 허브로, 오레가노와 가까운 식물입니다. 요리용으로는 커먼 타임을 가장 많이 씁니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "342": {
+  "nameEn": "Amaro Montenegro",
+  "description": "1885년 스타니슬라오 코비안키가 이탈리아 볼로냐에서 처음 만든 아마로입니다. 바닐라, 오렌지 껍질, 유칼립투스 등 40가지 식물 성분의 비밀 배합으로 만듭니다.",
+  "descriptionSource": "translated",
+  "abv": 23.0,
+  "abvSource": "thecocktaildb"
+ },
+ "343": {
+  "nameEn": "Ruby Port",
+  "description": "가장 많이 생산되고 쉽게 구할 수 있는 포트 와인 스타일입니다. 여러 해의 젊은 와인을 섞어 만들며, 강화 와인을 처음 접할 때 많이 마십니다.",
+  "descriptionSource": "translated",
+  "abv": 19.0,
+  "abvSource": "thecocktaildb"
+ },
+ "344": {
+  "nameEn": "Blood Orange",
+  "description": "과육이 핏빛에 가까운 진홍색인 오렌지 품종입니다. 감귤류에서는 드문 안토시아닌 색소가 이 색을 냅니다.",
+  "descriptionSource": "translated",
+  "abv": 0,
+  "abvSource": "non-alcoholic"
+ },
+ "345": {
+  "nameEn": "Rose",
+  "description": "포도 껍질의 색을 조금만 우려 분홍빛을 낸 와인입니다. 껍질과 짧게 접촉시키는 가장 단순한 방법으로 만들어, 가장 오래된 와인 종류일 수도 있습니다.",
+  "descriptionSource": "translated",
+  "abv": 14.0,
+  "abvSource": "thecocktaildb"
+ }
+}

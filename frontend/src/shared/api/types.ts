@@ -53,6 +53,8 @@ export interface CocktailSummary {
   source: Source
   category: TaxonomyItem | null
   abv: number | null
+  /** 공식 칵테일 도수는 재료 도수와 계량으로 계산한 추정값이다(희석 미반영). */
+  abvEstimated: boolean
   imageUrl: string | null
   isFavorite: boolean
 }

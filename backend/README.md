@@ -1,0 +1,127 @@
+# 콕텔로 백엔드
+
+Spring Boot 백엔드 작업 위치다. API 계약은 `../frontend/API-CONTRACT.md`를 따른다.
+
+## 구성
+
+Spring Boot 3.5.16 · Java 21 · Gradle(래퍼 포함) · PostgreSQL(Supabase) · Flyway
+
+```
+src/main/java/com/koktelo/
+  KokteloApplication.java
+  common/
+    web/       RequestTraceFilter(서블릿 필터) · ApiHandlerLogInterceptor(MVC 인터셉터) · WebMvcConfig · PageResponse · HealthController
+    error/     ErrorCode · ApiException · ProblemDetails · ApiExceptionHandler(@RestControllerAdvice)
+    security/  SecurityConfig(세션 · CSRF 쿠키 · CORS) · ProblemDetailSecurityHandler(JSON 401/403) · CorsProperties
+    logging/   ServiceLoggingAspect(AOP: 포인트컷 + @Before/@AfterReturning/@AfterThrowing/@After)
+  auth/
+    web/         AuthController(가입 · 로그인 · 로그아웃 · me · 비밀번호 재설정) · CsrfController
+    security/    AuthenticationConfig(BCrypt · 인증) · KokteloUserDetailsService · SessionAuthenticator(세션 저장 · 세션 ID 교체) · AuthenticatedUser
+    service/     AuthService(가입) · PasswordResetService · PasswordResetMailer(로그 구현)
+    bootstrap/   MasterAccountInitializer(환경변수로 최초 마스터 계정)
+  user/
+    domain/      User · UserRole · UserStatus
+    service/     ProfileService · AccountInputs(이메일 · 닉네임 · 비밀번호 규칙)
+    web/         MeController (PATCH /api/v1/me/profile)
+  catalog/
+    domain/      엔티티(조회에 필요한 칼럼만 매핑)
+    repository/  JPA 리포지토리 · Specification(검색 조건) · LikePattern
+    service/     CocktailQueryService · IngredientQueryService · CatalogMetaService · CatalogMapper · InstructionSplitter
+    dto/         CatalogDtos (프론트 types.ts와 같은 모양의 record)
+    web/         CatalogController · 요청 DTO(검증)
+src/main/resources/
+  application.yml
+  db/migration/  V1__catalog_schema.sql · V2__catalog_seed.sql · V3__users_and_password_reset.sql
+```
+
+요청 흐름: 문자 인코딩 필터 → RequestTraceFilter(요청 ID) → Spring Security(CORS · CSRF · 인증) → DispatcherServlet → 인터셉터 → 컨트롤러 → 서비스(AOP 로그 · 트랜잭션) → 리포지토리 → Supabase
+
+## 실행
+
+PowerShell에서 환경변수를 넣고 실행한다. 접속 정보는 Supabase 대시보드의 Connect 화면에서 직접 연결이나 세션 풀러(5432) 값을 쓴다.
+
+```powershell
+cd backend
+$env:SUPABASE_DB_URL = "jdbc:postgresql://<호스트>:5432/postgres?sslmode=require"
+$env:SUPABASE_DB_USER = "<사용자>"
+$env:SUPABASE_DB_PASSWORD = "<비밀번호>"
+.\gradlew21.bat bootRun
+```
+
+- 처음 실행하면 Flyway가 `koktelo` 스키마에 V1~V3을 적용한다. 이후에는 새 버전 파일만 적용한다.
+- 확인: `http://localhost:8080/api/v1/health` → `{"status":"ok","db":"up"}`
+- 프론트(`npm run dev`, 3200)는 `/api`를 8080으로 넘기므로 따로 CORS 설정이 필요 없다.
+- 다른 출처에서 직접 부르는 CORS 시연: `$env:KOKTELO_CORS_ALLOWED_ORIGINS = "http://localhost:3100"`
+- 최초 마스터 계정: `$env:KOKTELO_MASTER_EMAIL`, `$env:KOKTELO_MASTER_PASSWORD`(8자 이상)를 넣고 실행하면 계정이 없을 때 한 번 만든다. 닉네임은 `KOKTELO_MASTER_NICKNAME`(기본 "마스터").
+- 비밀번호 재설정 링크 확인(개발용): `$env:KOKTELO_PASSWORD_RESET_LOG_LINK = "true"`면 링크를 서버 로그에 남긴다. 토큰이 들어 있으므로 운영에서는 켜지 않는다. 실제 메일 발송은 아직 없다.
+- 로그인 세션은 서버 메모리에 있어서 서버를 재시작하면 다시 로그인해야 한다(ADR-001).
+- 서비스 AOP 로그(시작 · 반환 · 종료)를 보려면 `$env:LOGGING_LEVEL_COM_KOKTELO_COMMON_LOGGING = "debug"`. 실패 로그는 기본으로 남는다.
+
+## 빌드 · 테스트
+
+```powershell
+.\gradlew21.bat build
+```
+
+- `gradlew21.bat`은 PC에 설치된 JDK 21을 찾아 이 실행에서만 `JAVA_HOME`으로 쓴 뒤 `gradlew.bat`를 호출한다. PC의 기본 Java가 26처럼 Gradle 8.14가 지원하지 않는 버전이어도 빌드할 수 있다.
+- JDK 21이 없으면 `winget install EclipseAdoptium.Temurin.21.JDK`로 설치한다. 다른 위치의 JDK를 쓰려면 `$env:KOKTELO_JAVA21_HOME`에 폴더를 넣는다.
+
+- 웹 계층 테스트(MockMvc)는 DB 없이 실행된다.
+- `CatalogDatabaseIT` · `AuthDatabaseIT`는 `KOKTELO_IT_DB_URL`, `KOKTELO_IT_DB_USER`, `KOKTELO_IT_DB_PASSWORD`가 있을 때만 실행된다. 이 DB에도 Flyway가 적용되므로 운영 DB가 아닌 테스트 전용 DB를 넣는다.
+
+## API (현재 구현)
+
+| 경로 | 권한 | 설명 |
+|---|---|---|
+| GET /api/v1/health | 공개 | 서버 · DB 상태 |
+| GET /api/v1/auth/csrf | 공개 | XSRF-TOKEN 쿠키 발급(204) |
+| GET /api/v1/meta/filters | 공개 | 칵테일 분류 10 · 재료 분류 9 |
+| GET /api/v1/cocktails | 공개 | source · q(이름 · 재료) · category · abvMin/Max/MinExclusive/MaxExclusive · page · size |
+| GET /api/v1/cocktails/{slug} | 공개 | 상세(재료 · 계량 · 조주법 단계) |
+| GET /api/v1/ingredients | 공개 | q · category · page · size |
+| GET /api/v1/ingredients/{slug} | 공개 | 재료 상세 |
+| POST /api/v1/auth/signup | 공개 | 가입 후 바로 로그인, Me 반환 |
+| POST /api/v1/auth/login | 공개 | 로그인, Me 반환. 실패 401 INVALID_CREDENTIALS, 정지 계정 403 ACCOUNT_SUSPENDED |
+| POST /api/v1/auth/logout | 로그인 | 세션 종료(204) |
+| GET /api/v1/auth/me | 로그인 | 내 정보, 없으면 401 |
+| PATCH /api/v1/me/profile | 로그인 | 닉네임 변경 |
+| POST /api/v1/auth/password-reset-requests | 공개 | 재설정 요청(가입 여부와 관계없이 204) |
+| POST /api/v1/auth/password-resets | 공개 | 토큰으로 비밀번호 변경(204), 만료 · 사용된 토큰은 400 |
+
+오류는 모두 `application/problem+json`으로 `{status, title, detail, code, errors}`를 보낸다. code 목록은 `common/error/ErrorCode.java`에 있다.
+
+## 데이터
+
+- `V1__catalog_schema.sql` · Supabase `koktelo` 스키마의 도감 테이블. 모든 테이블에 RLS가 켜져 있다.
+- `V3__users_and_password_reset.sql` · 회원(`users`)과 비밀번호 재설정 토큰(`password_reset_tokens`). 이메일 유일 · 소문자 제약, 닉네임 대소문자 무시 유일, RLS 사용.
+- `V2__catalog_seed.sql` · 칵테일 597, 재료 330, 재료 분류 9, 칵테일 분류 10, 재료 연결 2,382행. 정리 기준은 `tools/seedconv/curation.py`에 있다. 변환기로 생성한 파일이라 직접 수정하지 않는다.
+
+## 도감 시드 다시 만들기
+
+```powershell
+cd backend
+python tools\seedconv\convert.py <KokteloV2 경로>\backend\src\main\resources\db\seed\R__seed_cocktails.sql src\main\resources\db\migration\V2__catalog_seed.sql
+python -m unittest discover -s tools\seedconv
+```
+
+건수, 참조, slug 검증에 하나라도 실패하면 출력 파일을 쓰지 않는다. V2가 이미 DB에 적용된 뒤에는 V2를 덮어쓰지 말고, 새 버전 마이그레이션으로 고친다.
+
+## 한국어 재료 데이터
+`data/ko/ingredients.ko.json`에 재료 330개의 한국어 설명과 도수가 있다. 변환기는 이 파일을 읽어 재료 설명을 넣고, 칵테일 도수를 추정한다(`tools/seedconv/abv.py`). 설명이나 도수를 고칠 때는 이 파일을 고친 뒤 변환기를 다시 실행한다.
+
+## 재료 원문 수집 (TheCocktailDB)
+
+```powershell
+cd backend
+python tools\thecocktaildb\fetch_ingredients.py
+```
+
+`data/thecocktaildb/ingredients-to-fetch.json`의 재료 330개를 조회해서 `data/thecocktaildb/ingredients.raw.json`에 저장한다. 3~5분 걸리고, 중간에 끊기면 다시 실행해 이어서 받는다.
+
+## Supabase 연결 원칙
+- 접속 정보는 환경변수로만 넣는다. 저장소, 문서, 로그에 남기지 않는다.
+- Flyway와 JPA는 직접 연결이나 세션 풀러(5432)를 쓴다.
+- `koktelo` 스키마는 Supabase Data API 노출 목록에 추가하지 않는다.
+
+## 데이터 출처
+Recipe data and imagery: TheCocktailDB (https://www.thecocktaildb.com/). 개발 키 `1`은 개발·교육용이다. 공개 운영 전에 이용 조건을 다시 확인한다.

@@ -1,0 +1,63 @@
+# 접속 정보는 환경변수로만 넣는다. 값이 없으면 시작 단계에서 실패한다(잘못된 DB에 붙지 않기 위해).
+spring:
+  application:
+    name: koktelo-api
+  datasource:
+    url: ${SUPABASE_DB_URL}
+    username: ${SUPABASE_DB_USER}
+    password: ${SUPABASE_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: koktelo
+        default_batch_fetch_size: 100
+  flyway:
+    schemas: koktelo
+    default-schema: koktelo
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+server:
+  port: ${PORT:8080}
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+    session:
+      # 로그인 세션은 서버 메모리에 둔다(ADR-001). 30분 동안 요청이 없으면 만료된다.
+      timeout: ${SESSION_TIMEOUT:30m}
+      cookie:
+        http-only: true
+        same-site: lax
+        # HTTPS로 배포하면 true로 바꾼다.
+        secure: ${SESSION_COOKIE_SECURE:false}
+  error:
+    include-stacktrace: never
+    include-message: never
+
+koktelo:
+  password-reset:
+    token-ttl: 30m
+    link-base-url: ${KOKTELO_WEB_BASE_URL:http://127.0.0.1:3200}
+    # 개발용: true면 재설정 링크(토큰 포함)를 서버 로그에 남긴다. 운영에서는 false.
+    log-link: ${KOKTELO_PASSWORD_RESET_LOG_LINK:false}
+  master:
+    # 값이 있으면 서버 시작 시 마스터 계정이 없을 때 한 번 만든다.
+    email: ${KOKTELO_MASTER_EMAIL:}
+    password: ${KOKTELO_MASTER_PASSWORD:}
+    nickname: ${KOKTELO_MASTER_NICKNAME:마스터}
+  cors:
+    # 다른 출처에서 직접 API를 부를 때만 쉼표로 넣는다. 예) http://localhost:3100
+    # 개발 서버(3200)는 Vite 프록시로 같은 출처가 되므로 비워 둔다.
+    allowed-origins: ${KOKTELO_CORS_ALLOWED_ORIGINS:}
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%X{requestId:-}] %logger{36} - %msg%n"

@@ -15,7 +15,7 @@ import type {
   Source,
 } from '../../shared/api/types'
 import { useDebounced, useListLocation } from '../../shared/location'
-import { numberText } from '../../shared/text'
+import { ABV_ESTIMATE_NOTE, abvText, numberText } from '../../shared/text'
 import { AsyncData, FormError, Paging, Photo, State } from '../../shared/ui'
 
 const strengths = [
@@ -169,7 +169,7 @@ export function Catalog() {
                         <span className="wl-row-meta">
                           {item.category?.name}
                           {item.category && item.abv !== null ? ' · ' : ''}
-                          {item.abv !== null ? `${item.abv}%` : ''}
+                          {item.abv !== null ? abvText(item.abv, item.abvEstimated) : ''}
                           {item.isFavorite && (
                             <Bookmark size={13} fill="currentColor" aria-label="즐겨찾기" />
                           )}
@@ -240,11 +240,12 @@ function CocktailRecipe({ cocktail }: { cocktail: CocktailDetail }) {
         <small>
           {cocktail.source === 'community' ? '유저 레시피' : '공식 도감'}
           {cocktail.category ? ` · ${cocktail.category.name}` : ''}
-          {cocktail.abv !== null ? ` · ${cocktail.abv}%` : ''}
+          {cocktail.abv !== null ? ` · ${abvText(cocktail.abv, cocktail.abvEstimated)}` : ''}
         </small>
         <h1>{cocktail.name}</h1>
         {cocktail.nameEn && <i>{cocktail.nameEn}</i>}
         {cocktail.description && <p className="formatted-text">{cocktail.description}</p>}
+        {cocktail.abv !== null && cocktail.abvEstimated && <small>{ABV_ESTIMATE_NOTE}</small>}
         <FormError error={mutation.error} />
         <h2>재료</h2>
         <dl className="wl-recipe-ingredients">
