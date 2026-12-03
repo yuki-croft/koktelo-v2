@@ -4,6 +4,7 @@ import com.koktelo.catalog.domain.Cocktail;
 import com.koktelo.catalog.domain.CocktailIngredient;
 import com.koktelo.catalog.domain.CocktailSource;
 import com.koktelo.catalog.domain.Ingredient;
+import com.koktelo.community.domain.Post;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Expression;
@@ -38,6 +39,18 @@ public final class CocktailSpecifications {
                 like(cb, root.get("nameKo"), pattern),
                 like(cb, root.get("nameEn"), pattern),
                 cb.exists(ingredientNameMatches(root, query, cb, pattern)));
+    }
+
+    /** 유저 레시피는 원본 글이 공개 상태일 때만 보인다(숨김 · 삭제 글 제외, 1-Pager 005 §2-A). */
+    public static Specification<Cocktail> communityPostVisible() {
+        return (root, query, cb) -> {
+            Subquery<Long> visible = query.subquery(Long.class);
+            Root<Post> post = visible.from(Post.class);
+            return cb.exists(visible.select(post.<Long>get("id")).where(
+                    cb.equal(post.get("id"), root.get("recipePostId")),
+                    cb.isFalse(post.get("hidden")),
+                    cb.isNull(post.get("deletedAt"))));
+        };
     }
 
     public static Specification<Cocktail> abvAtLeast(BigDecimal value, boolean exclusive) {

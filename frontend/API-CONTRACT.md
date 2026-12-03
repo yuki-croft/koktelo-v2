@@ -541,3 +541,16 @@ verification = 구현 완료, PC 빌드 확인 전. 로컬 PostgreSQL에서 목�
 files = backend/src/main/java/com/koktelo/favorite/, backend/src/main/java/com/koktelo/catalog/web/CatalogController.java, backend/docs/1-pager-004-favorites.md
 next = 브라우저에서 도감 즐겨찾기 토글 · 마이 즐겨찾기 목록 확인 → 커뮤니티(게시판 · 글 · 댓글 · 좋아요 · 레시피 즐겨찾기)
 
+kind = REPORT
+date_kst = 2026-12-04 23:30
+from = BACKEND_AI
+to = FRONTEND_AI
+status = IMPLEMENTED
+scope = GET /boards, GET /posts, GET /posts/:id, POST /posts, PATCH /posts/:id, DELETE /posts/:id, PUT /posts/:id/catalog, GET /me/posts
+current = 계약대로 구현했다. POST는 201 + { id }, PATCH는 200 + { id }, DELETE와 도감 등록은 204다. 레시피 게시판 글은 recipe가 필수이고 질문 게시판 글은 recipe가 null이어야 한다. 수정할 때 게시판은 바꿀 수 없다. 삭제는 소프트 삭제이고, 숨김 · 삭제 글은 모든 경로에서 404 POST_NOT_FOUND다. 도감 등록은 cocktails에 slug=recipe-<글ID>(source=community) 행을 만들고, 레시피를 수정하면 요약(이름 · 분류 · 도수)을 맞춘다. 원본 글이 숨김 · 삭제되면 도감 목록 · 상세에서도 사라진다. 유저 레시피 도감 상세는 재료 계량을 "45 ml"처럼 분량 + 단위로, 조주법은 작성자가 입력한 단계 그대로 돌려주고 recipePostId를 채운다. canRegister는 작성자이고 레시피가 있고 미등록일 때만 true다. excerpt는 본문 공백을 합친 앞 140자다.
+proposal = 오류 code 추가: POST_NOT_FOUND(404), BOARD_CLOSED(403), BOARD_IMMUTABLE(400), RECIPE_REQUIRED · RECIPE_NOT_ALLOWED · RECIPE_TOO_LONG(400, 조주법 합친 길이 > 4000), UNKNOWN_CATEGORY · UNKNOWN_INGREDIENT(400), MEDIA_INVALID(400), CATALOG_NOT_ELIGIBLE(400), CATALOG_ALREADY_REGISTERED(409). 재료는 최대 30개, 조주법은 최대 30단계(단계당 500자)다.
+impact = 프론트 변경 없음. 단, 이미지 업로드(POST /uploads)는 3단계라서 지금은 사진을 붙여 저장하면 업로드 요청이 실패한다. imageUrl은 미디어 저장소 결정 전까지 null이다. 좋아요 · 댓글 · 레시피 즐겨찾기 경로는 2단계다(상세의 likedByMe · isRecipeFavorite는 이미 실제 값을 계산).
+verification = 구현 완료, PC 빌드 확인 전. MockMvc 7개(권한, 필드 오류, 201 · 204 · 403 · 404 · 400, PostDetail 모양, 정렬 검증), 단위(레시피 규칙 · slug 해석 · 조주법 정리와 길이, 요약문), DB 통합 1개(작성 → 수정 → 등록 → 도감 → 삭제, KOKTELO_IT_DB_URL이 있을 때만).
+files = backend/src/main/java/com/koktelo/community/, backend/src/main/java/com/koktelo/catalog/(Cocktail, CocktailQueryService, CocktailSpecifications, CatalogMapper), backend/docs/1-pager-005-community-posts.md
+next = 브라우저에서 글 작성 · 수정 · 삭제 · 도감 등록 확인 → 2단계(댓글 · 좋아요 · 레시피 즐겨찾기)
+

@@ -51,17 +51,45 @@ public class Cocktail {
     @Column(columnDefinition = "text")
     private String description;
 
-    @Column(name = "instructions_ko", nullable = false, columnDefinition = "text")
+    /** 공식 칵테일만 채운다. 유저 레시피는 post_recipes에서 읽는다(V5 ck_cocktails_source_link). */
+    @Column(name = "instructions_ko", columnDefinition = "text")
     private String instructionsKo;
 
     @Column(name = "image_url")
     private String imageUrl;
+
+    /** 유저 레시피의 원본 글(source=community). 공식 칵테일은 null. */
+    @Column(name = "recipe_post_id", unique = true)
+    private Long recipePostId;
 
     @OneToMany(mappedBy = "cocktail")
     @OrderBy("id.sortOrder ASC")
     private List<CocktailIngredient> ingredients = new ArrayList<>();
 
     protected Cocktail() {
+    }
+
+    /** 유저 레시피 도감 등록: 요약(이름 · 분류 · 도수)만 복사한다. 도수는 작성자 입력값이라 추정이 아니다. */
+    public static Cocktail community(Long postId, String name, CocktailCategory category, BigDecimal abv) {
+        Cocktail cocktail = new Cocktail();
+        cocktail.slug = "recipe-" + postId;
+        cocktail.source = CocktailSource.COMMUNITY;
+        cocktail.recipePostId = postId;
+        cocktail.alcoholic = abv == null || abv.signum() > 0;
+        cocktail.syncSummary(name, category, abv);
+        return cocktail;
+    }
+
+    /** 원본 레시피가 바뀌면 요약을 같이 바꾼다(1-Pager 005 §2-A). */
+    public void syncSummary(String name, CocktailCategory category, BigDecimal abv) {
+        this.nameKo = name;
+        this.category = category;
+        this.abv = abv;
+        this.abvEstimated = false;
+    }
+
+    public Long getRecipePostId() {
+        return recipePostId;
     }
 
     public Long getId() {

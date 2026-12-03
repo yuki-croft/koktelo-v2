@@ -1,6 +1,7 @@
 package com.koktelo.catalog.service;
 
 import com.koktelo.catalog.domain.Cocktail;
+import com.koktelo.catalog.domain.CocktailSource;
 import com.koktelo.catalog.dto.CatalogDtos.CocktailDetail;
 import com.koktelo.catalog.dto.CatalogDtos.CocktailSummary;
 import com.koktelo.catalog.repository.CocktailRepository;
@@ -8,6 +9,9 @@ import com.koktelo.catalog.repository.CocktailSpecifications;
 import com.koktelo.common.error.ApiException;
 import com.koktelo.common.error.ErrorCode;
 import com.koktelo.common.web.PageResponse;
+import com.koktelo.community.domain.PostRecipe;
+import com.koktelo.community.repository.PostRecipeRepository;
+import com.koktelo.community.repository.PostRepository;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.data.domain.PageRequest;
@@ -16,16 +20,21 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 도감 목록 · 상세 조회. */
+/** 도감 목록 · 상세 조회. 유저 레시피는 원본 글이 공개일 때만 보이고, 본문은 post_recipes에서 읽는다. */
 @Service
 @Transactional(readOnly = true)
 public class CocktailQueryService {
 
     private static final Sort LIST_ORDER = Sort.by("nameKo").and(Sort.by("id"));
     private final CocktailRepository cocktailRepository;
+    private final PostRepository postRepository;
+    private final PostRecipeRepository recipeRepository;
 
-    public CocktailQueryService(CocktailRepository cocktailRepository) {
+    public CocktailQueryService(CocktailRepository cocktailRepository, PostRepository postRepository,
+            PostRecipeRepository recipeRepository) {
         this.cocktailRepository = cocktailRepository;
+        this.postRepository = postRepository;
+        this.recipeRepository = recipeRepository;
     }
 
     public PageResponse<CocktailSummary> search(CocktailSearchCondition condition, int page, int size) {
@@ -37,12 +46,22 @@ public class CocktailQueryService {
     public CocktailDetail detail(String slug) {
         Cocktail cocktail = cocktailRepository.findBySlug(slug)
                 .orElseThrow(() -> new ApiException(ErrorCode.COCKTAIL_NOT_FOUND));
-        return CatalogMapper.detail(cocktail);
+        if (cocktail.getSource() != CocktailSource.COMMUNITY) {
+            return CatalogMapper.detail(cocktail);
+        }
+        Long postId = cocktail.getRecipePostId();
+        PostRecipe recipe = postRepository.findVisible(postId)
+                .flatMap(post -> recipeRepository.findDetail(postId))
+                .orElseThrow(() -> new ApiException(ErrorCode.COCKTAIL_NOT_FOUND));
+        return CatalogMapper.communityDetail(cocktail, recipe);
     }
 
     static Specification<Cocktail> toSpecification(CocktailSearchCondition condition) {
         List<Specification<Cocktail>> specifications = new ArrayList<>();
         specifications.add(CocktailSpecifications.hasSource(condition.source()));
+        if (condition.source() == CocktailSource.COMMUNITY) {
+            specifications.add(CocktailSpecifications.communityPostVisible());
+        }
         if (hasText(condition.keyword())) {
             specifications.add(CocktailSpecifications.nameOrIngredientContains(condition.keyword()));
         }

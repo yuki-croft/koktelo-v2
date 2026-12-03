@@ -10,6 +10,8 @@ import com.koktelo.catalog.dto.CatalogDtos.CocktailIngredientLine;
 import com.koktelo.catalog.dto.CatalogDtos.CocktailSummary;
 import com.koktelo.catalog.dto.CatalogDtos.IngredientItem;
 import com.koktelo.catalog.dto.CatalogDtos.Taxonomy;
+import com.koktelo.community.domain.PostRecipe;
+import com.koktelo.community.domain.RecipeLine;
 import java.math.BigDecimal;
 
 /** 엔티티 → 응답 DTO 변환. isFavorite는 false로 만들고, 로그인 사용자 기준 값은 CatalogController가 채운다. */
@@ -67,6 +69,30 @@ final class CatalogMapper {
                 cocktail.getIngredients().stream().map(CatalogMapper::line).toList(),
                 InstructionSplitter.split(cocktail.getInstructionsKo()),
                 NO_RECIPE_POST);
+    }
+
+    /** 유저 레시피 상세: 요약은 cocktails 행, 재료 · 조주법은 원본 글의 레시피에서 읽는다. */
+    static CocktailDetail communityDetail(Cocktail cocktail, PostRecipe recipe) {
+        return new CocktailDetail(
+                cocktail.getSlug(),
+                cocktail.getNameKo(),
+                cocktail.getNameEn(),
+                cocktail.getSource().value(),
+                taxonomy(cocktail.getCategory()),
+                abv(cocktail.getAbv()),
+                cocktail.isAbvEstimated(),
+                cocktail.getImageUrl(),
+                NOT_FAVORITE,
+                cocktail.getDescription(),
+                recipe.getLines().stream().map(CatalogMapper::line).toList(),
+                recipe.steps(),
+                String.valueOf(recipe.getPostId()));
+    }
+
+    /** 유저 레시피 재료 줄: 분량(뒤쪽 0 제거) + 단위. 예) 45.00, ml → "45 ml" */
+    private static CocktailIngredientLine line(RecipeLine line) {
+        String amount = line.getAmount().stripTrailingZeros().toPlainString();
+        return new CocktailIngredientLine(ingredient(line.getIngredient()), amount + " " + line.getUnit());
     }
 
     private static CocktailIngredientLine line(CocktailIngredient line) {
