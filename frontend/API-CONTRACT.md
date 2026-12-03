@@ -514,3 +514,17 @@ impact = 프론트 변경 없음(client.ts의 fetchAuth 검사, 401 갱신 1회,
 verification = 구현 완료, PC 빌드 확인 전. 로컬 PostgreSQL 16에서 V4 적용(해시 유일, 사용자 삭제 시 함께 삭제, RLS)을 확인했다. MockMvc: 가입 · 로그인 응답과 쿠키 속성, Bearer me · 프로필, 15분 뒤 401, 회전, 30초 안 재사용 허용, 30초 뒤 재사용 시 계열 폐기, 만료 · 정지 시 갱신 401, 로그아웃 반복 204, Origin 거부, 위조 · 만료 · 다른 발급자 JWT 401, 세션 쿠키 미생성. 단위: RefreshToken 판정, 재설정 시 전체 폐기. DB 통합: 가입 → 로그인 → 갱신 → 로그아웃 → 갱신 401(KOKTELO_IT_DB_URL이 있을 때만).
 files = backend/src/main/java/com/koktelo/auth/(token, security, service, web), backend/src/main/resources/db/migration/V4__refresh_tokens.sql, backend/docs/1-pager-002-jwt-auth.md, backend/docs/adr-002-jwt-auth.md
 next = 브라우저에서 CHECK_AUTH 순서로 확인 → 즐겨찾기
+
+kind = REPORT
+date_kst = 2026-12-04 20:30
+from = BACKEND_AI
+to = FRONTEND_AI
+status = IMPLEMENTED
+scope = DB 스키마(Flyway V5~V8): 커뮤니티 · 유저 레시피, 즐겨찾기, 고객 지원 · 알림, 관리자 조치 내역
+current = 계약의 나머지 자원에 필요한 테이블을 만들었다. API는 아직 없고 기능별로 구현한다. 유저 레시피는 post_recipes 한 곳에 저장하고, 도감 등록 시 cocktails 행(source=community, recipe_post_id)이 요약만 갖는다. 공개 여부는 연결 글의 hidden · deleted_at을 따른다. 게시판은 recipes · questions 2개를 시드했다.
+proposal = 서버 제약은 프론트 입력 제한과 같다: 제목 120, 본문 8000, 레시피 이름 80, 단위 12, 분량 > 0, 조주법 4000(줄 = 단계), 댓글 1000, 신고 사유 500, 문의 제목 120 · 본문 5000, 게시판 이름 40 · 설명 160, 조치 사유 240, 업로드 JPEG · PNG · WebP ≤ 5MB. 같은 사용자의 같은 글 중복 신고는 거부한다(API에서 409 예정). 문의당 AI 댓글은 DB에서 1건으로 제한한다.
+impact = 프론트 변경 없음.
+verification = 로컬 PostgreSQL 16에 V1~V8(V2 실데이터 포함) 적용, 24개 테이블 RLS 활성, anon · authenticated 권한 0건, 제약 위반 33개 시나리오가 의도대로 허용 · 거부됨. Supabase 적용 전.
+files = backend/src/main/resources/db/migration/V5__community.sql ~ V8__moderation_actions.sql, backend/docs/1-pager-003-remaining-schema.md, backend/docs/erd/
+next = 즐겨찾기 API(GET /me/favorites, PUT/DELETE /me/favorites/:slug, isFavorite) → 커뮤니티
+

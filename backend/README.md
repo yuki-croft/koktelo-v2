@@ -32,7 +32,7 @@ src/main/java/com/koktelo/
     web/         CatalogController · 요청 DTO(검증)
 src/main/resources/
   application.yml
-  db/migration/  V1__catalog_schema.sql · V2__catalog_seed.sql · V3__users_and_password_reset.sql · V4__refresh_tokens.sql
+  db/migration/  V1__catalog_schema.sql · V2__catalog_seed.sql · V3 · V4 회원 · 토큰, V5~V8 커뮤니티 · 즐겨찾기 · 고객 지원 · 알림 · 조치 내역
 ```
 
 요청 흐름: 문자 인코딩 필터 → RequestTraceFilter(요청 ID) → Spring Security(CORS · Bearer JWT 검증) → DispatcherServlet → 인터셉터 → 컨트롤러 → 서비스(AOP 로그 · 트랜잭션) → 리포지토리 → Supabase
@@ -51,7 +51,7 @@ $env:SUPABASE_DB_PASSWORD = "<비밀번호>"
 .\gradlew21.bat bootRun
 ```
 
-- 처음 실행하면 Flyway가 `koktelo` 스키마에 V1~V4를 적용한다. 이후에는 새 버전 파일만 적용한다.
+- 처음 실행하면 Flyway가 `koktelo` 스키마에 V1~V8을 적용한다. 이후에는 새 버전 파일만 적용한다.
 - 확인: `http://localhost:8080/api/v1/health` → `{"status":"ok","db":"up"}`
 - 프론트(`npm run dev`, 3200)는 `/api`를 8080으로 넘기므로 따로 CORS 설정이 필요 없다.
 - 다른 출처에서 직접 부르는 CORS 시연: `$env:KOKTELO_CORS_ALLOWED_ORIGINS = "http://localhost:3100"`
@@ -98,6 +98,7 @@ $env:SUPABASE_DB_PASSWORD = "<비밀번호>"
 ## 데이터
 
 - `V1__catalog_schema.sql` · Supabase `koktelo` 스키마의 도감 테이블. 모든 테이블에 RLS가 켜져 있다.
+- `V5__community.sql` ~ `V8__moderation_actions.sql` · 커뮤니티(게시판 2개 시드 · 글 · 레시피 · 댓글 · 좋아요 · 신고 · 업로드), 즐겨찾기, 고객 지원 · AI 답변 · 의견 그룹 · 알림, 관리자 조치 내역. 유저 레시피는 `cocktails.recipe_post_id`로 도감에 연결한다. 테이블만 있고 API는 기능별로 구현한다(`docs/1-pager-003-remaining-schema.md`, ERD는 `docs/erd/erd.png`).
 - `V4__refresh_tokens.sql` · 갱신 토큰(해시만 저장, family로 회전 추적, RLS 사용).
 - `V3__users_and_password_reset.sql` · 회원(`users`)과 비밀번호 재설정 토큰(`password_reset_tokens`). 이메일 유일 · 소문자 제약, 닉네임 대소문자 무시 유일, RLS 사용.
 - `V2__catalog_seed.sql` · 칵테일 597, 재료 330, 재료 분류 9, 칵테일 분류 10, 재료 연결 2,382행. 정리 기준은 `tools/seedconv/curation.py`에 있다. 변환기로 생성한 파일이라 직접 수정하지 않는다.
