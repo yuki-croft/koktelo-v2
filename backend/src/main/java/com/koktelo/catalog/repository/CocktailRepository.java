@@ -1,10 +1,13 @@
 package com.koktelo.catalog.repository;
 
 import com.koktelo.catalog.domain.Cocktail;
+import com.koktelo.catalog.domain.CocktailSource;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface CocktailRepository extends JpaRepository<Cocktail, Long>, JpaSpecificationExecutor<Cocktail> {
 
@@ -12,4 +15,8 @@ public interface CocktailRepository extends JpaRepository<Cocktail, Long>, JpaSp
     @EntityGraph(attributePaths = {"category", "ingredients", "ingredients.ingredient",
         "ingredients.ingredient.category"})
     Optional<Cocktail> findBySlug(String slug);
+
+    /** 즐겨찾기 대상 확인용: 공식 칵테일만(유저 레시피는 원본 글 ID로 즐겨찾기한다). */
+    @Query("select c.id from Cocktail c where c.slug = :slug and c.source = :source")
+    Optional<Long> findIdBySlugAndSource(@Param("slug") String slug, @Param("source") CocktailSource source);
 }

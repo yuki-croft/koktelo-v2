@@ -24,6 +24,9 @@ src/main/java/com/koktelo/
     domain/      User · UserRole · UserStatus
     service/     ProfileService · AccountInputs(이메일 · 닉네임 · 비밀번호 규칙)
     web/         MeController (PATCH /api/v1/me/profile)
+  favorite/
+    repository/  FavoriteStore(SQL: ON CONFLICT 멱등 추가, UNION 목록)
+    service/     FavoriteService · web/ FavoriteController (/api/v1/me/favorites)
   catalog/
     domain/      엔티티(조회에 필요한 칼럼만 매핑)
     repository/  JPA 리포지토리 · Specification(검색 조건) · LikePattern
@@ -84,6 +87,8 @@ $env:SUPABASE_DB_PASSWORD = "<비밀번호>"
 | GET /api/v1/cocktails/{slug} | 공개 | 상세(재료 · 계량 · 조주법 단계) |
 | GET /api/v1/ingredients | 공개 | q · category · page · size |
 | GET /api/v1/ingredients/{slug} | 공개 | 재료 상세 |
+| GET /api/v1/me/favorites | Bearer | 즐겨찾기 목록(공식 칵테일 · 유저 레시피 최신순 혼합) |
+| PUT · DELETE /api/v1/me/favorites/{slug} | Bearer | 공식 칵테일 즐겨찾기 설정 · 해제(멱등, 204). 없는 slug 404 |
 | POST /api/v1/auth/signup | 공개 · Origin | 가입 후 바로 로그인. AuthResponse { accessToken, user } + 갱신 쿠키 |
 | POST /api/v1/auth/login | 공개 · Origin | AuthResponse + 갱신 쿠키. 실패 401 INVALID_CREDENTIALS, 정지 계정 403 ACCOUNT_SUSPENDED |
 | POST /api/v1/auth/refresh | 갱신 쿠키 · Origin | 새 AuthResponse + 쿠키 교체. 쿠키 없음 · 만료 · 폐기 · 재사용 탐지 401 SESSION_EXPIRED |

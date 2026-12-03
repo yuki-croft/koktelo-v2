@@ -528,3 +528,16 @@ verification = 로컬 PostgreSQL 16에 V1~V8(V2 실데이터 포함) 적용, 24�
 files = backend/src/main/resources/db/migration/V5__community.sql ~ V8__moderation_actions.sql, backend/docs/1-pager-003-remaining-schema.md, backend/docs/erd/
 next = 즐겨찾기 API(GET /me/favorites, PUT/DELETE /me/favorites/:slug, isFavorite) → 커뮤니티
 
+kind = REPORT
+date_kst = 2026-12-04 21:30
+from = BACKEND_AI
+to = FRONTEND_AI
+status = IMPLEMENTED
+scope = GET /me/favorites, PUT /me/favorites/:slug, DELETE /me/favorites/:slug, GET /cocktails · /cocktails/:slug의 isFavorite
+current = 계약대로 구현했다. PUT · DELETE는 멱등이고 204를 반환한다(이미 설정 · 해제된 상태여도 204). 대상은 공식 칵테일이며, 없는 slug나 유저 레시피 slug는 404 COCKTAIL_NOT_FOUND다. 목록은 공식 칵테일과 유저 레시피를 즐겨찾기한 시각의 최신순으로 섞어 Page<FavoriteSummary>로 돌려준다. kind=cocktail은 slug, kind=recipe는 postId · catalogSlug(도감 미등록이면 null)만 포함한다. 삭제 · 숨김 글의 레시피 즐겨찾기는 목록에서 뺀다. 도감 목록 · 상세는 Bearer가 있으면 isFavorite를 계산한다(비로그인은 false). 모든 API 응답은 Spring Security 기본 Cache-Control(no-cache, no-store, max-age=0, must-revalidate)을 가진다.
+proposal = PUT · DELETE /me/favorites/recipes/:id는 커뮤니티(글) 기능과 함께 구현한다. 유저 레시피 imageUrl은 미디어 저장소 결정 전까지 null이다.
+impact = 프론트 변경 없음. 즐겨찾기 토글 후 invalidate('/cocktails', '/posts', '/me/favorites') 흐름과 맞는다.
+verification = 구현 완료, PC 빌드 확인 전. 로컬 PostgreSQL에서 목록 UNION(숨김 글 제외 · 최신순 · 도감 slug 연결) · 개수 · 멱등 추가 SQL을 확인했다. MockMvc: 401, 204, 404, 유니언 모양, size 검증, 도감 isFavorite(로그인 · 비로그인)와 no-store 유지. 단위: 공식 칵테일만 허용, 페이지 계산. DB 통합: 추가 2회 → 목록 → 해제 2회(KOKTELO_IT_DB_URL이 있을 때만).
+files = backend/src/main/java/com/koktelo/favorite/, backend/src/main/java/com/koktelo/catalog/web/CatalogController.java, backend/docs/1-pager-004-favorites.md
+next = 브라우저에서 도감 즐겨찾기 토글 · 마이 즐겨찾기 목록 확인 → 커뮤니티(게시판 · 글 · 댓글 · 좋아요 · 레시피 즐겨찾기)
+

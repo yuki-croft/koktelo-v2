@@ -12,7 +12,7 @@ import com.koktelo.catalog.dto.CatalogDtos.IngredientItem;
 import com.koktelo.catalog.dto.CatalogDtos.Taxonomy;
 import java.math.BigDecimal;
 
-/** 엔티티 → 응답 DTO 변환. 즐겨찾기 여부는 아직 저장소가 없어 false로 둔다(즐겨찾기 기능에서 연결). */
+/** 엔티티 → 응답 DTO 변환. isFavorite는 false로 만들고, 로그인 사용자 기준 값은 CatalogController가 채운다. */
 final class CatalogMapper {
 
     private static final boolean NOT_FAVORITE = false;

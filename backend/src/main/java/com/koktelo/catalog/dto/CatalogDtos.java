@@ -36,6 +36,10 @@ public final class CatalogDtos {
             boolean abvEstimated,
             String imageUrl,
             @JsonProperty("isFavorite") boolean isFavorite) {
+
+        public CocktailSummary withFavorite(boolean favorite) {
+            return new CocktailSummary(slug, name, nameEn, source, category, abv, abvEstimated, imageUrl, favorite);
+        }
     }
 
     /** CocktailDetail = CocktailSummary + description, ingredients, instructions, recipePostId */
@@ -53,6 +57,11 @@ public final class CatalogDtos {
             List<CocktailIngredientLine> ingredients,
             List<String> instructions,
             String recipePostId) {
+
+        public CocktailDetail withFavorite(boolean favorite) {
+            return new CocktailDetail(slug, name, nameEn, source, category, abv, abvEstimated, imageUrl, favorite,
+                    description, ingredients, instructions, recipePostId);
+        }
     }
 
     /** CocktailDetail.ingredients의 한 줄 { ingredient, measure } */

@@ -1,5 +1,6 @@
 package com.koktelo.catalog.web;
 
+import com.koktelo.common.web.PageDefaults;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;

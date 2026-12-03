@@ -1,5 +1,6 @@
 package com.koktelo.catalog.web;
 
+import com.koktelo.common.web.PageDefaults;
 import com.koktelo.catalog.domain.CocktailSource;
 import com.koktelo.catalog.service.CocktailSearchCondition;
 import jakarta.validation.constraints.DecimalMax;

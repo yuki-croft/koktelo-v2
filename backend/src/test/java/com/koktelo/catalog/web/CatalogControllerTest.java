@@ -1,16 +1,20 @@
 package com.koktelo.catalog.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.koktelo.auth.token.AccessTokenIssuer;
 import com.koktelo.catalog.domain.CocktailSource;
 import com.koktelo.catalog.dto.CatalogDtos.CocktailSummary;
 import com.koktelo.catalog.dto.CatalogDtos.Taxonomy;
@@ -21,14 +25,18 @@ import com.koktelo.catalog.service.IngredientQueryService;
 import com.koktelo.common.error.ApiException;
 import com.koktelo.common.error.ErrorCode;
 import com.koktelo.common.web.PageResponse;
+import com.koktelo.favorite.service.FavoriteService;
+import com.koktelo.support.TestUsers;
 import com.koktelo.support.WebSecurityTestSupport;
 import com.koktelo.user.repository.UserRepository;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -56,6 +64,12 @@ class CatalogControllerTest {
 
     @MockitoBean
     private UserRepository userRepository;
+
+    @MockitoBean
+    private FavoriteService favoriteService;
+
+    @Autowired
+    private AccessTokenIssuer accessTokenIssuer;
 
     @Test
     void listsCocktailsInContractShapeWithoutLogin() throws Exception {
@@ -132,5 +146,32 @@ class CatalogControllerTest {
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.code").value("INTERNAL_ERROR"))
                 .andExpect(jsonPath("$.detail").value(ErrorCode.INTERNAL_ERROR.message()));
+    }
+
+    @Test
+    void anonymousListHasNoFavoritesAndSkipsLookup() throws Exception {
+        given(cocktailService.search(any(), eq(0), eq(20)))
+                .willReturn(new PageResponse<>(List.of(MOJITO), 0, 20, 1, 1));
+
+        mockMvc.perform(get("/api/v1/cocktails"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].isFavorite").value(false));
+        verifyNoInteractions(favoriteService);
+    }
+
+    @Test
+    /** 회귀(2026-12-04): 사용자별 응답이 no-store를 잃으면 안 된다(직접 쓴 private, no-cache가 기본값을 덮어썼다). */
+    void loggedInListMarksFavoritesAndIsNotStored() throws Exception {
+        TestUsers.activeMember(userRepository, 7L);
+        given(cocktailService.search(any(), eq(0), eq(20)))
+                .willReturn(new PageResponse<>(List.of(MOJITO), 0, 20, 1, 1));
+        given(favoriteService.favoriteSlugs(eq(7L), anyCollection())).willReturn(Set.of("mojito"));
+
+        mockMvc.perform(get("/api/v1/cocktails")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessTokenIssuer.issue(7L)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].isFavorite").value(true))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("no-store")));
     }
 }
