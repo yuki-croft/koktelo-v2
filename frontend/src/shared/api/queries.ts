@@ -1,6 +1,6 @@
 import { QueryClient, useQuery } from '@tanstack/react-query'
 import type { Query } from '@tanstack/react-query'
-import { api, ApiError } from './client'
+import { api, ApiError, authApi } from './client'
 import type { Me } from './types'
 
 const sessionKey = ['session'] as const
@@ -14,10 +14,11 @@ export function useResource<T>(
   enabled = true,
   interval?: (query: Query<T>) => number | false,
 ) {
+  const session = useSession()
   return useQuery({
     queryKey: ['api', path],
     queryFn: ({ signal }) => api.get<T>(path, signal),
-    enabled,
+    enabled: enabled && !session.isPending,
     refetchInterval: interval,
   })
 }
@@ -27,7 +28,7 @@ export function useSession() {
     queryKey: sessionKey,
     queryFn: async ({ signal }) => {
       try {
-        return await api.get<Me>('/auth/me', signal)
+        return await authApi.getUser(signal)
       } catch (error) {
         if (error instanceof ApiError && error.status === 401) return null
         throw error
@@ -38,10 +39,15 @@ export function useSession() {
 }
 
 export async function replaceSession(value: Me | null) {
-  await queryClient.cancelQueries()
-  queryClient.removeQueries({ queryKey: ['api'] })
+  await queryClient.cancelQueries({ queryKey: sessionKey })
   queryClient.setQueryData(sessionKey, value)
-  await queryClient.invalidateQueries({ queryKey: ['api'] })
+  void queryClient.resetQueries({ queryKey: ['api'] })
+}
+
+authApi.onSessionExpired(() => void replaceSession(null))
+
+export function updateSessionUser(user: Me) {
+  queryClient.setQueryData<Me | null>(sessionKey, (current) => current?.id === user.id ? user : current)
 }
 
 export function invalidate(...prefixes: string[]) {

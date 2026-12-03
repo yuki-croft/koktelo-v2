@@ -22,7 +22,8 @@ api_authority = 현재 프론트 동작은 frontend/src/가 기준이다. 문서
 recipe_registration = POST /api/v1/posts로 글을 만든다. 작성자가 도감 등록을 누를 때 PUT /api/v1/posts/:id/catalog를 호출한다.
 data = 메인 프론트에 데모 계정이나 목 응답이 없다. 실제 도감·재료·문의·계정 데이터는 백엔드 연결 후 조회한다.
 scope = 재료는 탐색·검색·분류만 제공한다. 재료 선택 바와 칵테일 추천은 현재 범위 밖이다. 보안은 현재 백엔드 필수 기술에 포함된다.
-backend_stack = 스키마 관리(Flyway), 비밀번호 저장(BCrypt), 로그인 상태(서버 메모리 세션)는 이전 설계를 그대로 따른다(사용자 결정). 근거와 차이점은 backend/docs/adr-001-inherited-backend-stack.md에 있다.
+backend_stack = 스키마 관리에는 Flyway, 비밀번호 저장에는 BCrypt를 사용한다.
+auth_contract = 프론트의 인증 규칙은 액세스 JWT Bearer 헤더와 HttpOnly 갱신 쿠키다. 세부 계약은 frontend/API-CONTRACT.md의 TRANSPORT와 AUTH_ACCOUNT_NOTIFICATIONS에 있다. 현재 백엔드는 서버 세션 방식으로 구현돼 있어 JWT 계약 반영 후 회원 기능을 연동한다.
 
 SECTION HISTORICAL_REFERENCES
 

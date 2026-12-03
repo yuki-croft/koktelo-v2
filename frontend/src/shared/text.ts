@@ -21,6 +21,7 @@ export const ABV_ESTIMATE_NOTE = '재료 도수와 계량으로 계산한 추정
 
 export function errorText(error: unknown) {
   if (error instanceof ApiError) {
+    if (error.problem.code === 'INVALID_AUTH_RESPONSE') return error.message
     if (error.status === 401) return '로그인이 필요해요.'
     if (error.status === 403) return '이 작업을 할 권한이 없어요.'
     if (error.status === 404) return '요청한 내용을 찾을 수 없어요.'

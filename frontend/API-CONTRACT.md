@@ -1,7 +1,7 @@
 KOKTELO FRONTEND TO BACKEND HANDOFF
 
 format = UTF-8 plain text
-updated_kst = 2026-12-02
+updated_kst = 2026-12-03
 status = FRONTEND_IMPLEMENTED, BACKEND_CONTRACT_PROPOSED, INTEGRATION_UNVERIFIED
 scope = 메인 사이트의 프론트엔드와 Spring 백엔드 사이의 데이터 교환 및 AI 인수인계
 repository_root = 이 파일의 상위 폴더 두 단계
@@ -12,7 +12,7 @@ SECTION READ_FIRST
 
 read_1 = 이 파일에서 경로·메서드·권한과 PENDING_DECISIONS를 확인한다.
 read_2 = frontend/src/shared/api/types.ts에서 응답의 정확한 키, 값 타입, enum, nullable·optional 구분을 확인한다.
-read_3 = frontend/src/shared/api/client.ts와 queries.ts에서 요청 헤더, 세션 상태, 오류 처리와 재조회 방식을 확인한다.
+read_3 = frontend/src/shared/api/client.ts와 queries.ts에서 JWT 헤더, 인증 상태, 오류 처리와 재조회 방식을 확인한다.
 read_4 = frontend/src/features에서 해당 API의 실제 호출과 성공·실패 후 화면 동작을 확인한다.
 read_5 = frontend-feature-plan.md에서 제품 기능 범위와 화면 흐름을 확인한다.
 source_priority = 현재 전송 동작은 frontend/src 코드에서 확인한다. 문서·코드가 다르면 CHANGE_REQUEST로 양쪽을 일치시킨다.
@@ -30,35 +30,39 @@ pagination = Page<T> = { items, page, size, totalElements, totalPages }. page는
 success_payload = 응답 모델이 지정된 요청은 2xx JSON을 반환한다. 본문이 필요 없는 성공은 204를 사용할 수 있다. 내용 없는 200은 프론트의 JSON 처리와 호환되지 않는다.
 error_payload = application/problem+json. 키는 status, title, detail, code 및 검증용 errors: [{ field, message }]다.
 http_errors = 비로그인 요청은 401, 권한 부족은 403, 없는 자원은 404다. 비공개 자원의 존재 노출을 막기 위한 404 여부는 서버 정책에서 확정한다. API 오류에 HTML 로그인 페이지나 리다이렉트를 반환하지 않는다.
-session = 프론트 fetch는 credentials: include로 세션 쿠키를 전송한다.
-csrf = 인증 폼은 로그인·가입·비밀번호 재설정 요청 전에 GET /auth/csrf의 성공을 기다린다. 이 경로는 비로그인 상태에서도 성공해야 한다.
-csrf_cookie = 서버가 브라우저에서 읽을 수 있는 XSRF-TOKEN을 발급한다. 프론트는 쓰기 요청에서 그 값을 X-XSRF-TOKEN에 넣는다. 로그인·가입 성공 뒤 토큰 갱신을 위해 GET /auth/csrf를 한 번 더 호출한다.
+auth_rollout = 이 절은 JWT로 전환한 프론트의 목표 계약이다. 현재 저장소의 백엔드는 서버 세션 + 쿠키 CSRF 방식이므로 회원 기능 연동에는 서버의 JWT 계약 반영이 필요하다.
+access_token = 액세스 토큰은 서버가 서명한 JWT다. 프론트는 메모리에 보관하고 API에 Authorization: Bearer <accessToken>을 보낸다. 일반 API와 비밀번호 재설정 요청은 credentials: omit으로 호출한다.
+refresh_cookie = 가입·로그인·갱신·로그아웃만 같은 출처의 쿠키를 허용한다. 갱신 토큰은 서버가 Secure; HttpOnly; SameSite=Strict; Path=/api/v1/auth인 호스트 전용 쿠키로 설정한다. JSON에는 액세스 JWT와 사용자 정보만 포함한다.
+auth_origin = 쿠키를 사용하는 네 POST 요청의 Origin을 서버에서 허용된 웹 출처와 대조한다. 실제 배포는 HTTPS를 사용하고 /api를 같은 출처로 제공한다.
+auth_cache = 가입·로그인·갱신 응답은 Cache-Control: no-store를 반환한다. 프론트는 JWT의 클레임을 권한 판정에 사용하지 않는다. 사용자 화면에 사용하는 역할은 서버가 반환한 user.role 또는 GET /auth/me의 role이다.
+auth_retry = 새로고침하면 POST /auth/refresh로 인증을 복원한다. Bearer 요청이 401을 받으면 동시에 발생한 갱신 요청을 하나로 합치고, 갱신된 JWT로 해당 요청을 한 번 재시도한다. 401은 업무 처리 전에 반환해야 하며 권한 부족에는 403을 사용한다. 갱신이 401이거나 재시도도 401이면 프론트 인증 상태와 사용자별 조회 데이터를 정리한다.
 media = 본문·댓글·조주법은 평문이다. 이미지는 승인된 HTTP(S) 미디어 주소나 같은 출처의 경로를 받는다. 이미지가 비어 있으면 imageUrl: null을 반환한다.
-access = PUBLIC은 비회원 허용, SESSION은 로그인 필요, OWNER는 본인만, ADMIN은 admin 또는 master, MASTER는 master만이다. 세션·자원 소유권·운영 권한은 서버에서 검증한다.
+access = PUBLIC은 비회원 허용, JWT는 유효한 액세스 JWT 필요, REFRESH_COOKIE는 갱신 쿠키 사용, OWNER는 본인만, ADMIN은 admin 또는 master, MASTER는 master만이다. JWT 서명·만료, 자원 소유권과 운영 권한은 서버에서 검증한다.
 
 SECTION AUTH_ACCOUNT_NOTIFICATIONS
 
 ROUTE GET /auth/me
-access = SESSION
-response = Me { id, nickname, email, role, joinedAt }. 세션이 없으면 401.
+access = JWT
+response = Me { id, nickname, email, role, joinedAt }. 토큰이 없거나 유효하지 않으면 401.
 
-ROUTE GET /auth/csrf
-access = PUBLIC
-response = 토큰 쿠키 발급·갱신. 본문이 없으면 204.
+ROUTE POST /auth/refresh
+access = REFRESH_COOKIE
+response = AuthResponse { accessToken, user: Me }. 유효한 갱신 쿠키가 필요하며, 쿠키가 없거나 만료·폐기된 경우 401.
+effect = 새 액세스 JWT를 발급하고 갱신 쿠키를 교체한다.
 
 ROUTE POST /auth/signup
 access = PUBLIC
 body = { email, nickname, password }
-response = 세션 생성 + Me
+response = AuthResponse { accessToken, user: Me } + 갱신 쿠키 설정.
 
 ROUTE POST /auth/login
 access = PUBLIC
 body = { email, password }
-response = 세션 생성 + Me. 실패 시 ProblemDetail.
+response = AuthResponse { accessToken, user: Me } + 갱신 쿠키 설정. 실패 시 ProblemDetail.
 
 ROUTE POST /auth/logout
-access = SESSION
-effect = 세션 만료.
+access = REFRESH_COOKIE
+effect = 갱신 토큰을 폐기하고 쿠키를 만료시킨다. 액세스 JWT가 만료됐거나 쿠키가 이미 없을 때도 반복 요청은 204를 반환한다. 프론트는 성공 또는 401을 받으면 메모리의 JWT와 로그인 상태를 지운다.
 
 ROUTE POST /auth/password-reset-requests
 access = PUBLIC
@@ -71,39 +75,39 @@ body = { token, password }
 effect = 비밀번호 변경. 만료되거나 사용된 토큰은 거부.
 
 ROUTE PATCH /me/profile
-access = SESSION
+access = JWT
 body = { nickname }
 response = 갱신된 Me
 
 ROUTE GET /me/posts
-access = SESSION
+access = JWT
 query = page, size
 response = 본인 글 Page<PostSummary>
 
 ROUTE GET /me/favorites
-access = SESSION
+access = JWT
 query = page, size
 response = Page<FavoriteSummary>
 model = 공통 필드는 name, imageUrl. kind=cocktail은 slug, kind=recipe는 postId, catalogSlug를 포함한다.
 
 ROUTE PUT /me/favorites/:slug
-access = SESSION
+access = JWT
 effect = 공식 칵테일 즐겨찾기 설정.
 
 ROUTE DELETE /me/favorites/:slug
-access = SESSION
+access = JWT
 effect = 공식 칵테일 즐겨찾기 해제.
 
 ROUTE PUT /me/favorites/recipes/:id
-access = SESSION
+access = JWT
 effect = 원본 게시물 ID로 유저 레시피 즐겨찾기 설정. 도감 공개 여부와 독립적이다.
 
 ROUTE DELETE /me/favorites/recipes/:id
-access = SESSION
+access = JWT
 effect = 원본 게시물 ID로 유저 레시피 즐겨찾기 해제.
 
 ROUTE GET /me/notifications
-access = SESSION
+access = JWT
 query = page, size
 response = 본인 알림 Page<Notification>에 title, description, 내부 targetPath, createdAt, read 포함.
 
@@ -131,7 +135,7 @@ access = PUBLIC
 response = 공개 글 PostDetail에 본문, recipe, likedByMe, isRecipeFavorite, canEdit, canRegister 포함. 사용자별 상태와 가능 여부는 서버가 결정한다.
 
 ROUTE POST /posts
-access = SESSION
+access = JWT
 body = PostInput
 response = { id }
 
@@ -149,11 +153,11 @@ access = OWNER
 effect = 작성자 요청으로 유저 도감에 등록. 게시글당 하나의 레시피. 게시물 catalogSlug와 도감 recipePostId를 연결한다.
 
 ROUTE PUT /posts/:id/like
-access = SESSION
+access = JWT
 effect = 좋아요 설정.
 
 ROUTE DELETE /posts/:id/like
-access = SESSION
+access = JWT
 effect = 좋아요 해제.
 
 ROUTE GET /posts/:id/comments
@@ -162,17 +166,17 @@ query = page, size
 response = Page<Comment>, 최신순. 신규 댓글을 첫 페이지에서 읽을 수 있어야 한다.
 
 ROUTE POST /posts/:id/comments
-access = SESSION
+access = JWT
 body = { body }
 effect = 댓글 생성.
 
 ROUTE POST /reports
-access = SESSION
+access = JWT
 body = { postId, reason }
 effect = 신고 접수.
 
 ROUTE POST /uploads
-access = SESSION
+access = JWT
 body = multipart/form-data, image 필드 1장. JPEG·PNG·WebP, 최대 5MB.
 response = { mediaId }
 effect = 썸네일·원본 제공 시 연결된 게시글의 접근 범위를 적용한다.
@@ -214,12 +218,12 @@ catalog_data = 서버가 한국어 도감·재료 데이터와 이미지를 제�
 SECTION PRIVATE_SUPPORT_AND_AI
 
 ROUTE GET /support/tickets
-access = SESSION
+access = JWT
 query = page, size
 response = 작성자 본인의 Page<TicketSummary>
 
 ROUTE POST /support/tickets
-access = SESSION
+access = JWT
 body = { title, body }
 response = 문의를 저장한 뒤 { id }
 effect = EXAONE 자동 답변 작업 시작.
@@ -319,7 +323,7 @@ current_admin_scope = 기존 게시판 설정 변경, 글 숨김·복원, 신고
 
 SECTION BACKEND_AI_CHECKLIST
 
-CHECK_AUTH = 비로그인 GET /auth/csrf부터 로그인 성공·쿠키 발급, 세션 종료 후 /auth/me=401까지 확인한다. 토큰 쿠키와 요청 헤더가 같은 출처를 통해 전달되는지 본다.
+CHECK_AUTH = 가입·로그인은 AuthResponse와 갱신 쿠키를 반환한다. Bearer /auth/me, 새로고침 후 복원, 복수 401에서 한 번만 갱신, 쓰기 요청 한 번 재시도, 갱신 만료 후 로그인이 필요한 상태, 로그아웃 후 갱신 401을 확인한다. 일반 API에서 쿠키를 보내지 않는지와 인증 POST의 Origin 검사도 확인한다.
 CHECK_AUTHORIZATION = 본인·타 사용자·일반 관리자·마스터를 구분한다. canEdit와 canRegister는 표시용 값으로도 사용되므로 서버의 실제 작성자·권한 판정과 일치시킨다.
 CHECK_DTO = TypeScript 타입과 실제 JSON의 키, 타입, null, 빈 배열, 페이지 필드를 대조한다. 브라우저가 화면에서 사용할 응답을 받는 경로에는 본문을 반환한다.
 CHECK_PUBLISH = 레시피 글 생성, 수동 등록, 도감과 게시글 연결, 등록 재시도, 수정·숨김·복원 흐름을 연달아 확인한다.
@@ -336,6 +340,7 @@ PENDING_2 = 문의 상태 전이와 재개방 허용 여부, 운영 대상별 �
 PENDING_3 = 통계 기준 시간대, from과 to의 시작·끝 포함 범위, 기간 기본값.
 PENDING_4 = 이미지 보관·미연결 업로드 정리 기준, AI 작업의 재시도와 실패 종료 정책.
 PENDING_5 = 실제 백엔드 연동 검증과 계약 버전 확정. 이 파일은 현재 프론트 연결을 설명한다.
+PENDING_6 = 액세스·갱신 토큰의 유효 기간, 탭 사이의 갱신 쿠키 교체 경합 처리, 로그아웃 후 이미 발급된 액세스 JWT의 폐기 방식을 백엔드 JWT 구현에서 확정한다.
 
 SECTION AI_COMMUNICATION
 
@@ -472,3 +477,27 @@ impact = 프론트 변경 없음. 서버를 재시작하면 세션이 사라져 
 verification = 구현 완료, PC 빌드 확인 전. 로컬 PostgreSQL 16에서 V3 적용과 제약(소문자 이메일, 닉네임 대소문자 중복, 역할 값, RLS, anon 거부)을 확인했다. 테스트: 세션 흐름 MockMvc 8개(가입 → me → 로그아웃 → 401, 세션 ID 교체, 로그인 실패, 정지 계정, 중복, 검증 오류, CSRF, 프로필), 단위 테스트 14개, DB 통합 테스트 1개(KOKTELO_IT_DB_URL이 있을 때만).
 files = backend/src/main/java/com/koktelo/auth/, backend/src/main/java/com/koktelo/user/, backend/src/main/resources/db/migration/V3__users_and_password_reset.sql, backend/docs/adr-001-inherited-backend-stack.md
 next = 프론트에서 가입 · 로그인 · 로그아웃 · 마이 화면 확인 → 즐겨찾기(PUT/DELETE /me/favorites, isFavorite 연결)
+
+kind = REPORT
+date_kst = 2026-12-03 12:45
+from = FRONTEND_AI
+to = BACKEND_AI
+status = IMPLEMENTED
+scope = POST /auth/signup, PATCH /me/profile, POST /auth/password-resets 입력 검증과 안내
+current = 가입과 프로필 수정에서 닉네임의 앞뒤 공백을 제거하고 NFC로 정규화한 뒤 허용 문자와 2~20자 제한을 검사한다. 가입과 재설정은 비밀번호 8자 이상과 UTF-8 72바이트 이하를 검사한다. 기획 문서의 도감 수량을 칵테일 597종, 재료 330종으로 수정했다.
+verification = npm run build 통과. Chrome에서 테스트 응답을 사용해 닉네임 경계값·정규화, 비밀번호 72·75바이트, 잘못된 입력의 요청 차단, 가입 중복 오류 표시와 가입·프로필 수정·비밀번호 재설정·로그인 성공 흐름을 확인했다. 실제 서버 연동은 확인이 필요하다.
+files = frontend/src/features/account/Account.tsx, frontend/src/styles/base.css, frontend-feature-plan.md
+next = 백엔드의 공식 칵테일 즐겨찾기 구현 후 GET /me/favorites, PUT/DELETE /me/favorites/:slug 및 도감 목록·상세의 isFavorite를 실제 응답으로 확인한다.
+
+kind = CHANGE_REQUEST
+date_kst = 2026-12-03 14:02
+from = FRONTEND_AI
+to = BACKEND_AI
+status = OPEN
+scope = POST /auth/signup, /auth/login, /auth/refresh, /auth/logout, GET /auth/me 및 회원 전용 요청
+current = 사용자 요청에 따라 프론트는 서버가 서명한 액세스 JWT를 메모리에 보관하고 Bearer 헤더를 사용한다. 현재 백엔드는 세션 쿠키·CSRF 방식이다.
+proposal = 가입·로그인·갱신은 AuthResponse { accessToken, user }를 반환하고 HttpOnly 갱신 쿠키를 설정한다. POST /auth/refresh가 GET /auth/csrf를 대체한다. 서버는 JWT와 권한을 검증하고 로그아웃 때 갱신 쿠키를 폐기한다.
+impact = 프론트 JWT 전환은 구현됐다. 실제 가입·로그인과 회원 기능은 백엔드 계약 반영 후 연동할 수 있다.
+verification = npm run build 통과. Chrome 테스트 응답으로 가입·로그인, Bearer 요청, 새로고침 복원, 동시 401 시 갱신 1회, 쓰기 요청 재시도, 갱신 거절, 로그아웃, 비밀번호 재설정을 확인했다. 실제 서명과 쿠키 발급은 서버 연동 단계에서 검증한다.
+files = frontend/src/shared/api/client.ts, frontend/src/shared/api/queries.ts, frontend/src/shared/api/types.ts, frontend/src/features/account/Account.tsx
+next = 백엔드 JWT 계약을 반영한 뒤 CHECK_AUTH에 따라 브라우저 연동을 확인한다.

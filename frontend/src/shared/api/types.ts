@@ -27,6 +27,11 @@ export interface Me {
   joinedAt: string
 }
 
+export interface AuthResponse {
+  accessToken: string
+  user: Me
+}
+
 export interface TaxonomyItem {
   slug: string
   name: string

@@ -470,6 +470,9 @@ ol {
   font-size: 0.83rem;
   font-weight: 520;
 }
+.field .field-error {
+  color: var(--danger);
+}
 .field :is(input, textarea),
 .select-wrap select,
 .search-field {

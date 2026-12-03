@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { Bell, BookOpen, Heart, Laptop, LifeBuoy, Moon, Settings, Shield, Sun } from 'lucide-react'
@@ -7,8 +7,8 @@ import cover from '../../assets/reference-dry-martini.jpg'
 import { Glass } from '../../design/glass/Glass'
 import { useQuality } from '../../design/quality/QualityContext'
 import { WaterlineNav } from '../../design/waterline/WaterlineNav'
-import { api, segment, withParams } from '../../shared/api/client'
-import { invalidate, replaceSession, useResource, useSession } from '../../shared/api/queries'
+import { api, authApi, segment, withParams } from '../../shared/api/client'
+import { invalidate, replaceSession, updateSessionUser, useResource, useSession } from '../../shared/api/queries'
 import type {
   FavoriteSummary,
   Me,
@@ -29,6 +29,59 @@ const titles = {
 }
 type AuthMode = keyof typeof titles
 
+const NICKNAME_RULE = '한글 · 영문 · 숫자 · 밑줄 2~20자'
+const NICKNAME_PATTERN = /^[가-힣A-Za-z0-9_]{2,20}$/u
+const INVALID_NICKNAME = '닉네임의 글자 수와 사용할 수 있는 문자를 확인해 주세요.'
+const PASSWORD_MIN_LENGTH = 8
+const PASSWORD_MAX_BYTES = 72
+const PASSWORD_RULE = '8자 이상, UTF-8 기준 72바이트 이하'
+const SHORT_PASSWORD = '비밀번호를 8자 이상 입력해 주세요.'
+
+function normalizeNickname(value: string) {
+  return value.trim().normalize('NFC')
+}
+
+function newPasswordError(value: string) {
+  if (value.length < PASSWORD_MIN_LENGTH) return SHORT_PASSWORD
+  if (new TextEncoder().encode(value).byteLength > PASSWORD_MAX_BYTES) {
+    return '비밀번호가 UTF-8 기준 72바이트를 넘었어요.'
+  }
+  return ''
+}
+
+function NicknameField({
+  value,
+  error,
+  onChange,
+}: {
+  value?: string
+  error: string
+  onChange: (value: string) => void
+}) {
+  const id = useId()
+  return (
+    <div className="field">
+      <label htmlFor={id}>닉네임</label>
+      <input
+        id={id}
+        name="nickname"
+        autoComplete="nickname"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        aria-required="true"
+        aria-invalid={Boolean(error) || undefined}
+        aria-describedby={error ? `${id}-hint ${id}-error` : `${id}-hint`}
+      />
+      <small id={`${id}-hint`}>{NICKNAME_RULE}</small>
+      {error && (
+        <small id={`${id}-error`} className="field-error" role="alert">
+          {error}
+        </small>
+      )}
+    </div>
+  )
+}
+
 export function AuthPage({ mode }: { mode: AuthMode }) {
   return (
     <div className="k-screen k-screen--login">
@@ -46,6 +99,10 @@ function AuthForm({ mode }: { mode: AuthMode }) {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const [notice, setNotice] = useState('')
+  const [nicknameError, setNicknameError] = useState('')
+  const [passwordError, setPasswordError] = useState('')
+  const passwordId = useId()
+  const setsPassword = mode === 'signup' || mode === 'reset'
   const returnTo = internalPath(params.get('returnTo'))
   const token = params.get('token')
   const mutation = useMutation({
@@ -58,19 +115,17 @@ function AuthForm({ mode }: { mode: AuthMode }) {
       nickname: string
       password: string
     }) => {
-      await api.get('/auth/csrf')
-      if (mode === 'login') return api.post<Me>('/auth/login', { email, password })
-      if (mode === 'signup') return api.post<Me>('/auth/signup', { email, nickname, password })
+      if (mode === 'login') return authApi.login({ email, password })
+      if (mode === 'signup') return authApi.signup({ email, nickname, password })
       if (mode === 'forgot') {
-        await api.post('/auth/password-reset-requests', { email })
+        await authApi.requestPasswordReset(email)
         return null
       }
-      await api.post('/auth/password-resets', { token, password })
+      await authApi.resetPassword(token, password)
       return null
     },
     onSuccess: async (user) => {
       if (user) {
-        await api.get('/auth/csrf').catch(() => undefined)
         await replaceSession(user)
         void navigate(returnTo, { replace: true })
         return
@@ -85,12 +140,33 @@ function AuthForm({ mode }: { mode: AuthMode }) {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const form = new FormData(event.currentTarget)
+    const formElement = event.currentTarget
+    const form = new FormData(formElement)
+    const nickname = normalizeNickname(String(form.get('nickname') ?? ''))
+    const password = String(form.get('password') ?? '')
     setNotice('')
+
+    if (mode === 'signup' && !NICKNAME_PATTERN.test(nickname)) {
+      mutation.reset()
+      setNicknameError(INVALID_NICKNAME)
+      formElement.querySelector<HTMLInputElement>('[name="nickname"]')?.focus()
+      return
+    }
+
+    if (setsPassword) {
+      const error = newPasswordError(password)
+      if (error) {
+        mutation.reset()
+        setPasswordError(error)
+        formElement.querySelector<HTMLInputElement>('[name="password"]')?.focus()
+        return
+      }
+    }
+
     mutation.mutate({
       email: String(form.get('email') ?? '').trim(),
-      nickname: String(form.get('nickname') ?? '').trim(),
-      password: String(form.get('password') ?? ''),
+      nickname,
+      password,
     })
   }
 
@@ -117,29 +193,33 @@ function AuthForm({ mode }: { mode: AuthMode }) {
             </label>
           )}
           {mode === 'signup' && (
-            <label className="field">
-              닉네임
-              <input
-                name="nickname"
-                autoComplete="nickname"
-                required
-                minLength={2}
-                maxLength={24}
-              />
-            </label>
+            <NicknameField error={nicknameError} onChange={() => setNicknameError('')} />
           )}
           {mode !== 'forgot' && (
-            <label className="field">
-              비밀번호
+            <div className="field">
+              <label htmlFor={passwordId}>{mode === 'reset' ? '새 비밀번호' : '비밀번호'}</label>
               <input
+                id={passwordId}
                 name="password"
                 type="password"
                 autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                minLength={mode === 'login' ? undefined : 8}
-                maxLength={128}
+                minLength={setsPassword ? PASSWORD_MIN_LENGTH : undefined}
+                maxLength={setsPassword ? PASSWORD_MAX_BYTES : 128}
                 required
+                onChange={() => setPasswordError('')}
+                onInvalid={setsPassword ? (event) => setPasswordError(newPasswordError(event.currentTarget.value)) : undefined}
+                aria-invalid={Boolean(passwordError) || undefined}
+                aria-describedby={
+                  setsPassword ? `${passwordId}-hint${passwordError ? ` ${passwordId}-error` : ''}` : undefined
+                }
               />
-            </label>
+              {setsPassword && <small id={`${passwordId}-hint`}>{PASSWORD_RULE}</small>}
+              {passwordError && (
+                <small id={`${passwordId}-error`} className="field-error" role="alert">
+                  {passwordError}
+                </small>
+              )}
+            </div>
           )}
           <FormError error={mutation.error} />
           {notice && (
@@ -193,10 +273,10 @@ export function MyPage() {
     view === 'posts',
   )
   const logout = useMutation({
-    mutationFn: () => api.post('/auth/logout'),
-    onSuccess: async () => {
-      await replaceSession(null)
+    mutationFn: authApi.logout,
+    onSuccess: () => {
       void navigate('/', { replace: true })
+      return replaceSession(null)
     },
   })
 
@@ -475,16 +555,24 @@ export function SettingsPage({
 
 function ProfileSettings({ user }: { user: Me }) {
   const [nickname, setNickname] = useState(user.nickname)
+  const [nicknameError, setNicknameError] = useState('')
+  const normalizedNickname = normalizeNickname(nickname)
   const saved = useMutation({
-    mutationFn: () => api.patch<Me>('/me/profile', { nickname: nickname.trim() }),
-    onSuccess: replaceSession,
+    mutationFn: (nickname: string) => api.patch<Me>('/me/profile', { nickname }),
+    onSuccess: updateSessionUser,
   })
   return (
     <form
       className="paper-form"
       onSubmit={(event) => {
         event.preventDefault()
-        if (nickname.trim().length >= 2) saved.mutate()
+        if (!NICKNAME_PATTERN.test(normalizedNickname)) {
+          saved.reset()
+          setNicknameError(INVALID_NICKNAME)
+          event.currentTarget.querySelector<HTMLInputElement>('[name="nickname"]')?.focus()
+          return
+        }
+        if (normalizedNickname !== user.nickname) saved.mutate(normalizedNickname)
       }}
     >
       <h2>계정 정보</h2>
@@ -492,16 +580,14 @@ function ProfileSettings({ user }: { user: Me }) {
         이메일
         <input value={user.email} readOnly />
       </label>
-      <label className="field">
-        닉네임
-        <input
-          value={nickname}
-          onChange={(event) => setNickname(event.target.value)}
-          required
-          minLength={2}
-          maxLength={24}
-        />
-      </label>
+      <NicknameField
+        value={nickname}
+        error={nicknameError}
+        onChange={(value) => {
+          setNickname(value)
+          setNicknameError('')
+        }}
+      />
       <FormError error={saved.error} />
       {saved.isSuccess && (
         <p className="form-success" role="status">
@@ -512,7 +598,7 @@ function ProfileSettings({ user }: { user: Me }) {
         <button
           className="button button-solid"
           type="submit"
-          disabled={saved.isPending || nickname.trim() === user.nickname}
+          disabled={saved.isPending || normalizedNickname === user.nickname}
         >
           닉네임 저장
         </button>
