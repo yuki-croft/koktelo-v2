@@ -3,6 +3,7 @@ package com.koktelo.auth.web;
 import com.koktelo.common.error.ApiException;
 import com.koktelo.common.error.ErrorCode;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -16,15 +17,16 @@ import org.springframework.stereotype.Component;
 public class AuthOriginGuard {
 
     private static final Logger log = LoggerFactory.getLogger(AuthOriginGuard.class);
-    private final AuthWebProperties properties;
+    private final Set<String> allowedOrigins;
 
     public AuthOriginGuard(AuthWebProperties properties) {
-        this.properties = properties;
+        this.allowedOrigins = properties.effectiveOrigins();
+        log.info("event=auth.origin.configured count={}", allowedOrigins.size());
     }
 
     public void check(HttpServletRequest request) {
         String origin = request.getHeader(HttpHeaders.ORIGIN);
-        if (origin == null || !properties.allowedOrigins().contains(origin)) {
+        if (origin == null || !allowedOrigins.contains(origin)) {
             log.info("event=auth.origin.rejected path={} originPresent={}", request.getRequestURI(), origin != null);
             throw new ApiException(ErrorCode.ORIGIN_NOT_ALLOWED);
         }

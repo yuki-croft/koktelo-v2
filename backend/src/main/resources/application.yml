@@ -29,6 +29,8 @@ spring:
 
 server:
   port: ${PORT:8080}
+  # Vercel은 인스턴스를 줄일 때 SIGTERM 후 30초를 준다. 처리 중인 요청을 끝내고 종료한다.
+  shutdown: graceful
   servlet:
     encoding:
       charset: UTF-8
@@ -49,6 +51,8 @@ koktelo:
   auth:
     # 가입 · 로그인 · 갱신 · 로그아웃의 Origin 허용 목록(쉼표). 운영에서는 실제 사이트 주소만 넣는다.
     allowed-origins: ${KOKTELO_WEB_ORIGINS:http://127.0.0.1:3200,http://localhost:3200}
+    # Vercel 시스템 환경변수(배포 · 브랜치 · 운영 호스트). 로컬에서는 비어 있다.
+    platform-hosts: ${VERCEL_URL:},${VERCEL_BRANCH_URL:},${VERCEL_PROJECT_PRODUCTION_URL:}
     # 갱신 쿠키 Secure. 브라우저는 127.0.0.1 · localhost의 http에서도 Secure 쿠키를 허용한다.
     refresh-cookie-secure: ${KOKTELO_REFRESH_COOKIE_SECURE:true}
   password-reset:
