@@ -12,11 +12,12 @@ src/main/java/com/koktelo/
   common/
     web/       RequestTraceFilter(서블릿 필터) · ApiHandlerLogInterceptor(MVC 인터셉터) · WebMvcConfig · PageResponse · HealthController
     error/     ErrorCode · ApiException · ProblemDetails · ApiExceptionHandler(@RestControllerAdvice)
-    security/  SecurityConfig(세션 · CSRF 쿠키 · CORS) · ProblemDetailSecurityHandler(JSON 401/403) · CorsProperties
+    security/  SecurityConfig(JWT Bearer · STATELESS · CORS) · ProblemDetailSecurityHandler(JSON 401/403) · CorsProperties
     logging/   ServiceLoggingAspect(AOP: 포인트컷 + @Before/@AfterReturning/@AfterThrowing/@After)
   auth/
-    web/         AuthController(가입 · 로그인 · 로그아웃 · me · 비밀번호 재설정) · CsrfController
-    security/    AuthenticationConfig(BCrypt · 인증) · KokteloUserDetailsService · SessionAuthenticator(세션 저장 · 세션 ID 교체) · AuthenticatedUser
+    web/         AuthController(가입 · 로그인 · 갱신 · 로그아웃 · me) · PasswordResetController · AuthOriginGuard · RefreshCookies
+    security/    AuthenticationConfig(BCrypt · 인증) · UserJwtAuthenticationConverter(JWT → 사용자, 요청마다 상태 확인) · AuthBearerTokenResolver · AuthenticatedUser
+    token/       JwtConfig(HS256 인코더 · 디코더) · JwtProperties · AccessTokenIssuer
     service/     AuthService(가입) · PasswordResetService · PasswordResetMailer(로그 구현)
     bootstrap/   MasterAccountInitializer(환경변수로 최초 마스터 계정)
   user/
@@ -31,12 +32,14 @@ src/main/java/com/koktelo/
     web/         CatalogController · 요청 DTO(검증)
 src/main/resources/
   application.yml
-  db/migration/  V1__catalog_schema.sql · V2__catalog_seed.sql · V3__users_and_password_reset.sql
+  db/migration/  V1__catalog_schema.sql · V2__catalog_seed.sql · V3__users_and_password_reset.sql · V4__refresh_tokens.sql
 ```
 
-요청 흐름: 문자 인코딩 필터 → RequestTraceFilter(요청 ID) → Spring Security(CORS · CSRF · 인증) → DispatcherServlet → 인터셉터 → 컨트롤러 → 서비스(AOP 로그 · 트랜잭션) → 리포지토리 → Supabase
+요청 흐름: 문자 인코딩 필터 → RequestTraceFilter(요청 ID) → Spring Security(CORS · Bearer JWT 검증) → DispatcherServlet → 인터셉터 → 컨트롤러 → 서비스(AOP 로그 · 트랜잭션) → 리포지토리 → Supabase
 
 ## 실행
+
+**가장 쉬운 방법:** `backend/.env.example`을 `backend/.env`로 복사해 값을 채운다. 서버가 시작할 때 자동으로 읽는다(`.env`는 git에 올라가지 않음). 아래처럼 PowerShell 환경변수로 넣어도 되며, 같은 이름이면 환경변수가 우선한다.
 
 PowerShell에서 환경변수를 넣고 실행한다. 접속 정보는 Supabase 대시보드의 Connect 화면에서 직접 연결이나 세션 풀러(5432) 값을 쓴다.
 
@@ -48,13 +51,15 @@ $env:SUPABASE_DB_PASSWORD = "<비밀번호>"
 .\gradlew21.bat bootRun
 ```
 
-- 처음 실행하면 Flyway가 `koktelo` 스키마에 V1~V3을 적용한다. 이후에는 새 버전 파일만 적용한다.
+- 처음 실행하면 Flyway가 `koktelo` 스키마에 V1~V4를 적용한다. 이후에는 새 버전 파일만 적용한다.
 - 확인: `http://localhost:8080/api/v1/health` → `{"status":"ok","db":"up"}`
 - 프론트(`npm run dev`, 3200)는 `/api`를 8080으로 넘기므로 따로 CORS 설정이 필요 없다.
 - 다른 출처에서 직접 부르는 CORS 시연: `$env:KOKTELO_CORS_ALLOWED_ORIGINS = "http://localhost:3100"`
 - 최초 마스터 계정: `$env:KOKTELO_MASTER_EMAIL`, `$env:KOKTELO_MASTER_PASSWORD`(8자 이상)를 넣고 실행하면 계정이 없을 때 한 번 만든다. 닉네임은 `KOKTELO_MASTER_NICKNAME`(기본 "마스터").
 - 비밀번호 재설정 링크 확인(개발용): `$env:KOKTELO_PASSWORD_RESET_LOG_LINK = "true"`면 링크를 서버 로그에 남긴다. 토큰이 들어 있으므로 운영에서는 켜지 않는다. 실제 메일 발송은 아직 없다.
-- 로그인 세션은 서버 메모리에 있어서 서버를 재시작하면 다시 로그인해야 한다(ADR-001).
+- **JWT 서명 키(필수):** `$env:KOKTELO_JWT_SECRET`에 32바이트 이상의 임의 문자열을 넣는다. 없거나 짧으면 서버가 시작되지 않는다. 생성 예: `[Convert]::ToBase64String((1..48 | % { Get-Random -Max 256 }))`
+- 로그인은 액세스 JWT(15분) + 갱신 쿠키(14일) 방식이다(ADR-002). 서버를 재시작해도 로그인이 유지된다.
+- 갱신 쿠키는 Secure다. Chrome · Edge · Firefox는 `127.0.0.1` · `localhost`의 http에서도 받는다. 다른 브라우저나 주소로 개발해 쿠키가 저장되지 않으면 `$env:KOKTELO_REFRESH_COOKIE_SECURE = "false"`(개발에서만).
 - 서비스 AOP 로그(시작 · 반환 · 종료)를 보려면 `$env:LOGGING_LEVEL_COM_KOKTELO_COMMON_LOGGING = "debug"`. 실패 로그는 기본으로 남는다.
 
 ## 빌드 · 테스트
@@ -74,25 +79,26 @@ $env:SUPABASE_DB_PASSWORD = "<비밀번호>"
 | 경로 | 권한 | 설명 |
 |---|---|---|
 | GET /api/v1/health | 공개 | 서버 · DB 상태 |
-| GET /api/v1/auth/csrf | 공개 | XSRF-TOKEN 쿠키 발급(204) |
 | GET /api/v1/meta/filters | 공개 | 칵테일 분류 10 · 재료 분류 9 |
 | GET /api/v1/cocktails | 공개 | source · q(이름 · 재료) · category · abvMin/Max/MinExclusive/MaxExclusive · page · size |
 | GET /api/v1/cocktails/{slug} | 공개 | 상세(재료 · 계량 · 조주법 단계) |
 | GET /api/v1/ingredients | 공개 | q · category · page · size |
 | GET /api/v1/ingredients/{slug} | 공개 | 재료 상세 |
-| POST /api/v1/auth/signup | 공개 | 가입 후 바로 로그인, Me 반환 |
-| POST /api/v1/auth/login | 공개 | 로그인, Me 반환. 실패 401 INVALID_CREDENTIALS, 정지 계정 403 ACCOUNT_SUSPENDED |
-| POST /api/v1/auth/logout | 로그인 | 세션 종료(204) |
-| GET /api/v1/auth/me | 로그인 | 내 정보, 없으면 401 |
+| POST /api/v1/auth/signup | 공개 · Origin | 가입 후 바로 로그인. AuthResponse { accessToken, user } + 갱신 쿠키 |
+| POST /api/v1/auth/login | 공개 · Origin | AuthResponse + 갱신 쿠키. 실패 401 INVALID_CREDENTIALS, 정지 계정 403 ACCOUNT_SUSPENDED |
+| POST /api/v1/auth/refresh | 갱신 쿠키 · Origin | 새 AuthResponse + 쿠키 교체. 쿠키 없음 · 만료 · 폐기 · 재사용 탐지 401 SESSION_EXPIRED |
+| POST /api/v1/auth/logout | 갱신 쿠키 · Origin | 갱신 토큰 계열 폐기 + 쿠키 삭제. 쿠키가 없어도 204 |
+| GET /api/v1/auth/me | Bearer | 내 정보. 토큰 없음 · 만료 · 위조 401 |
 | PATCH /api/v1/me/profile | 로그인 | 닉네임 변경 |
 | POST /api/v1/auth/password-reset-requests | 공개 | 재설정 요청(가입 여부와 관계없이 204) |
-| POST /api/v1/auth/password-resets | 공개 | 토큰으로 비밀번호 변경(204), 만료 · 사용된 토큰은 400 |
+| POST /api/v1/auth/password-resets | 공개 | 토큰으로 비밀번호 변경(204), 만료 · 사용된 토큰은 400. 성공하면 모든 기기 로그아웃 |
 
 오류는 모두 `application/problem+json`으로 `{status, title, detail, code, errors}`를 보낸다. code 목록은 `common/error/ErrorCode.java`에 있다.
 
 ## 데이터
 
 - `V1__catalog_schema.sql` · Supabase `koktelo` 스키마의 도감 테이블. 모든 테이블에 RLS가 켜져 있다.
+- `V4__refresh_tokens.sql` · 갱신 토큰(해시만 저장, family로 회전 추적, RLS 사용).
 - `V3__users_and_password_reset.sql` · 회원(`users`)과 비밀번호 재설정 토큰(`password_reset_tokens`). 이메일 유일 · 소문자 제약, 닉네임 대소문자 무시 유일, RLS 사용.
 - `V2__catalog_seed.sql` · 칵테일 597, 재료 330, 재료 분류 9, 칵테일 분류 10, 재료 연결 2,382행. 정리 기준은 `tools/seedconv/curation.py`에 있다. 변환기로 생성한 파일이라 직접 수정하지 않는다.
 

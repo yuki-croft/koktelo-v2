@@ -1,16 +1,19 @@
 package com.koktelo.auth.web;
 
 import com.koktelo.auth.dto.AuthRequests;
+import com.koktelo.auth.dto.AuthResponse;
 import com.koktelo.auth.security.AuthenticatedUser;
-import com.koktelo.auth.security.SessionAuthenticator;
 import com.koktelo.auth.service.AuthService;
-import com.koktelo.auth.service.PasswordResetService;
-import com.koktelo.user.domain.User;
+import com.koktelo.auth.service.AuthTokenService;
+import com.koktelo.auth.service.AuthTokenService.IssuedTokens;
+import com.koktelo.auth.service.LoginService;
+import com.koktelo.common.error.ApiException;
 import com.koktelo.user.dto.MeResponse;
 import com.koktelo.user.service.ProfileService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,45 +22,66 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** 계약 SECTION AUTH_ACCOUNT_NOTIFICATIONS의 인증 경로. GET /auth/csrf는 CsrfController에 있다. */
+/**
+ * 계약 AUTH_ACCOUNT_NOTIFICATIONS(JWT, ADR-002).
+ * 비밀번호 재설정은 PasswordResetController에 있다.
+ * 가입 · 로그인 · 갱신은 AuthResponse + 갱신 쿠키 + no-store. 쿠키를 쓰는 네 요청은 먼저 Origin을 검사한다.
+ */
 @RestController
 @RequestMapping("/api/v1/auth")
 public class AuthController {
 
     private final AuthService authService;
-    private final PasswordResetService passwordResetService;
+    private final LoginService loginService;
+    private final AuthTokenService authTokenService;
     private final ProfileService profileService;
-    private final SessionAuthenticator sessionAuthenticator;
+    private final AuthWeb web;
 
     public AuthController(
             AuthService authService,
-            PasswordResetService passwordResetService,
+            LoginService loginService,
+            AuthTokenService authTokenService,
             ProfileService profileService,
-            SessionAuthenticator sessionAuthenticator) {
+            AuthWeb web) {
         this.authService = authService;
-        this.passwordResetService = passwordResetService;
+        this.loginService = loginService;
+        this.authTokenService = authTokenService;
         this.profileService = profileService;
-        this.sessionAuthenticator = sessionAuthenticator;
+        this.web = web;
     }
 
     @PostMapping("/signup")
-    public MeResponse signup(
-            @Valid @RequestBody AuthRequests.Signup body, HttpServletRequest request, HttpServletResponse response) {
-        User user = authService.signup(body.email(), body.nickname(), body.password());
-        sessionAuthenticator.loginAs(user, request, response);
-        return MeResponse.from(user);
+    public ResponseEntity<AuthResponse> signup(@Valid @RequestBody AuthRequests.Signup body,
+            HttpServletRequest request, HttpServletResponse response) {
+        web.origins().check(request);
+        var user = authService.signup(body.email(), body.nickname(), body.password());
+        return respond(authTokenService.signIn(user), response);
     }
 
     @PostMapping("/login")
-    public MeResponse login(
-            @Valid @RequestBody AuthRequests.Login body, HttpServletRequest request, HttpServletResponse response) {
-        AuthenticatedUser user = sessionAuthenticator.login(body.email(), body.password(), request, response);
-        return profileService.me(user.getId());
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody AuthRequests.Login body,
+            HttpServletRequest request, HttpServletResponse response) {
+        web.origins().check(request);
+        var user = loginService.authenticate(body.email(), body.password());
+        return respond(authTokenService.signIn(user), response);
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<AuthResponse> refresh(HttpServletRequest request, HttpServletResponse response) {
+        web.origins().check(request);
+        try {
+            return respond(authTokenService.refresh(web.cookies().read(request)), response);
+        } catch (ApiException exception) {
+            web.cookies().clear(response);
+            throw exception;
+        }
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<Void> logout(HttpServletRequest request) {
-        sessionAuthenticator.logout(request);
+    public ResponseEntity<Void> logout(HttpServletRequest request, HttpServletResponse response) {
+        web.origins().check(request);
+        authTokenService.logout(web.cookies().read(request));
+        web.cookies().clear(response);
         return ResponseEntity.noContent().build();
     }
 
@@ -66,15 +90,10 @@ public class AuthController {
         return profileService.me(user.getId());
     }
 
-    @PostMapping("/password-reset-requests")
-    public ResponseEntity<Void> requestPasswordReset(@Valid @RequestBody AuthRequests.PasswordResetRequest body) {
-        passwordResetService.request(body.email());
-        return ResponseEntity.noContent().build();
-    }
-
-    @PostMapping("/password-resets")
-    public ResponseEntity<Void> resetPassword(@Valid @RequestBody AuthRequests.PasswordReset body) {
-        passwordResetService.reset(body.token(), body.password());
-        return ResponseEntity.noContent().build();
+    private ResponseEntity<AuthResponse> respond(IssuedTokens tokens, HttpServletResponse response) {
+        web.cookies().write(response, tokens.refreshToken());
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(new AuthResponse(tokens.accessToken(), MeResponse.from(tokens.user())));
     }
 }

@@ -1,68 +1,70 @@
 package com.koktelo.auth.web;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.koktelo.common.security.SecurityConfig;
-import jakarta.servlet.http.Cookie;
+import com.koktelo.auth.token.AccessTokenIssuer;
+import com.koktelo.support.WebSecurityTestSupport;
+import com.koktelo.user.domain.User;
+import com.koktelo.user.domain.UserRole;
+import com.koktelo.user.domain.UserStatus;
+import com.koktelo.user.dto.MeResponse;
+import com.koktelo.user.repository.UserRepository;
+import com.koktelo.user.service.ProfileService;
+import com.koktelo.user.web.MeController;
+import java.time.Instant;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwsHeader;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** 보안 경계: CSRF 쿠키 발급, 토큰 없는 쓰기 거부, 비로그인 401, 기본 CORS 차단. 모두 JSON이어야 한다. */
-@WebMvcTest(CsrfController.class)
-@Import(SecurityConfig.class)
+/**
+ * JWT 보안 경계(ADR-002). 토큰 없음 · 위조 · 만료 · 다른 발급자 · 정지 계정은 모두 401 JSON,
+ * 유효한 토큰만 통과하며, 서버 세션 쿠키를 만들지 않고, 기본 CORS는 막힌다.
+ */
+@WebMvcTest(MeController.class)
+@WebSecurityTestSupport
 class SecurityWebTest {
 
-    private static final String CSRF_COOKIE = "XSRF-TOKEN";
+    private static final String PROFILE_JSON = """
+            {"nickname":"바텐더"}""";
 
     @Autowired
     private MockMvc mockMvc;
 
-    @Test
-    void csrfEndpointIssuesCookieReadableByScript() throws Exception {
-        mockMvc.perform(get("/api/v1/auth/csrf"))
-                .andExpect(status().isNoContent())
-                .andExpect(cookie().exists(CSRF_COOKIE))
-                .andExpect(cookie().httpOnly(CSRF_COOKIE, false));
-    }
+    @Autowired
+    private AccessTokenIssuer accessTokenIssuer;
+
+    @Autowired
+    private JwtEncoder jwtEncoder;
+
+    @MockitoBean
+    private UserRepository userRepository;
+
+    @MockitoBean
+    private ProfileService profileService;
 
     @Test
-    void writeWithoutCsrfTokenIsRejectedAsJson() throws Exception {
-        mockMvc.perform(post("/api/v1/posts").contentType(MediaType.APPLICATION_JSON).content("{}"))
-                .andExpect(status().isForbidden())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.code").value("CSRF_INVALID"));
-    }
-
-    @Test
-    void cookieValueCopiedToHeaderPassesCsrfThenRequiresLogin() throws Exception {
-        Cookie token = mockMvc.perform(get("/api/v1/auth/csrf")).andReturn().getResponse().getCookie(CSRF_COOKIE);
-        assertThat(token).isNotNull();
-
-        // 프론트 client.ts와 같은 방식: 쿠키 원문을 그대로 X-XSRF-TOKEN에 넣는다.
-        mockMvc.perform(post("/api/v1/posts")
-                        .cookie(token)
-                        .header("X-XSRF-TOKEN", token.getValue())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{}"))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
-    }
-
-    @Test
-    void protectedReadIs401JsonNotRedirect() throws Exception {
+    void protectedReadWithoutTokenIs401JsonNotRedirect() throws Exception {
         mockMvc.perform(get("/api/v1/me/posts"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(header().doesNotExist(HttpHeaders.LOCATION))
@@ -71,10 +73,86 @@ class SecurityWebTest {
     }
 
     @Test
+    void writeWithoutTokenIs401NotCsrfError() throws Exception {
+        mockMvc.perform(post("/api/v1/posts").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+    }
+
+    @Test
+    void validTokenPassesAndCreatesNoSession() throws Exception {
+        givenUser(UserStatus.ACTIVE);
+        given(profileService.changeNickname(anyLong(), anyString()))
+                .willReturn(new MeResponse("7", "바텐더", "a@b.com", "member", "2026-12-04T00:00:00Z"));
+
+        mockMvc.perform(patch("/api/v1/me/profile").header(HttpHeaders.AUTHORIZATION, bearer(accessTokenIssuer.issue(7L)))
+                        .contentType(MediaType.APPLICATION_JSON).content(PROFILE_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nickname").value("바텐더"))
+                .andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE));
+    }
+
+    @Test
+    void tamperedTokenIs401() throws Exception {
+        givenUser(UserStatus.ACTIVE);
+        String token = accessTokenIssuer.issue(7L);
+        String tampered = token.substring(0, token.length() - 2) + (token.endsWith("AA") ? "BB" : "AA");
+
+        expect401(tampered);
+        expect401("not-a-jwt");
+    }
+
+    @Test
+    void expiredTokenIs401() throws Exception {
+        givenUser(UserStatus.ACTIVE);
+        Instant past = Instant.now().minusSeconds(3600);
+        expect401(encode("koktelo", past, past.plusSeconds(60)));
+    }
+
+    @Test
+    void tokenFromOtherIssuerIs401() throws Exception {
+        givenUser(UserStatus.ACTIVE);
+        Instant now = Instant.now();
+        expect401(encode("someone-else", now, now.plusSeconds(600)));
+    }
+
+    @Test
+    void suspendedUserTokenIs401SoRefreshIsTried() throws Exception {
+        givenUser(UserStatus.BANNED);
+        expect401(accessTokenIssuer.issue(7L));
+    }
+
+    @Test
     void crossOriginIsNotAllowedByDefault() throws Exception {
         mockMvc.perform(options("/api/v1/cocktails")
                         .header(HttpHeaders.ORIGIN, "http://localhost:3100")
                         .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET"))
                 .andExpect(header().doesNotExist(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN));
+    }
+
+    private void expect401(String token) throws Exception {
+        mockMvc.perform(patch("/api/v1/me/profile").header(HttpHeaders.AUTHORIZATION, bearer(token))
+                        .contentType(MediaType.APPLICATION_JSON).content(PROFILE_JSON))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+    }
+
+    private void givenUser(UserStatus status) {
+        User user = User.register("a@b.com", "{bcrypt}x", "칵테일러", UserRole.MEMBER, Instant.now());
+        ReflectionTestUtils.setField(user, "id", 7L);
+        ReflectionTestUtils.setField(user, "status", status);
+        given(userRepository.findById(7L)).willReturn(Optional.of(user));
+    }
+
+    private String encode(String issuer, Instant issuedAt, Instant expiresAt) {
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .issuer(issuer).subject("7").issuedAt(issuedAt).expiresAt(expiresAt).build();
+        return jwtEncoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
+                .getTokenValue();
+    }
+
+    private static String bearer(String token) {
+        return "Bearer " + token;
     }
 }

@@ -12,7 +12,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 /**
- * 세션에 저장되는 로그인 사용자. 비밀번호 해시는 인증 직후 지운다(eraseCredentials).
+ * 인증된 사용자(로그인 확인 · JWT 요청마다 생성). 비밀번호 해시는 인증 직후 지운다(eraseCredentials).
  * 닉네임처럼 바뀌는 값은 넣지 않고, 필요할 때 id로 DB에서 다시 읽는다.
  */
 public class AuthenticatedUser implements UserDetails, CredentialsContainer, Serializable {

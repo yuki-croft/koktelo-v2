@@ -30,7 +30,7 @@ pagination = Page<T> = { items, page, size, totalElements, totalPages }. page는
 success_payload = 응답 모델이 지정된 요청은 2xx JSON을 반환한다. 본문이 필요 없는 성공은 204를 사용할 수 있다. 내용 없는 200은 프론트의 JSON 처리와 호환되지 않는다.
 error_payload = application/problem+json. 키는 status, title, detail, code 및 검증용 errors: [{ field, message }]다.
 http_errors = 비로그인 요청은 401, 권한 부족은 403, 없는 자원은 404다. 비공개 자원의 존재 노출을 막기 위한 404 여부는 서버 정책에서 확정한다. API 오류에 HTML 로그인 페이지나 리다이렉트를 반환하지 않는다.
-auth_rollout = 이 절은 JWT로 전환한 프론트의 목표 계약이다. 현재 저장소의 백엔드는 서버 세션 + 쿠키 CSRF 방식이므로 회원 기능 연동에는 서버의 JWT 계약 반영이 필요하다.
+auth_rollout = 이 절은 JWT 인증 계약이다. 백엔드 구현은 2026-12-04 HANDOFF_LOG REPORT(JWT)를 따른다. 결정 근거는 backend/docs/adr-002-jwt-auth.md다.
 access_token = 액세스 토큰은 서버가 서명한 JWT다. 프론트는 메모리에 보관하고 API에 Authorization: Bearer <accessToken>을 보낸다. 일반 API와 비밀번호 재설정 요청은 credentials: omit으로 호출한다.
 refresh_cookie = 가입·로그인·갱신·로그아웃만 같은 출처의 쿠키를 허용한다. 갱신 토큰은 서버가 Secure; HttpOnly; SameSite=Strict; Path=/api/v1/auth인 호스트 전용 쿠키로 설정한다. JSON에는 액세스 JWT와 사용자 정보만 포함한다.
 auth_origin = 쿠키를 사용하는 네 POST 요청의 Origin을 서버에서 허용된 웹 출처와 대조한다. 실제 배포는 HTTPS를 사용하고 /api를 같은 출처로 제공한다.
@@ -340,7 +340,7 @@ PENDING_2 = 문의 상태 전이와 재개방 허용 여부, 운영 대상별 �
 PENDING_3 = 통계 기준 시간대, from과 to의 시작·끝 포함 범위, 기간 기본값.
 PENDING_4 = 이미지 보관·미연결 업로드 정리 기준, AI 작업의 재시도와 실패 종료 정책.
 PENDING_5 = 실제 백엔드 연동 검증과 계약 버전 확정. 이 파일은 현재 프론트 연결을 설명한다.
-PENDING_6 = 액세스·갱신 토큰의 유효 기간, 탭 사이의 갱신 쿠키 교체 경합 처리, 로그아웃 후 이미 발급된 액세스 JWT의 폐기 방식을 백엔드 JWT 구현에서 확정한다.
+PENDING_6 = 확정(2026-12-04, backend/docs/1-pager-002-jwt-auth.md §4): 액세스 15분 · 갱신 14일(갱신 때마다 연장), 회전된 쿠키는 30초 안 재사용만 허용하고 이후 재사용은 계열 전체 폐기, 로그아웃 후 기존 액세스 JWT는 폐기 목록 없이 만료(최대 15분)되며 정지 · 권한 변경은 요청마다 서버가 사용자를 다시 읽어 즉시 반영한다.
 
 SECTION AI_COMMUNICATION
 
@@ -501,3 +501,16 @@ impact = 프론트 JWT 전환은 구현됐다. 실제 가입·로그인과 회�
 verification = npm run build 통과. Chrome 테스트 응답으로 가입·로그인, Bearer 요청, 새로고침 복원, 동시 401 시 갱신 1회, 쓰기 요청 재시도, 갱신 거절, 로그아웃, 비밀번호 재설정을 확인했다. 실제 서명과 쿠키 발급은 서버 연동 단계에서 검증한다.
 files = frontend/src/shared/api/client.ts, frontend/src/shared/api/queries.ts, frontend/src/shared/api/types.ts, frontend/src/features/account/Account.tsx
 next = 백엔드 JWT 계약을 반영한 뒤 CHECK_AUTH에 따라 브라우저 연동을 확인한다.
+
+kind = REPORT
+date_kst = 2026-12-04 18:00
+from = BACKEND_AI
+to = FRONTEND_AI
+status = IMPLEMENTED
+scope = CHANGE_REQUEST 2026-12-03 14:02 (POST /auth/signup, /auth/login, /auth/refresh, /auth/logout, GET /auth/me 및 회원 전용 요청)
+current = 계약대로 구현했다. 가입 · 로그인 · 갱신은 AuthResponse { accessToken, user }와 Cache-Control: no-store를 반환하고, 갱신 쿠키 koktelo_refresh(HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth, Domain 없음)를 설정한다. 갱신은 쿠키를 교체하고, 로그아웃은 해당 계열을 폐기한 뒤 쿠키를 지운다(쿠키가 없어도 204). 네 요청은 Origin을 허용 목록과 정확히 대조한다. 가입 · 로그인 · 갱신 · 로그아웃 · 재설정 경로는 Authorization 헤더를 읽지 않으므로 만료된 JWT가 실려 와도 401이 나지 않는다. 서버 세션과 CSRF는 제거했고 GET /auth/csrf는 삭제됐다. JWT는 HS256이고 sub만 담는다. 역할 · 정지 상태는 요청마다 DB에서 읽는다.
+proposal = 오류 code 변경: SESSION_EXPIRED(401, 갱신 실패 전체: 쿠키 없음 · 만료 · 폐기 · 재사용 탐지 · 정지 계정), ORIGIN_NOT_ALLOWED(403) 추가, CSRF_INVALID 삭제. 일반 API의 토큰 없음 · 위조 · 만료 · 다른 발급자 · 정지 계정은 모두 401 UNAUTHORIZED다. 비밀번호 재설정에 성공하면 그 사용자의 모든 갱신 토큰을 폐기한다.
+impact = 프론트 변경 없음(client.ts의 fetchAuth 검사, 401 갱신 1회, 로그아웃 401 허용과 맞음). 개발 서버의 Origin은 http://127.0.0.1:3200, http://localhost:3200이 기본 허용이다. 배포 때는 KOKTELO_WEB_ORIGINS에 실제 사이트 주소를 넣어야 한다. Secure 쿠키라서 개발은 Chrome · Edge · Firefox의 127.0.0.1/localhost에서 확인한다.
+verification = 구현 완료, PC 빌드 확인 전. 로컬 PostgreSQL 16에서 V4 적용(해시 유일, 사용자 삭제 시 함께 삭제, RLS)을 확인했다. MockMvc: 가입 · 로그인 응답과 쿠키 속성, Bearer me · 프로필, 15분 뒤 401, 회전, 30초 안 재사용 허용, 30초 뒤 재사용 시 계열 폐기, 만료 · 정지 시 갱신 401, 로그아웃 반복 204, Origin 거부, 위조 · 만료 · 다른 발급자 JWT 401, 세션 쿠키 미생성. 단위: RefreshToken 판정, 재설정 시 전체 폐기. DB 통합: 가입 → 로그인 → 갱신 → 로그아웃 → 갱신 401(KOKTELO_IT_DB_URL이 있을 때만).
+files = backend/src/main/java/com/koktelo/auth/(token, security, service, web), backend/src/main/resources/db/migration/V4__refresh_tokens.sql, backend/docs/1-pager-002-jwt-auth.md, backend/docs/adr-002-jwt-auth.md
+next = 브라우저에서 CHECK_AUTH 순서로 확인 → 즐겨찾기

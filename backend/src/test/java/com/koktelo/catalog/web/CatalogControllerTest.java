@@ -20,22 +20,22 @@ import com.koktelo.catalog.service.CocktailSearchCondition;
 import com.koktelo.catalog.service.IngredientQueryService;
 import com.koktelo.common.error.ApiException;
 import com.koktelo.common.error.ErrorCode;
-import com.koktelo.common.security.SecurityConfig;
 import com.koktelo.common.web.PageResponse;
+import com.koktelo.support.WebSecurityTestSupport;
+import com.koktelo.user.repository.UserRepository;
 import java.math.BigDecimal;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** 도감 API의 HTTP 계약: 응답 모양, 입력 검증, 오류 형식. 서비스는 대역으로 바꾼다. */
 @WebMvcTest(CatalogController.class)
-@Import(SecurityConfig.class)
+@WebSecurityTestSupport
 class CatalogControllerTest {
 
     private static final CocktailSummary MOJITO = new CocktailSummary(
@@ -53,6 +53,9 @@ class CatalogControllerTest {
 
     @MockitoBean
     private IngredientQueryService ingredientService;
+
+    @MockitoBean
+    private UserRepository userRepository;
 
     @Test
     void listsCocktailsInContractShapeWithoutLogin() throws Exception {

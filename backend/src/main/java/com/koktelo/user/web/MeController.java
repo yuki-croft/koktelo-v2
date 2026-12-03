@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** 본인 계정 API(SESSION). 즐겨찾기 · 내 글 · 알림은 각 기능에서 추가한다. */
+/** 본인 계정 API(JWT). 즐겨찾기 · 내 글 · 알림은 각 기능에서 추가한다. */
 @RestController
 @RequestMapping("/api/v1/me")
 public class MeController {

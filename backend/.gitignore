@@ -7,6 +7,7 @@ out/
 # 접속 정보 · 비밀값
 .env
 .env.*
+!.env.example
 application-local.yml
 src/main/resources/application-local.yml
 # 파이썬 캐시

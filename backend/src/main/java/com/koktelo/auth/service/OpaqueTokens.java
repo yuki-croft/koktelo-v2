@@ -7,13 +7,13 @@ import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.HexFormat;
 
-/** 재설정 토큰 원문 생성(256비트 난수, URL 안전 Base64)과 저장용 SHA-256 해시. */
-final class ResetTokens {
+/** 불투명 토큰(재설정 · 갱신) 원문 생성(256비트 난수, URL 안전 Base64)과 저장용 SHA-256 해시. */
+final class OpaqueTokens {
 
     private static final int TOKEN_BYTES = 32;
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    private ResetTokens() {
+    private OpaqueTokens() {
     }
 
     static String generate() {

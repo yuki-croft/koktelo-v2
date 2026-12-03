@@ -2,6 +2,9 @@
 spring:
   application:
     name: koktelo-api
+  config:
+    # 로컬 개발: backend/.env(git 제외)가 있으면 읽는다. 실제 환경변수가 항상 우선한다(배포 환경에는 이 파일이 없다).
+    import: optional:file:.env[.properties]
   datasource:
     url: ${SUPABASE_DB_URL}
     username: ${SUPABASE_DB_USER}
@@ -30,19 +33,24 @@ server:
     encoding:
       charset: UTF-8
       force: true
-    session:
-      # 로그인 세션은 서버 메모리에 둔다(ADR-001). 30분 동안 요청이 없으면 만료된다.
-      timeout: ${SESSION_TIMEOUT:30m}
-      cookie:
-        http-only: true
-        same-site: lax
-        # HTTPS로 배포하면 true로 바꾼다.
-        secure: ${SESSION_COOKIE_SECURE:false}
   error:
     include-stacktrace: never
     include-message: never
 
 koktelo:
+  jwt:
+    # 액세스 JWT 서명 키(HS256, 32바이트 이상). 없거나 짧으면 서버가 시작되지 않는다(ADR-002).
+    secret: ${KOKTELO_JWT_SECRET:}
+    issuer: koktelo
+    access-ttl: ${KOKTELO_JWT_ACCESS_TTL:15m}
+    refresh-ttl: ${KOKTELO_JWT_REFRESH_TTL:14d}
+    # 다른 탭이 방금 같은 쿠키로 갱신했을 때 탈취로 보지 않는 시간
+    refresh-reuse-grace: 30s
+  auth:
+    # 가입 · 로그인 · 갱신 · 로그아웃의 Origin 허용 목록(쉼표). 운영에서는 실제 사이트 주소만 넣는다.
+    allowed-origins: ${KOKTELO_WEB_ORIGINS:http://127.0.0.1:3200,http://localhost:3200}
+    # 갱신 쿠키 Secure. 브라우저는 127.0.0.1 · localhost의 http에서도 Secure 쿠키를 허용한다.
+    refresh-cookie-secure: ${KOKTELO_REFRESH_COOKIE_SECURE:true}
   password-reset:
     token-ttl: 30m
     link-base-url: ${KOKTELO_WEB_BASE_URL:http://127.0.0.1:3200}

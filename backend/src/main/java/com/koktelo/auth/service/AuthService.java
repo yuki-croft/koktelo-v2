@@ -12,7 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 회원 가입. 로그인 · 세션 처리는 auth.security.SessionAuthenticator가 맡는다. */
+/** 회원 가입. 로그인은 LoginService, 토큰 발급은 AuthTokenService가 맡는다. */
 @Service
 @Transactional
 public class AuthService {

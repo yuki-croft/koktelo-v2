@@ -14,11 +14,11 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.access.AccessDeniedHandler;
-import org.springframework.security.web.csrf.CsrfException;
 
 /**
  * 보안 필터 단계의 401 · 403을 MVC 오류와 같은 ProblemDetail JSON으로 쓴다.
  * API에는 로그인 페이지 HTML이나 리다이렉트를 보내지 않는다(계약 http_errors).
+ * 토큰이 없거나 · 서명이 틀리거나 · 만료된 경우 모두 401 UNAUTHORIZED다. 프론트는 401을 받으면 한 번 갱신한다.
  */
 public class ProblemDetailSecurityHandler implements AuthenticationEntryPoint, AccessDeniedHandler {
 
@@ -38,8 +38,7 @@ public class ProblemDetailSecurityHandler implements AuthenticationEntryPoint, A
     @Override
     public void handle(HttpServletRequest request, HttpServletResponse response, AccessDeniedException exception)
             throws IOException {
-        ErrorCode code = exception instanceof CsrfException ? ErrorCode.CSRF_INVALID : ErrorCode.FORBIDDEN;
-        write(response, code);
+        write(response, ErrorCode.FORBIDDEN);
     }
 
     private void write(HttpServletResponse response, ErrorCode code) throws IOException {
