@@ -102,4 +102,15 @@ class FavoriteControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0].field").value("size"));
     }
+
+    @Test
+    void recipeFavoriteEndpointsReturn204() throws Exception {
+        mockMvc.perform(put("/api/v1/me/favorites/recipes/42").header(HttpHeaders.AUTHORIZATION, bearer))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/v1/me/favorites/recipes/42").header(HttpHeaders.AUTHORIZATION, bearer))
+                .andExpect(status().isNoContent());
+
+        verify(favoriteService).addRecipe(7L, 42L);
+        verify(favoriteService).removeRecipe(7L, 42L);
+    }
 }

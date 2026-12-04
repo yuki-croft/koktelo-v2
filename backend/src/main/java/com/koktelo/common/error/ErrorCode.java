@@ -24,6 +24,7 @@ public enum ErrorCode {
     MEDIA_INVALID(HttpStatus.BAD_REQUEST, "사용할 수 없는 이미지예요. 다시 올려 주세요."),
     CATALOG_NOT_ELIGIBLE(HttpStatus.BAD_REQUEST, "레시피가 있는 레시피 게시판 글만 도감에 등록할 수 있어요."),
     CATALOG_ALREADY_REGISTERED(HttpStatus.CONFLICT, "이미 도감에 등록된 레시피예요."),
+    NOT_RECIPE_POST(HttpStatus.BAD_REQUEST, "레시피가 있는 글만 즐겨찾기할 수 있어요."),
     METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "지원하지 않는 요청 방식이에요."),
     UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "지원하지 않는 요청 형식이에요."),
     SESSION_EXPIRED(HttpStatus.UNAUTHORIZED, "로그인이 만료됐어요. 다시 로그인해 주세요."),

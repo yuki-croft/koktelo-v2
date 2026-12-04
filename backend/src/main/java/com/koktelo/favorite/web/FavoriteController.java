@@ -47,6 +47,19 @@ public class FavoriteController {
         return ResponseEntity.noContent().build();
     }
 
+    @PutMapping("/recipes/{postId}")
+    public ResponseEntity<Void> addRecipe(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable Long postId) {
+        favoriteService.addRecipe(user.getId(), postId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/recipes/{postId}")
+    public ResponseEntity<Void> removeRecipe(
+            @AuthenticationPrincipal AuthenticatedUser user, @PathVariable Long postId) {
+        favoriteService.removeRecipe(user.getId(), postId);
+        return ResponseEntity.noContent().build();
+    }
+
     /** page · size 쿼리(도감 목록과 같은 기본값 · 상한). */
     public record PageQuery(
             @Min(value = 0, message = "page는 0 이상이어야 해요.")

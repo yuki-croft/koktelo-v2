@@ -27,7 +27,7 @@ src/main/java/com/koktelo/
   community/
     domain/      Board · Post · PostRecipe(+RecipeLine, ElementCollection) · BoardKey
     service/     PostQueryService · PostCommandService · PostInputResolver · CommunityCatalogService(도감 등록 · 요약 동기화)
-    web/         PostController (/boards, /posts, /me/posts)
+    web/         PostController (/boards, /posts, /me/posts) · ReactionController (댓글 · 좋아요)
   favorite/
     repository/  FavoriteStore(SQL: ON CONFLICT 멱등 추가, UNION 목록)
     service/     FavoriteService · web/ FavoriteController (/api/v1/me/favorites)
@@ -100,6 +100,10 @@ $env:SUPABASE_DB_PASSWORD = "<비밀번호>"
 | PATCH · DELETE /api/v1/posts/{id} | 작성자 | 수정(200 { id}, 게시판 변경 불가) · 소프트 삭제(204) |
 | PUT /api/v1/posts/{id}/catalog | 작성자 | 유저 레시피 도감 등록(204, 중복 409) |
 | GET /api/v1/me/posts | Bearer | 내 글 목록 |
+| GET /api/v1/posts/{id}/comments | 공개 | 댓글 목록(최신순) |
+| POST /api/v1/posts/{id}/comments | Bearer | 댓글 작성(201 { id }), 다른 사람 글이면 글쓴이에게 알림 |
+| PUT · DELETE /api/v1/posts/{id}/like | Bearer | 좋아요 설정 · 해제(멱등, 204, 개수는 SQL로 원자적 증감) |
+| PUT · DELETE /api/v1/me/favorites/recipes/{postId} | Bearer | 유저 레시피 즐겨찾기(멱등, 204). 레시피 없는 글 400 |
 | POST /api/v1/auth/signup | 공개 · Origin | 가입 후 바로 로그인. AuthResponse { accessToken, user } + 갱신 쿠키 |
 | POST /api/v1/auth/login | 공개 · Origin | AuthResponse + 갱신 쿠키. 실패 401 INVALID_CREDENTIALS, 정지 계정 403 ACCOUNT_SUSPENDED |
 | POST /api/v1/auth/refresh | 갱신 쿠키 · Origin | 새 AuthResponse + 쿠키 교체. 쿠키 없음 · 만료 · 폐기 · 재사용 탐지 401 SESSION_EXPIRED |

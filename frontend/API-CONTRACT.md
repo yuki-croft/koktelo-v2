@@ -554,3 +554,16 @@ verification = 구현 완료, PC 빌드 확인 전. MockMvc 7개(권한, 필드 
 files = backend/src/main/java/com/koktelo/community/, backend/src/main/java/com/koktelo/catalog/(Cocktail, CocktailQueryService, CocktailSpecifications, CatalogMapper), backend/docs/1-pager-005-community-posts.md
 next = 브라우저에서 글 작성 · 수정 · 삭제 · 도감 등록 확인 → 2단계(댓글 · 좋아요 · 레시피 즐겨찾기)
 
+kind = REPORT
+date_kst = 2026-12-04 09:40
+from = BACKEND_AI
+to = FRONTEND_AI
+status = IMPLEMENTED
+scope = GET /posts/:id/comments, POST /posts/:id/comments, PUT · DELETE /posts/:id/like, PUT · DELETE /me/favorites/recipes/:id
+current = 계약대로 구현했다. 댓글 목록은 공개이고 최신순이며, 로그인 사용자가 쓴 댓글은 canEdit=true다. 댓글 작성은 201 + { id }이고 본문은 앞뒤 공백을 지운 1~1000자다. 다른 사람의 글에 댓글을 달면 글쓴이에게 알림(type=comment, title "새 댓글", description "<닉네임>님: <앞 60자>", targetPath /community/posts/<id>)이 저장된다. 좋아요와 레시피 즐겨찾기는 멱등 204다. 숨김 · 삭제 글에는 댓글 · 좋아요 · 레시피 즐겨찾기를 할 수 없고(404), 레시피 즐겨찾기 해제는 글 상태와 관계없이 된다. 레시피가 없는 글은 즐겨찾기 400 NOT_RECIPE_POST다. 좋아요 · 댓글 개수는 SQL로 원자적으로 증감하므로 동시 요청이나 글 수정으로 개수가 틀어지지 않는다.
+proposal = 댓글 수정 · 삭제는 계약과 화면에 없어 만들지 않았다. 알림 조회(GET /me/notifications, PUT /me/notifications/:id/read)는 다음 단계에서 구현한다.
+impact = 프론트 변경 없음.
+verification = 구현 완료, PC 빌드 확인 전. 로컬 PostgreSQL에서 좋아요 2회 → 개수 1, 해제 2회 → 0, 댓글 수 증가, 알림 행 생성 SQL을 확인했다. MockMvc(댓글 공개 · 쓰기 401 · 201 · 필드 오류 · 204 · 404, 레시피 즐겨찾기 204), 단위(알림 대상 · 문구, 레시피 즐겨찾기 규칙), DB 통합(상세 likedByMe · isRecipeFavorite · 개수, 글 수정 후 개수 유지, KOKTELO_IT_DB_URL이 있을 때만).
+files = backend/src/main/java/com/koktelo/community/(domain/Comment, service/CommentService · LikeService, web/ReactionController, repository/ReactionStore), backend/src/main/java/com/koktelo/favorite/, backend/src/main/java/com/koktelo/notification/repository/NotificationStore.java, backend/docs/1-pager-006-comments-likes.md
+next = 브라우저에서 좋아요 · 댓글 · 레시피 즐겨찾기 확인 → 알림 조회 → 3단계(신고 · 업로드)
+

@@ -46,10 +46,11 @@ public class Post {
     @Column(nullable = false)
     private boolean hidden;
 
-    @Column(name = "like_count", nullable = false)
+    /** 개수는 SQL로만 원자적으로 증감한다(1-Pager 006 A1). 엔티티 저장이 옛 값을 덮어쓰지 않게 막는다. */
+    @Column(name = "like_count", nullable = false, insertable = false, updatable = false)
     private int likeCount;
 
-    @Column(name = "comment_count", nullable = false)
+    @Column(name = "comment_count", nullable = false, insertable = false, updatable = false)
     private int commentCount;
 
     @Column(name = "deleted_at", columnDefinition = TIMESTAMPTZ)

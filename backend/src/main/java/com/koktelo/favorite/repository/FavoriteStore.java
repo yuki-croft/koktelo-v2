@@ -62,6 +62,17 @@ public class FavoriteStore {
                 params(userId).addValue("cocktailId", cocktailId));
     }
 
+    /** 유저 레시피(원본 글) 즐겨찾기. 이미 있으면 아무것도 하지 않는다. */
+    public void addRecipe(Long userId, Long postId) {
+        jdbc.update("INSERT INTO koktelo.favorite_recipes (user_id, post_id) VALUES (:userId, :postId) "
+                + "ON CONFLICT DO NOTHING", params(userId).addValue("postId", postId));
+    }
+
+    public void removeRecipe(Long userId, Long postId) {
+        jdbc.update("DELETE FROM koktelo.favorite_recipes WHERE user_id = :userId AND post_id = :postId",
+                params(userId).addValue("postId", postId));
+    }
+
     /** 주어진 slug 중 이 사용자가 즐겨찾기한 공식 칵테일. 도감 목록 한 페이지(최대 100개) 단위로 부른다. */
     public Set<String> favoriteCocktailSlugs(Long userId, Collection<String> slugs) {
         List<String> found = jdbc.queryForList(

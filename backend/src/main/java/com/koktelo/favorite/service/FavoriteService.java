@@ -5,6 +5,8 @@ import com.koktelo.catalog.repository.CocktailRepository;
 import com.koktelo.common.error.ApiException;
 import com.koktelo.common.error.ErrorCode;
 import com.koktelo.common.web.PageResponse;
+import com.koktelo.community.repository.PostRecipeRepository;
+import com.koktelo.community.repository.PostRepository;
 import com.koktelo.favorite.dto.FavoriteSummary;
 import com.koktelo.favorite.repository.FavoriteStore;
 import java.util.Collection;
@@ -14,8 +16,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 즐겨찾기(1-Pager 004). PUT · DELETE는 멱등이고, 대상은 공식 칵테일뿐이다.
- * 유저 레시피 즐겨찾기(PUT · DELETE /me/favorites/recipes/:id)는 커뮤니티 기능에서 추가한다.
+ * 즐겨찾기(1-Pager 004 · 006). PUT · DELETE는 멱등이다.
+ * 공식 칵테일은 slug로, 유저 레시피는 원본 글 ID로 즐겨찾기한다(도감 등록 여부와 독립, 계약).
  */
 @Service
 @Transactional
@@ -23,10 +25,15 @@ public class FavoriteService {
 
     private final FavoriteStore store;
     private final CocktailRepository cocktailRepository;
+    private final PostRepository postRepository;
+    private final PostRecipeRepository recipeRepository;
 
-    public FavoriteService(FavoriteStore store, CocktailRepository cocktailRepository) {
+    public FavoriteService(FavoriteStore store, CocktailRepository cocktailRepository, PostRepository postRepository,
+            PostRecipeRepository recipeRepository) {
         this.store = store;
         this.cocktailRepository = cocktailRepository;
+        this.postRepository = postRepository;
+        this.recipeRepository = recipeRepository;
     }
 
     public void addCocktail(Long userId, String slug) {
@@ -35,6 +42,22 @@ public class FavoriteService {
 
     public void removeCocktail(Long userId, String slug) {
         store.removeCocktail(userId, officialCocktailId(slug));
+    }
+
+    /** 공개 글이고 레시피가 있어야 한다(숨김 · 삭제 404, 레시피 없음 400). */
+    public void addRecipe(Long userId, Long postId) {
+        if (postRepository.findVisible(postId).isEmpty()) {
+            throw new ApiException(ErrorCode.POST_NOT_FOUND);
+        }
+        if (!recipeRepository.existsById(postId)) {
+            throw new ApiException(ErrorCode.NOT_RECIPE_POST);
+        }
+        store.addRecipe(userId, postId);
+    }
+
+    /** 해제는 글 상태와 관계없이 된다(사라진 글도 목록에서 정리할 수 있게, 1-Pager 006 §3). */
+    public void removeRecipe(Long userId, Long postId) {
+        store.removeRecipe(userId, postId);
     }
 
     @Transactional(readOnly = true)
