@@ -17,7 +17,7 @@ public final class CommunityResponses {
     public record Author(String id, String nickname) {
     }
 
-    /** PostSummary. imageUrl은 미디어 저장소가 정해질 때까지 null이다. */
+    /** PostSummary. imageUrl은 업로드 이미지 경로(/api/v1/media/{id}), 없으면 null이다(1-Pager 015). */
     public record PostSummary(
             String id,
             String board,

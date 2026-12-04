@@ -41,6 +41,8 @@ public class SecurityConfig {
         "/api/v1/boards",
         "/api/v1/posts",
         "/api/v1/posts/**",
+        // 업로드 이미지: 공개 글이 쓰는 것만 서비스가 내보낸다(1-Pager 015). img 태그는 Bearer를 못 보낸다.
+        "/api/v1/media/**",
     };
     private static final String[] PUBLIC_POST = {
         "/api/v1/auth/signup",

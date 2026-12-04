@@ -8,12 +8,12 @@ import com.koktelo.community.dto.CommunityResponses.PostDetail;
 import com.koktelo.community.dto.CommunityResponses.PostSummary;
 import com.koktelo.community.dto.CommunityResponses.RecipeLineView;
 import com.koktelo.community.dto.CommunityResponses.RecipeView;
+import com.koktelo.media.MediaPaths;
 
-/** 엔티티 → 응답 DTO. 이미지 URL은 미디어 저장소가 정해질 때까지 null이다(1-Pager 005 §2-C). */
+/** 엔티티 → 응답 DTO. 이미지 URL은 업로드 이미지의 공개 경로(/api/v1/media/{id}), 없으면 null이다(1-Pager 015). */
 final class PostMapper {
 
     static final int EXCERPT_CODE_POINTS = 140;
-    private static final String NO_IMAGE_URL = null;
 
     private PostMapper() {
     }
@@ -25,7 +25,7 @@ final class PostMapper {
                 post.getTitle(),
                 excerpt(post.getBody()),
                 author(post),
-                NO_IMAGE_URL,
+                MediaPaths.of(post.getImageMediaId()),
                 post.getCreatedAt().toString(),
                 post.getLikeCount(),
                 post.getCommentCount(),

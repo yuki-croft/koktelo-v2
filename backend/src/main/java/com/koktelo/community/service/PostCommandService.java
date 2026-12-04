@@ -60,7 +60,7 @@ public class PostCommandService {
                         return existing;
                     })
                     .orElseGet(() -> recipeRepository.save(PostRecipe.of(postId, recipe)));
-            catalogService.syncIfRegistered(saved);
+            catalogService.syncIfRegistered(saved, post.getImageMediaId());
         }
         return post.getId();
     }

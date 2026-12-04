@@ -26,7 +26,7 @@ public class FavoriteStore {
                 JOIN koktelo.cocktails c ON c.id = f.cocktail_id
                 WHERE f.user_id = :userId
                 UNION ALL
-                SELECT 'recipe', NULL, r.name, NULL, p.id, cc.slug, f.created_at, p.id
+                SELECT 'recipe', NULL, r.name, '/api/v1/media/' || p.image_media_id, p.id, cc.slug, f.created_at, p.id
                 FROM koktelo.favorite_recipes f
                 JOIN koktelo.posts p ON p.id = f.post_id AND p.deleted_at IS NULL AND p.hidden = FALSE
                 JOIN koktelo.post_recipes r ON r.post_id = p.id

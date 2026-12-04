@@ -46,6 +46,18 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return handleApiException(new ApiException(ErrorCode.ACCOUNT_SUSPENDED));
     }
 
+    /** 업로드 크기 초과(spring.servlet.multipart.max-file-size). */
+    @Override
+    protected ResponseEntity<Object> handleMaxUploadSizeExceededException(
+            org.springframework.web.multipart.MaxUploadSizeExceededException exception,
+            HttpHeaders headers,
+            HttpStatusCode status,
+            WebRequest request) {
+        ErrorCode code = ErrorCode.MEDIA_TOO_LARGE;
+        log.info("event=api.error code={} status={}", code.name(), code.status().value());
+        return ResponseEntity.status(code.status()).body(ProblemDetails.of(code));
+    }
+
     /** 예상하지 못한 오류. 내부 정보는 로그에만 남기고 응답에는 일반 문구만 보낸다. */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ProblemDetail> handleUnexpected(Exception exception) {

@@ -9,6 +9,7 @@ import com.koktelo.community.domain.Post;
 import com.koktelo.community.domain.PostRecipe;
 import com.koktelo.community.repository.PostRecipeRepository;
 import com.koktelo.community.repository.PostRepository;
+import com.koktelo.media.MediaPaths;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,16 +46,18 @@ public class CommunityCatalogService {
         }
         try {
             cocktailRepository.saveAndFlush(
-                    Cocktail.community(postId, recipe.getName(), recipe.getCategory(), recipe.getAbv()));
+                    Cocktail.community(postId, recipe.getName(), recipe.getCategory(), recipe.getAbv(),
+                            MediaPaths.of(post.getImageMediaId())));
         } catch (DataIntegrityViolationException exception) {
             // 같은 글을 동시에 두 번 등록한 경우. uk_cocktails_recipe_post가 최종 판단이다.
             throw new ApiException(ErrorCode.CATALOG_ALREADY_REGISTERED);
         }
     }
 
-    /** 레시피를 수정했을 때 등록된 도감 행이 있으면 요약을 맞춘다. 호출한 쪽 트랜잭션에 참여한다. */
-    public void syncIfRegistered(PostRecipe recipe) {
+    /** 글 · 레시피를 수정했을 때 등록된 도감 행이 있으면 요약(이미지 포함)을 맞춘다. 호출한 쪽 트랜잭션에 참여한다. */
+    public void syncIfRegistered(PostRecipe recipe, Long imageMediaId) {
         cocktailRepository.findByRecipePostId(recipe.getPostId())
-                .ifPresent(cocktail -> cocktail.syncSummary(recipe.getName(), recipe.getCategory(), recipe.getAbv()));
+                .ifPresent(cocktail -> cocktail.syncSummary(recipe.getName(), recipe.getCategory(), recipe.getAbv(),
+                        MediaPaths.of(imageMediaId)));
     }
 }

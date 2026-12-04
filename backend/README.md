@@ -39,6 +39,7 @@ src/main/java/com/koktelo/
     repository/  TicketStore(문의 · 답변 조회) · TicketAiStore(자동 답변 임대 선점 · AI 댓글 1건)
     service/     ChatService · ChatStreamService(SSE) · SupportTicketService · AdminSupportService(운영팀 답변 · 상태) · SupportStatsService(민원 통계) · web/ SupportTicketController (/api/v1/support/tickets)
     ai/          ExaoneStreamClient(스트리밍) · StreamChunk · ChatPrompt · ExaoneClient(EXAONE 채팅 완성) · TicketReplyWorker(커밋 후 비동기 + 1분 점검) · TicketReplyWriter(댓글 · 상태 · 알림 한 트랜잭션) · TicketClassifier(10분마다 의견 그룹화) · OpinionResult · OpinionWriter
+  media/         업로드 이미지(1-Pager 015): storage/MediaStorage · GoogleDriveStorage(구글 드라이브 REST, drive.file) · service/MediaService · MediaCleanup(미연결 정리) · MediaCache · web/MediaController
   notification/
     repository/  NotificationStore(SQL: 쌓기 · 최신순 목록 · 본인 확인 읽음 처리)
     service/     NotificationService · web/ NotificationController (/api/v1/me/notifications)
@@ -138,6 +139,8 @@ $env:SUPABASE_DB_PASSWORD = "<비밀번호>"
 | PATCH /api/v1/admin/support/tickets/{id} | 관리자 | 처리 상태(open · in_progress · resolved, 재개방 허용, 204) |
 | GET /api/v1/admin/support/stats | 관리자 | 민원 통계(전체 · 분류 대기 · 의견 그룹별 고유 문의 수, from · to) |
 | GET /api/v1/admin/support/stats/groups/{id}/tickets | 관리자 | 그룹 근거 문의(같은 기간) |
+| POST /api/v1/uploads | Bearer | 이미지 1장(multipart image, JPEG · PNG · WebP ≤ 5MB, 매직 바이트 검사) → 구글 드라이브 저장, 201 { mediaId } |
+| GET /api/v1/media/{id} | 공개 | 공개 글이 쓰는 이미지만 내보냄(숨김 · 삭제 글 404). 글 · 도감 · 즐겨찾기 imageUrl이 이 경로 |
 | GET /api/v1/me/notifications | Bearer | 내 알림 목록(최신순, page · size) |
 | PUT /api/v1/me/notifications/{id}/read | Bearer · 본인 | 읽음 처리(멱등, 204). 남의 알림 · 없는 알림 404 |
 | POST /api/v1/auth/signup | 공개 · Origin | 가입 후 바로 로그인. AuthResponse { accessToken, user } + 갱신 쿠키 |
@@ -185,6 +188,9 @@ python tools\thecocktaildb\fetch_ingredients.py
 - 접속 정보는 환경변수로만 넣는다. 저장소, 문서, 로그에 남기지 않는다.
 - Flyway와 JPA는 직접 연결이나 세션 풀러(5432)를 쓴다.
 - `koktelo` 스키마는 Supabase Data API 노출 목록에 추가하지 않는다.
+
+## 이미지 업로드 설정
+구글 드라이브 저장소 1회 설정은 `docs/google-drive-setup.md`를 따른다(Google Cloud 프로젝트 → OAuth 동의 화면 프로덕션 게시 → 데스크톱 클라이언트 → `tools/google_drive/setup_drive.py`).
 
 ## 데이터 출처
 Recipe data and imagery: TheCocktailDB (https://www.thecocktaildb.com/). 개발 키 `1`은 개발·교육용이다. 공개 운영 전에 이용 조건을 다시 확인한다.

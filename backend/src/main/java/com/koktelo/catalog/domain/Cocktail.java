@@ -69,20 +69,22 @@ public class Cocktail {
     protected Cocktail() {
     }
 
-    /** 유저 레시피 도감 등록: 요약(이름 · 분류 · 도수)만 복사한다. 도수는 작성자 입력값이라 추정이 아니다. */
-    public static Cocktail community(Long postId, String name, CocktailCategory category, BigDecimal abv) {
+    /** 유저 레시피 도감 등록: 요약(이름 · 분류 · 도수 · 글 이미지 경로)만 복사한다. 도수는 작성자 입력값이라 추정이 아니다. */
+    public static Cocktail community(Long postId, String name, CocktailCategory category, BigDecimal abv,
+            String imageUrl) {
         Cocktail cocktail = new Cocktail();
         cocktail.slug = "recipe-" + postId;
         cocktail.source = CocktailSource.COMMUNITY;
         cocktail.recipePostId = postId;
         cocktail.alcoholic = abv == null || abv.signum() > 0;
-        cocktail.syncSummary(name, category, abv);
+        cocktail.syncSummary(name, category, abv, imageUrl);
         return cocktail;
     }
 
     /** 원본 레시피가 바뀌면 요약을 같이 바꾼다(1-Pager 005 §2-A). */
-    public void syncSummary(String name, CocktailCategory category, BigDecimal abv) {
+    public void syncSummary(String name, CocktailCategory category, BigDecimal abv, String imageUrl) {
         this.nameKo = name;
+        this.imageUrl = imageUrl;
         this.category = category;
         this.abv = abv;
         this.abvEstimated = false;
