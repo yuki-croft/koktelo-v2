@@ -7,10 +7,10 @@ import org.springframework.http.HttpStatusCode;
 public enum ErrorCode {
     INVALID_REQUEST(HttpStatus.BAD_REQUEST, "요청 형식이 올바르지 않아요."),
     VALIDATION_FAILED(HttpStatus.BAD_REQUEST, "입력값을 확인해 주세요."),
-    UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "로그인이 필요해요."),
-    FORBIDDEN(HttpStatus.FORBIDDEN, "이 작업을 할 권한이 없어요."),
+    UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "로그인이 필요한 기능이에요. 로그인한 뒤 다시 시도해 주세요."),
+    FORBIDDEN(HttpStatus.FORBIDDEN, "이 계정으로는 할 수 없는 작업이에요. 권한이 있는 계정으로 로그인해 주세요."),
     ORIGIN_NOT_ALLOWED(HttpStatus.FORBIDDEN, "허용되지 않은 출처의 요청이에요."),
-    NOT_FOUND(HttpStatus.NOT_FOUND, "요청한 내용을 찾을 수 없어요."),
+    NOT_FOUND(HttpStatus.NOT_FOUND, "찾는 내용이 없거나 삭제됐어요."),
     COCKTAIL_NOT_FOUND(HttpStatus.NOT_FOUND, "칵테일을 찾을 수 없어요."),
     INGREDIENT_NOT_FOUND(HttpStatus.NOT_FOUND, "재료를 찾을 수 없어요."),
     POST_NOT_FOUND(HttpStatus.NOT_FOUND, "게시글을 찾을 수 없어요."),
@@ -28,6 +28,7 @@ public enum ErrorCode {
     MODERATION_NOT_ALLOWED(HttpStatus.FORBIDDEN, "이 계정은 변경할 수 없어요."),
     SUSPEND_UNTIL_INVALID(HttpStatus.BAD_REQUEST, "임시 정지는 지금보다 나중인 종료 시각이 필요해요."),
     DATE_RANGE_INVALID(HttpStatus.BAD_REQUEST, "시작일이 종료일보다 늦어요."),
+    BOARD_KIND_INVALID(HttpStatus.BAD_REQUEST, "게시판 종류는 레시피(recipe) 또는 일반 글(general)이에요."),
     BOARD_CLOSED(HttpStatus.FORBIDDEN, "현재 이 게시판에는 글을 올릴 수 없어요."),
     BOARD_IMMUTABLE(HttpStatus.BAD_REQUEST, "게시글의 게시판은 바꿀 수 없어요."),
     RECIPE_REQUIRED(HttpStatus.BAD_REQUEST, "레시피 게시판의 글에는 레시피가 필요해요."),
@@ -39,18 +40,21 @@ public enum ErrorCode {
     CATALOG_NOT_ELIGIBLE(HttpStatus.BAD_REQUEST, "레시피가 있는 레시피 게시판 글만 도감에 등록할 수 있어요."),
     CATALOG_ALREADY_REGISTERED(HttpStatus.CONFLICT, "이미 도감에 등록된 레시피예요."),
     REPORT_DUPLICATE(HttpStatus.CONFLICT, "이미 신고한 글이에요."),
+    BOARD_KEY_TAKEN(HttpStatus.CONFLICT, "이미 쓰고 있는 게시판 주소 키예요. 다른 키를 입력해 주세요."),
     REPORT_OWN_POST(HttpStatus.BAD_REQUEST, "내 글은 신고할 수 없어요."),
     NOT_RECIPE_POST(HttpStatus.BAD_REQUEST, "레시피가 있는 글만 즐겨찾기할 수 있어요."),
     METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "지원하지 않는 요청 방식이에요."),
     UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "지원하지 않는 요청 형식이에요."),
-    SESSION_EXPIRED(HttpStatus.UNAUTHORIZED, "로그인이 만료됐어요. 다시 로그인해 주세요."),
-    INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "이메일 또는 비밀번호가 맞지 않아요."),
-    ACCOUNT_SUSPENDED(HttpStatus.FORBIDDEN, "이용이 제한된 계정이에요."),
+    SESSION_EXPIRED(HttpStatus.UNAUTHORIZED, "로그인한 지 오래되어 자동으로 로그아웃됐어요. 다시 로그인해 주세요."),
+    INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED,
+            "이메일 또는 비밀번호가 맞지 않아요. 대소문자와 오타를 확인해 주세요. 비밀번호가 기억나지 않으면 '비밀번호 찾기'를 눌러 주세요."),
+    ACCOUNT_SUSPENDED(HttpStatus.FORBIDDEN, "운영 정책에 따라 이 계정은 잠시 이용이 정지됐어요."),
+    ACCOUNT_BANNED(HttpStatus.FORBIDDEN, "운영 정책에 따라 이 계정은 영구 정지되어 로그인할 수 없어요."),
     EMAIL_TAKEN(HttpStatus.CONFLICT, "이미 가입된 이메일이에요."),
     NICKNAME_TAKEN(HttpStatus.CONFLICT, "이미 사용 중인 닉네임이에요."),
     PASSWORD_TOO_LONG(HttpStatus.BAD_REQUEST, "비밀번호가 너무 길어요. 영문 기준 72자 이하로 입력해 주세요."),
     RESET_TOKEN_INVALID(HttpStatus.BAD_REQUEST, "재설정 링크가 만료됐거나 이미 사용됐어요. 다시 요청해 주세요."),
-    INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.");
+    INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "서버에 잠시 문제가 생겼어요. 잠시 후 다시 시도해 주세요.");
 
     private final HttpStatus status;
     private final String message;

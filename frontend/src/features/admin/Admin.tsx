@@ -4,7 +4,6 @@ import { Link } from 'react-router'
 import { api, segment, withParams } from '../../shared/api/client'
 import { invalidate, useResource, useSession } from '../../shared/api/queries'
 import type {
-  ManagedBoard,
   ManagedPost,
   ManagedUser,
   ModerationAction,
@@ -14,9 +13,13 @@ import type {
   TicketSummary,
 } from '../../shared/api/types'
 import { useDebounced, useListLocation } from '../../shared/location'
-import { boards, dateText, numberText } from '../../shared/text'
+import { boardName, useBoards } from '../../shared/boards'
+import { dateText, numberText } from '../../shared/text'
 import { AsyncData, FormError, PageHeading, Paging, SelectField, State } from '../../shared/ui'
 import { TicketRows } from '../support/Support'
+import { ManagedBoards } from './AdminBoards'
+import { SearchInput } from '../../shared/SearchInput'
+import { DockSwitch } from '../../design/waterline/DockSwitch'
 
 export function SupportStats() {
   const { params, page, update, setPage } = useListLocation()
@@ -142,24 +145,19 @@ export function AdminCommunity() {
   return (
     <div className="admin-screen">
       <PageHeading title="커뮤니티 운영" />
-      <div className="glass-switch" aria-label="커뮤니티 운영 범위">
-        {communityViews.map((item) => (
-          <button
-            key={item.value}
-            type="button"
-            aria-pressed={item.value === view}
-            onClick={() => update('view', item.value === 'posts' ? '' : item.value)}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
+      <DockSwitch
+        label="커뮤니티 운영 범위"
+        value={view}
+        options={communityViews}
+        onChange={(next) => update('view', next === 'posts' ? '' : next)}
+      />
       {view === 'posts' ? <ManagedPosts /> : view === 'reports' ? <Reports /> : <ManagedBoards />}
     </div>
   )
 }
 
 function ManagedPosts() {
+  const { list: boards } = useBoards()
   const { params, page, setPage, update } = useListLocation()
   const search = useDebounced(params.get('q')?.trim() ?? '')
   const result = useResource<Page<ManagedPost>>(
@@ -175,11 +173,10 @@ function ManagedPosts() {
     <div className="ops-area">
       <label className="field admin-search">
         게시물 검색
-        <input
-          type="search"
+        <SearchInput
           placeholder="제목 또는 작성자"
           value={params.get('q') ?? ''}
-          onChange={(event) => update('q', event.target.value, true)}
+          onSearch={(next) => update('q', next, true)}
         />
       </label>
       <AsyncData result={result} label="게시물을">
@@ -198,7 +195,7 @@ function ManagedPosts() {
                         </Link>
                       )}
                       <small>
-                        {boards[post.board]} · {post.author.nickname} ·{' '}
+                        {boardName(boards, post.board)} · {post.author.nickname} ·{' '}
                         {post.hidden ? '숨김' : '공개'}
                       </small>
                     </div>
@@ -306,71 +303,13 @@ function Reports() {
   )
 }
 
-function ManagedBoards() {
-  const result = useResource<ManagedBoard[]>('/admin/boards')
-  return (
-    <div className="ops-area">
-      <AsyncData result={result} label="게시판을">
-        {(data) =>
-          data.length ? (
-            data.map((board) => <BoardForm key={board.key} board={board} />)
-          ) : (
-            <State title="표시할 게시판이 없어요" />
-          )
-        }
-      </AsyncData>
-    </div>
-  )
-}
-
-function BoardForm({ board }: { board: ManagedBoard }) {
-  const mutation = useMutation({
-    mutationFn: (input: Omit<ManagedBoard, 'key'>) =>
-      api.patch(`/admin/boards/${segment(board.key)}`, input),
-    onSuccess: () => invalidate('/admin/boards', '/boards', '/posts'),
-  })
-  return (
-    <form
-      className="paper-form"
-      onSubmit={(event) => {
-        event.preventDefault()
-        const input = new FormData(event.currentTarget)
-        const name = String(input.get('name')).trim()
-        if (name)
-          mutation.mutate({
-            name,
-            description: String(input.get('description')).trim(),
-            enabled: input.has('enabled'),
-          })
-      }}
-    >
-      <h2>{boards[board.key]}</h2>
-      <label className="field">
-        게시판 이름
-        <input name="name" required defaultValue={board.name} maxLength={40} />
-      </label>
-      <label className="field">
-        설명
-        <input name="description" defaultValue={board.description} maxLength={160} />
-      </label>
-      <label className="check-field">
-        <input type="checkbox" name="enabled" defaultChecked={board.enabled} /> 게시판 사용
-      </label>
-      <FormError error={mutation.error} />
-      {mutation.isSuccess && (
-        <p role="status" className="form-success">
-          게시판 설정을 저장했어요.
-        </p>
-      )}
-      <button type="submit" className="button button-solid" disabled={mutation.isPending}>
-        저장
-      </button>
-    </form>
-  )
-}
-
 const userStates = { active: '활성', suspended: '임시 정지', banned: '영구 정지' }
 const roles = { member: '일반 사용자', admin: '일반 관리자', master: '마스터' }
+
+const accountTabs = [
+  { value: 'staff', label: '관리자 목록' },
+  { value: 'member', label: '권한 부여 대상' },
+] as const
 
 export function AdminUsers({ accounts = false }: { accounts?: boolean }) {
   const { page, setPage, params, update } = useListLocation()
@@ -385,26 +324,19 @@ export function AdminUsers({ accounts = false }: { accounts?: boolean }) {
     <div className="admin-screen">
       <PageHeading title={accounts ? '관리자 권한' : '유저 관리'} />
       {accounts && (
-        <div className="glass-switch" aria-label="계정 유형">
-          <button type="button" aria-pressed={role === 'staff'} onClick={() => update('role', '')}>
-            관리자 목록
-          </button>
-          <button
-            type="button"
-            aria-pressed={role === 'member'}
-            onClick={() => update('role', 'member')}
-          >
-            권한 부여 대상
-          </button>
-        </div>
+        <DockSwitch
+          label="계정 유형"
+          value={role ?? 'staff'}
+          options={accountTabs}
+          onChange={(next) => update('role', next === 'member' ? 'member' : '')}
+        />
       )}
       <label className="field admin-search">
         사용자 검색
-        <input
-          type="search"
+        <SearchInput
           placeholder="닉네임 또는 이메일"
           value={params.get('q') ?? ''}
-          onChange={(event) => update('q', event.target.value, true)}
+          onSearch={(next) => update('q', next, true)}
         />
       </label>
       <AsyncData result={result} label="사용자를">

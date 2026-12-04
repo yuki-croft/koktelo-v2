@@ -1,0 +1,250 @@
+/*
+ * 레퍼런스 UI 요소 2/2 — 검색창 · 칩 · 카드 · 재료 칸 · 로딩 (m3-expressive.css, IngredientsMatchPage.css)
+ * elements.css와 같은 원칙: 모양만 바꾸고 배치 · 리퀴드 효과(Glass · --wl-glaze)는 그대로 둔다.
+ */
+:root[data-design='waterline'] {
+  /* ── 검색창 (M3SearchBar: 높이 52 · 알약 · body-large · 포커스 링) ── */
+  .wl-site.wl-site :is(.search-field, .wl-catalog-search, .wl-picker-search) {
+    min-height: 52px;
+    padding: 0 6px 0 16px;
+    gap: 10px;
+    border-radius: var(--md-shape-capsule);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+  .wl-site.wl-site :is(.search-field, .wl-picker-search) {
+    border: 1px solid var(--kt-glass-edge);
+    background: var(--wl-glaze), color-mix(in srgb, var(--kt-glass-surface) var(--kt-ui-glass-card-alpha), transparent);
+    box-shadow: var(--kt-glass-bevel), var(--kt-glass-float-near);
+    -webkit-backdrop-filter: var(--m3e-blur);
+    backdrop-filter: var(--m3e-blur);
+  }
+  .wl-site.wl-site :is(.search-field, .wl-catalog-search, .wl-picker-search) input {
+    min-height: 48px;
+    color: var(--md-sys-color-on-surface);
+    font: var(--md-sys-typescale-body-large);
+  }
+  .wl-site.wl-site :is(.search-field, .wl-catalog-search, .wl-picker-search):focus-within {
+    outline: none;
+    border-color: color-mix(in srgb, var(--md-sys-color-primary) 65%, var(--kt-glass-highlight));
+    box-shadow:
+      var(--kt-glass-bevel-thick),
+      0 0 0 3px color-mix(in srgb, var(--md-sys-color-primary) 16%, transparent),
+      var(--kt-glass-float);
+  }
+  .wl-site.wl-site :is(.search-field, .wl-catalog-search, .wl-picker-search) input:focus-visible {
+    outline: none;
+  }
+  .wl-site.wl-site .wl-picker-search .wl-picker-clear {
+    width: 40px;
+    height: 40px;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  /* ── 칩 (M3Chip filter: 높이 38 · 알약 · label-large, 고르면 체크 + soft 색) ── */
+  .wl-site.wl-site :is(.wl-picker-groups button, .status-chip) {
+    gap: 6px;
+    border: 1px solid var(--kt-glass-edge);
+    border-radius: var(--md-shape-capsule);
+    background: color-mix(in srgb, var(--kt-glass-surface) var(--kt-ui-glass-control-alpha), transparent);
+    color: var(--md-sys-color-on-surface-variant);
+    box-shadow: var(--kt-glass-bevel), var(--kt-glass-float-near);
+    font: var(--md-sys-typescale-label-large);
+  }
+  .wl-site.wl-site .wl-picker-groups button {
+    min-height: 38px;
+    padding: 0 14px;
+    -webkit-backdrop-filter: var(--m3e-blur);
+    backdrop-filter: var(--m3e-blur);
+    transition:
+      transform var(--m3e-press),
+      border-radius var(--m3e-press),
+      background-color var(--m3e-fade);
+  }
+  .wl-site.wl-site .wl-picker-groups button:active {
+    scale: none;
+    border-radius: var(--md-shape-morph-pressed);
+    transform: scale(0.94);
+  }
+  .wl-site.wl-site :is(.wl-picker-groups button[aria-pressed='true'], .status-chip[data-status='in_progress']) {
+    border-color: color-mix(in srgb, var(--md-sys-color-primary) 55%, var(--kt-glass-highlight));
+    background: color-mix(in srgb, var(--md-accent-soft-bg) 76%, transparent);
+    color: var(--md-accent-soft-fg);
+    box-shadow: var(--kt-glass-bevel-thick), var(--kt-glass-float-near);
+    font-weight: 600;
+  }
+  .wl-site.wl-site .wl-picker-groups button[aria-pressed='true']::before {
+    content: none;
+  }
+  /* 상태 칩은 누르는 칩이 아니라 표시 — 높이만 작게 (assist chip 크기) */
+  .wl-site.wl-site .status-chip {
+    min-height: 32px;
+    padding: 0 12px;
+    font: var(--md-sys-typescale-label-medium);
+  }
+  .wl-site.wl-site .status-chip[data-status='resolved'] {
+    color: var(--success);
+  }
+  /* 고른 재료 알약 (m3e-selected-pill) */
+  .wl-site.wl-site .wl-picker-chosen button {
+    min-height: 28px;
+    padding: 0 8px 0 12px;
+    gap: 4px;
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-primary) 55%, var(--kt-glass-highlight));
+    border-radius: var(--md-shape-capsule);
+    background: color-mix(in srgb, var(--md-accent-soft-bg) 72%, transparent);
+    color: var(--md-accent-soft-fg);
+    box-shadow: var(--kt-glass-bevel);
+    font: var(--md-sys-typescale-label-medium);
+  }
+
+  /* ── 재료 칸 (m3e-bottle-card: R 20 · 사진 무대 R 12 · 고르면 soft 색) ── */
+  .wl-site.wl-site .wl-picker .wl-picker-grid {
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 10px;
+    padding-block-start: 0;
+  }
+  .wl-site.wl-site .wl-picker .wl-picker-grid .wl-picker-tile {
+    justify-items: stretch;
+    gap: 2px;
+    padding: 8px;
+    border: 1px solid var(--kt-glass-edge);
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--kt-glass-surface) var(--kt-ui-glass-control-alpha), transparent);
+    color: var(--md-sys-color-on-surface);
+    box-shadow: var(--kt-glass-bevel), var(--kt-glass-float-near);
+    text-align: start;
+    transition:
+      transform var(--m3e-press),
+      border-radius var(--m3e-press),
+      box-shadow var(--m3e-fade),
+      background-color var(--m3e-fade);
+  }
+  .wl-site.wl-site .wl-picker .wl-picker-grid .wl-picker-tile:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: var(--kt-glass-bevel-thick), var(--kt-glass-float);
+  }
+  .wl-site.wl-site .wl-picker .wl-picker-grid .wl-picker-tile:active:not(:disabled) {
+    scale: none;
+    border-radius: var(--md-shape-morph-pressed);
+    transform: scale(0.95);
+  }
+  .wl-site.wl-site .wl-picker .wl-picker-grid .wl-picker-tile[aria-pressed='true'] {
+    border-color: color-mix(in srgb, var(--md-sys-color-primary) 60%, var(--kt-glass-highlight));
+    background: color-mix(in srgb, var(--md-accent-soft-bg) 74%, transparent);
+    color: var(--md-accent-soft-fg);
+    box-shadow: var(--kt-glass-bevel-thick), var(--kt-glass-float-near);
+  }
+  .wl-site.wl-site .wl-picker .wl-picker-photo {
+    width: 100%;
+    height: 86px;
+    aspect-ratio: auto;
+    margin-block-end: 6px;
+    padding: 8px;
+    border-radius: var(--md-shape-card-inner);
+    background: var(--md-sys-color-surface-container-highest);
+    box-shadow: none;
+    overflow: hidden;
+  }
+  .wl-site.wl-site .wl-picker .wl-picker-photo::before {
+    content: none;
+  }
+  .wl-site.wl-site .wl-picker .wl-picker-photo img {
+    position: static;
+    width: 100%;
+    height: 100%;
+    translate: none;
+    object-fit: contain;
+  }
+  .wl-site.wl-site .wl-picker .wl-picker-tile[aria-pressed='true'] .wl-picker-photo img {
+    translate: none;
+  }
+  .wl-site.wl-site .wl-picker .wl-picker-check {
+    top: 6px;
+    right: 6px;
+    background: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+    box-shadow: 0 0 0 2px var(--md-sys-color-surface);
+  }
+  .wl-site.wl-site .wl-picker .wl-picker-tile strong {
+    color: inherit;
+    font: var(--md-sys-typescale-label-large);
+  }
+  .wl-site.wl-site .wl-picker .wl-picker-tile small {
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-body-small);
+  }
+
+  /* ── 카드 · 시트 (M3Card filled: R 24, 시트: R 28) ── */
+  .wl-site.wl-site :is(.paper-form, .state) {
+    border: 1px solid var(--kt-glass-edge);
+    border-radius: var(--md-shape-card);
+    background: color-mix(in srgb, var(--kt-glass-surface) var(--kt-ui-glass-card-alpha), transparent);
+    color: var(--md-sys-color-on-surface);
+    box-shadow: var(--kt-glass-bevel), var(--kt-glass-float-near);
+    -webkit-backdrop-filter: blur(20px) saturate(var(--kt-glass-saturate));
+    backdrop-filter: blur(20px) saturate(var(--kt-glass-saturate));
+  }
+  .wl-site.wl-site .form-section {
+    border: 1px solid var(--kt-glass-edge);
+    border-radius: var(--md-shape-card);
+    background: color-mix(in srgb, var(--kt-glass-surface) var(--kt-ui-glass-control-alpha), transparent);
+    box-shadow: var(--kt-glass-bevel);
+  }
+  .wl-site.wl-site .ingredient-sheet {
+    border-color: var(--kt-glass-edge);
+    background: color-mix(in srgb, var(--kt-glass-surface) var(--kt-ui-glass-elevated-alpha), var(--md-sys-color-surface));
+    box-shadow: var(--kt-glass-bevel-thick), var(--kt-glass-float);
+    -webkit-backdrop-filter: blur(32px) saturate(var(--kt-glass-saturate));
+    backdrop-filter: blur(32px) saturate(var(--kt-glass-saturate));
+  }
+
+  /* ── 로딩 (M3LoadingIndicator: 56px 배지 안에서 모양이 바뀌며 돈다) ── */
+  .wl-site.wl-site .state--loading .state-icon {
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border: 1px solid var(--kt-glass-edge);
+    border-radius: var(--md-shape-capsule);
+    background: color-mix(in srgb, var(--md-accent-soft-bg) 62%, transparent);
+    color: var(--md-sys-color-primary);
+    box-shadow: var(--kt-glass-bevel), var(--kt-glass-float-near);
+  }
+  .wl-site.wl-site .state strong {
+    font: var(--md-sys-typescale-title-medium, 600 1rem/1.5rem var(--md-ref-typeface-plain));
+  }
+  .wl-site.wl-site .state p {
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-body-medium);
+  }
+}
+
+@keyframes m3e-morph-spin {
+  0% {
+    border-radius: 50%;
+    transform: rotate(0deg) scale(1);
+  }
+  25% {
+    border-radius: 28%;
+    transform: rotate(90deg) scale(0.92);
+  }
+  50% {
+    border-radius: 10% 45%;
+    transform: rotate(180deg) scale(1.06);
+  }
+  75% {
+    border-radius: 45% 10%;
+    transform: rotate(270deg) scale(0.94);
+  }
+  100% {
+    border-radius: 50%;
+    transform: rotate(360deg) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .state-loader-shape {
+    animation-duration: 4s;
+  }
+  :root[data-design='waterline'] .wl-site.wl-site .wl-picker .wl-picker-grid .wl-picker-tile:hover {
+    transform: none;
+  }
+}

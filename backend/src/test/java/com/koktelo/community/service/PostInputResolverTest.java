@@ -11,7 +11,8 @@ import com.koktelo.catalog.repository.CocktailCategoryRepository;
 import com.koktelo.catalog.repository.IngredientRepository;
 import com.koktelo.common.error.ApiException;
 import com.koktelo.common.error.ErrorCode;
-import com.koktelo.community.domain.BoardKey;
+import com.koktelo.community.domain.Board;
+import com.koktelo.community.domain.BoardKind;
 import com.koktelo.community.dto.PostInput;
 import com.koktelo.community.dto.PostInput.RecipeInput;
 import com.koktelo.community.dto.PostInput.RecipeLineInput;
@@ -48,21 +49,24 @@ class PostInputResolverTest {
     @InjectMocks
     private PostInputResolver resolver;
 
+    private static final Board RECIPE = Board.create("recipes", BoardKind.RECIPE, "레시피", "", 1);
+    private static final Board GENERAL = Board.create("questions", BoardKind.GENERAL, "질문", "", 2);
+
     @Test
     void questionsRejectRecipeAndRecipesRequireIt() {
-        assertThat(resolver.recipe(BoardKey.QUESTIONS, null)).isNull();
-        assertCode(() -> resolver.recipe(BoardKey.QUESTIONS, recipe("gin")), ErrorCode.RECIPE_NOT_ALLOWED);
-        assertCode(() -> resolver.recipe(BoardKey.RECIPES, null), ErrorCode.RECIPE_REQUIRED);
+        assertThat(resolver.recipe(GENERAL, null)).isNull();
+        assertCode(() -> resolver.recipe(GENERAL, recipe("gin")), ErrorCode.RECIPE_NOT_ALLOWED);
+        assertCode(() -> resolver.recipe(RECIPE, null), ErrorCode.RECIPE_REQUIRED);
     }
 
     @Test
     void unknownCategoryAndIngredientAreRejected() {
         given(categoryRepository.findBySlug("cocktail")).willReturn(Optional.empty());
-        assertCode(() -> resolver.recipe(BoardKey.RECIPES, recipe("gin")), ErrorCode.UNKNOWN_CATEGORY);
+        assertCode(() -> resolver.recipe(RECIPE, recipe("gin")), ErrorCode.UNKNOWN_CATEGORY);
 
         given(categoryRepository.findBySlug("cocktail")).willReturn(Optional.of(Mockito.mock(CocktailCategory.class)));
         given(ingredientRepository.findAllBySlugIn(anyCollection())).willReturn(List.of());
-        assertCode(() -> resolver.recipe(BoardKey.RECIPES, recipe("nope")), ErrorCode.UNKNOWN_INGREDIENT);
+        assertCode(() -> resolver.recipe(RECIPE, recipe("nope")), ErrorCode.UNKNOWN_INGREDIENT);
     }
 
     @Test
@@ -71,7 +75,7 @@ class PostInputResolverTest {
         Ingredient gin = ingredient("gin");
         given(ingredientRepository.findAllBySlugIn(anyCollection())).willReturn(List.of(gin));
 
-        var content = resolver.recipe(BoardKey.RECIPES, recipe("gin"));
+        var content = resolver.recipe(RECIPE, recipe("gin"));
 
         assertThat(content.lines()).hasSize(1);
         assertThat(content.lines().get(0).getIngredient()).isSameAs(gin);

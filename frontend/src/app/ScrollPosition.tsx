@@ -1,10 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigationType } from 'react-router'
 
-function isIngredientPath(pathname: string) {
-  return pathname === '/ingredients' || pathname.startsWith('/ingredients/')
-}
-
 export function ScrollPosition() {
   const { key, pathname, hash } = useLocation()
   const navigation = useNavigationType()
@@ -21,9 +17,7 @@ export function ScrollPosition() {
 
   useLayoutEffect(() => {
     const saved = positions.current
-    const inPlace =
-      previousPath.current === pathname ||
-      (isIngredientPath(previousPath.current) && isIngredientPath(pathname))
+    const inPlace = previousPath.current === pathname
     previousPath.current = pathname
 
     let pending: ResizeObserver | undefined

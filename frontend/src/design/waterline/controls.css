@@ -6,7 +6,7 @@
   --wl-lens-edge: color-mix(in srgb, var(--wl-ink) 32%, transparent);
   --wl-curve: var(--md-sys-motion-easing-emphasized-decelerate);
   --wl-header-duration: 380ms;
-  --wl-nav-radius: 40px;
+  --wl-nav-radius: var(--md-shape-capsule);
   --wl-glaze: linear-gradient(
     153deg,
     var(--wl-rim) -75%,
@@ -22,7 +22,7 @@
     :is(button:not([data-variant]), select, .wl-account, .wl-link-action, .k-btn, .k-more, .k-back),
   .wl-site input::file-selector-button {
     border: 1px solid var(--wl-edge);
-    border-radius: 100px;
+    border-radius: var(--md-shape-capsule);
     color: var(--wl-ink);
     background: var(--wl-glaze), var(--wl-skin);
     box-shadow: var(--wl-bevel);
@@ -108,6 +108,7 @@
     }
   }
   .wl-moving-nav > :is(a, button) {
+    border-radius: var(--wl-nav-radius);
     min-width: 0;
     word-break: keep-all;
     overflow-wrap: anywhere;
@@ -251,12 +252,12 @@
     box-shadow: none;
     white-space: nowrap;
   }
-  .wl-list-trigger svg {
+  .wl-list-trigger .kt-icon {
     transition:
       translate 360ms var(--wl-curve),
       rotate 280ms var(--wl-curve);
   }
-  .wl-list-trigger[aria-expanded='true'] svg {
+  .wl-list-trigger[aria-expanded='true'] .kt-icon {
     translate: var(--wl-chevron-shift) 0;
     rotate: 180deg;
   }
@@ -280,7 +281,7 @@
     inset-inline-start: 0;
     width: 100%;
     height: 100%;
-    border-radius: 28px;
+    border-radius: var(--md-shape-sheet);
     transition:
       width 360ms var(--wl-curve),
       height 360ms var(--wl-curve),
@@ -289,14 +290,14 @@
   .wl-list[data-open] > .wl-list-liquid {
     width: var(--wl-menu-width);
     height: calc(100% + var(--wl-menu-height));
-    border-radius: 23px;
+    border-radius: var(--md-shape-card);
   }
   .wl-list-menu {
     position: absolute;
     top: 100%;
     inset-inline-start: 0;
     width: var(--wl-menu-width);
-    border-radius: 0 0 23px 23px;
+    border-radius: 0 0 var(--md-shape-card) var(--md-shape-card);
     transform-origin: top left;
     animation: wl-options-in 360ms var(--wl-curve) backwards;
   }
@@ -318,7 +319,7 @@
   }
   .wl-list[data-above] > .wl-list-menu {
     bottom: 100%;
-    border-radius: 23px 23px 0 0;
+    border-radius: var(--md-shape-card) var(--md-shape-card) 0 0;
     transform-origin: bottom left;
   }
   .wl-site .wl-list-menu button {
@@ -349,7 +350,7 @@
     height: 48px;
     translate: 0 calc(var(--wl-menu-lens-y, 0px) - 50%);
     border: 1px solid color-mix(in srgb, var(--wl-ink) 36%, transparent);
-    border-radius: 17px;
+    border-radius: var(--md-sys-shape-corner-large);
     background: transparent;
     box-shadow:
       inset 0 2px 0 var(--wl-rim),
@@ -386,7 +387,7 @@
     min-height: 44px;
     padding: 10px 14px;
     border: 1px solid var(--wl-edge);
-    border-radius: 16px;
+    border-radius: var(--md-sys-shape-corner-large);
     background: var(--wl-glaze), var(--wl-skin);
   }
   .wl-site .k-design-more[open] > :not(summary) {
@@ -442,7 +443,20 @@
   }
 }
 
+/* 독 빛 위치: 고른 칸이 바뀌면 미끄러진다 (Shell useSelectedGlint) */
+@property --wl-glint-x {
+  syntax: '<length-percentage>';
+  inherits: true;
+  initial-value: 34%;
+}
 :root[data-design='waterline'][data-quality='liquid'] {
+  .wl-site .wl-nav {
+    transition: --wl-glint-x 420ms var(--md-sys-motion-easing-emphasized);
+  }
+  /* 고른 칸이 없는 화면(고객 지원 등)에서는 빛을 끈다 */
+  .wl-nav:not(:has(> a[aria-current='page']))::before {
+    opacity: 0;
+  }
   .wl-site .wl-nav > .wl-nav-surface {
     --kt-glass-alpha: 48%;
     --kt-glass-blur: 5px;
@@ -457,8 +471,9 @@
     inset-inline: 5%;
     height: 1px;
     z-index: 2;
+    /* ::before는 바 폭의 5%부터 시작한다 — 바 기준 좌표를 ::before 기준으로 옮긴다(5% ÷ 90% = 5.556%) */
     background: radial-gradient(
-      70px 3px at var(--wl-glint-x, 34%) 50%,
+      70px 3px at calc(var(--wl-glint-x, 34%) - 5.556%) 50%,
       var(--kt-fixed-light),
       transparent
     );

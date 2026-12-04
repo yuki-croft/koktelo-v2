@@ -1,4 +1,4 @@
-import { BarChart3, ClipboardList, Headphones, ShieldCheck, Users } from 'lucide-react'
+import { BarChart3, ClipboardList, Headphones, ShieldCheck, Users } from '../shared/icons'
 import { Link, NavLink } from 'react-router'
 import { useSession } from '../shared/api/queries'
 import { RouteOutlet } from './RouteOutlet'

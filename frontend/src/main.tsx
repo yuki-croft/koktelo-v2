@@ -15,7 +15,7 @@ import { queryClient } from './shared/api/queries'
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <QualityProvider autoBest="liquid">
+      <QualityProvider>
         <BrowserRouter>
           <App />
         </BrowserRouter>

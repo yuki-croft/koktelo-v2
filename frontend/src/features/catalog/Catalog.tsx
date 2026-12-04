@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { ArrowUpRight, Bookmark, Search } from 'lucide-react'
+import { ArrowUpRight, Bookmark, Search } from '../../shared/icons'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import catalogCover from '../../assets/reference-mojito.jpg'
 import { Glass } from '../../design/glass/Glass'
@@ -17,6 +17,7 @@ import type {
 import { useDebounced, useListLocation } from '../../shared/location'
 import { ABV_ESTIMATE_NOTE, abvText, numberText } from '../../shared/text'
 import { AsyncData, FormError, Paging, Photo, State } from '../../shared/ui'
+import { SearchInput } from '../../shared/SearchInput'
 
 const strengths = [
   { key: 'all', label: '모든 도수' },
@@ -72,7 +73,7 @@ export function Catalog() {
         <h1>칵테일 도감</h1>
         <WaterlineNav
           activeKey={source}
-          appearance="library"
+          appearance="dock"
           className="wl-choice"
           aria-label="도감 종류"
         >
@@ -106,12 +107,11 @@ export function Catalog() {
               aria-label="도감 검색"
             >
               <Search size={18} aria-hidden />
-              <input
-                type="search"
+              <SearchInput
                 aria-label="칵테일 이름 또는 재료 검색"
                 placeholder="이름으로 찾기"
                 value={params.get('q') ?? ''}
-                onChange={(event) => update('q', event.target.value, true)}
+                onSearch={(next) => update('q', next, true)}
               />
             </Glass>
             <div className="wl-catalog-filters" role="group" aria-label="도감 필터">
@@ -252,10 +252,10 @@ function CocktailRecipe({ cocktail }: { cocktail: CocktailDetail }) {
           {cocktail.ingredients.map(({ ingredient, measure }, index) => (
             <div key={`${ingredient.slug}-${index}`}>
               <dt>
-                <Link to={`/ingredients/${segment(ingredient.slug)}`}>
+                <span>
                   <Photo src={ingredient.imageUrl} alt="" />
                   {ingredient.name}
-                </Link>
+                </span>
               </dt>
               <dd>{measure}</dd>
             </div>

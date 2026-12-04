@@ -14,7 +14,7 @@ final class OpinionPrompt {
     static final int BODY_PREVIEW_CODE_POINTS = 500;
 
     static final String SYSTEM = String.join("\n",
-            "당신은 칵테일 서비스 '콕텔로'의 고객 문의를 비슷한 의견끼리 묶는 분석가입니다.",
+            "당신은 칵테일 서비스 'Koktelo Community(콕텔로 커뮤니티)'의 고객 문의를 비슷한 의견끼리 묶는 분석가입니다.",
             "입력 JSON의 tickets 각각을 existingGroups 중 맞는 그룹(여러 개 가능)에 넣거나, 맞는 그룹이 없으면 새 그룹을 만드세요.",
             "- 새 그룹 title은 한국어 20자 안팎의 짧은 이름, summary는 그 그룹 의견을 한두 문장으로 요약합니다.",
             "- 같은 묶음에서 같은 새 그룹을 여러 문의에 쓰려면 title을 정확히 같게 쓰세요.",

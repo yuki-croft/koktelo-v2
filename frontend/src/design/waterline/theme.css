@@ -44,7 +44,7 @@
     align-items: center;
     justify-content: center;
     min-width: 44px;
-    border-radius: 30px;
+    border-radius: var(--md-shape-sheet);
     background: var(--wl-paper);
     text-decoration: none;
   }
@@ -114,7 +114,7 @@
     height: 100%;
     min-height: 0;
     overflow: hidden;
-    border-radius: var(--k-radius-photo, 22px);
+    border-radius: var(--k-radius-photo, var(--md-shape-card));
     background: var(--wl-ice);
   }
   .wl-picture > img {
@@ -135,7 +135,7 @@
   .wl-options button {
     border: 0;
     background: transparent;
-    border-radius: 99px;
+    border-radius: var(--md-shape-capsule);
     min-width: 44px;
     padding: 6px 13px;
     line-height: 1.25;
@@ -148,7 +148,7 @@
     gap: 10px;
     width: fit-content;
     padding: 8px 20px;
-    border-radius: 32px;
+    border-radius: var(--md-shape-sheet);
     text-decoration: none;
   }
   .wl-cover {
@@ -159,7 +159,7 @@
     align-items: center;
     padding: clamp(28px, 4.5vw, 72px);
     gap: 44px;
-    border-radius: clamp(24px, 4vw, 60px);
+    border-radius: var(--md-shape-sheet);
     background:
       radial-gradient(ellipse at 79% 35%, var(--wl-water), transparent 55%),
       linear-gradient(132deg, var(--wl-paper) 5%, var(--wl-ice) 84%);
@@ -341,7 +341,7 @@
   .wl-pantry li {
     border: 1px solid var(--wl-line);
     padding: 8px 15px;
-    border-radius: 30px;
+    border-radius: var(--md-shape-sheet);
   }
   .wl-story,
   .wl-entry {
@@ -380,7 +380,7 @@
     min-width: 0;
     max-width: 100%;
     border: 1px solid var(--wl-line);
-    border-radius: 12px;
+    border-radius: var(--md-shape-card-inner);
     background: var(--wl-paper);
     padding: 9px 12px;
     color: var(--wl-ink);
@@ -401,7 +401,7 @@
   .wl-login {
     padding: clamp(20px, 4vw, 60px);
     background: linear-gradient(125deg, var(--wl-ice), var(--wl-paper) 70%);
-    border-radius: 32px;
+    border-radius: var(--md-shape-sheet);
   }
   .wl-desk .wl-proof {
     white-space: pre-wrap;
@@ -421,7 +421,7 @@
     isolation: isolate;
     position: relative;
     overflow: hidden;
-    border-radius: 30px;
+    border-radius: var(--md-shape-sheet);
     padding: clamp(24px, 5vw, 70px);
     background: linear-gradient(130deg, var(--wl-paper), var(--wl-water));
   }
@@ -438,7 +438,7 @@
   }
   .wl-login .wl-picture {
     height: clamp(360px, 52vh, 560px);
-    border-radius: 32px;
+    border-radius: var(--md-shape-sheet);
   }
   .wl-sign {
     padding: clamp(24px, 4vw, 52px);

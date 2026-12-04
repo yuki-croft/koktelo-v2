@@ -58,7 +58,7 @@ abstract class AuthWebTestBase {
 
     static final String ORIGIN = "http://127.0.0.1:3200";
     static final String SIGNUP_JSON = """
-            {"email":" Bar@Example.com ","nickname":"칵테일러","password":"secret123"}""";
+            {"email":" Bar@Example.com ","nickname":"칵테일러","password":"secret123","termsAgreed":true}""";
     static final String LOGIN_JSON = """
             {"email":"BAR@example.com","password":"secret123"}""";
 

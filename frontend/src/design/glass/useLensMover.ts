@@ -31,10 +31,10 @@ export function useLensMover(
   return mover
 }
 
-/** liquid = 스프링 · standard = 표준 이징 · lite · 동작 줄이기 = 즉시 */
+/** 글래스(liquid) = 스프링 · 라이트 · 동작 줄이기 = 즉시 */
 export function useLensMotionMode(): LensMotionMode {
   const { quality } = useQuality()
   const reducedMotion = useMediaQuery(REDUCED_MOTION)
   if (reducedMotion || quality === 'lite') return 'instant'
-  return quality === 'standard' ? 'ease' : 'spring'
+  return 'spring'
 }

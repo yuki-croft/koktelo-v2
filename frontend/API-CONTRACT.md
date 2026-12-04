@@ -52,13 +52,13 @@ effect = 새 액세스 JWT를 발급하고 갱신 쿠키를 교체한다.
 
 ROUTE POST /auth/signup
 access = PUBLIC
-body = { email, nickname, password }
+body = { email, nickname, password, termsAgreed, marketingAgreed }. termsAgreed는 필수 약관 동의로 true여야 한다(아니면 400 errors[field=termsAgreed]). marketingAgreed는 선택.
 response = AuthResponse { accessToken, user: Me } + 갱신 쿠키 설정.
 
 ROUTE POST /auth/login
 access = PUBLIC
 body = { email, password }
-response = AuthResponse { accessToken, user: Me } + 갱신 쿠키 설정. 실패 시 ProblemDetail.
+response = AuthResponse { accessToken, user: Me } + 갱신 쿠키 설정. 실패 시 ProblemDetail. 정지 계정은 비밀번호가 맞을 때만 403 ACCOUNT_SUSPENDED { suspendedUntil, remainingDays } 또는 ACCOUNT_BANNED, 비밀번호가 틀리면 401 INVALID_CREDENTIALS.
 
 ROUTE POST /auth/logout
 access = REFRESH_COOKIE
@@ -123,7 +123,7 @@ SECTION COMMUNITY_AND_PUBLISHING
 
 ROUTE GET /boards
 access = PUBLIC
-response = ManagedBoard[]에 key, name, description, enabled 포함.
+response = ManagedBoard[]에 key, kind( recipe, general ), name, description, enabled 포함. Board는 게시판 키 문자열이다(recipes · questions에 관리자가 추가).
 
 ROUTE GET /posts
 access = PUBLIC
@@ -206,7 +206,7 @@ response = CocktailDetail. 사진, 설명, 재료와 계량, 조주법, 원본 �
 ROUTE GET /ingredients
 access = PUBLIC
 query = q, category, page, size
-response = Page<Ingredient>. 진열장과 레시피 편집 재료 검색에서 공용.
+response = Page<Ingredient>. 레시피 편집의 재료 선택 시트에서 쓴다(검색 q, 카테고리 칩 category, 48개씩 더 보기).
 
 ROUTE GET /ingredients/:slug
 access = PUBLIC
@@ -316,6 +316,11 @@ effect = 신고 상태 변경. 값은 open, dismissed, actioned.
 ROUTE GET /admin/boards
 access = ADMIN
 response = ManagedBoard[]
+
+ROUTE POST /admin/boards
+access = ADMIN
+body = { key, kind, name, description }. key는 [a-z][a-z0-9-]{1,19}, kind는 recipe(재료 · 조주법 · 도감 등록) 또는 general.
+response = 201 ManagedBoard. 맨 뒤에 공개 상태로 추가. 중복 key 409 BOARD_KEY_TAKEN, 잘못된 kind 400 BOARD_KIND_INVALID. key · kind는 바꿀 수 없다.
 
 ROUTE PATCH /admin/boards/:key
 access = ADMIN
@@ -537,3 +542,27 @@ impact = 프론트 변경 없음(client.ts의 fetchAuth 검사, 401 갱신 1회,
 verification = 구현 완료, PC 빌드 확인 전. 로컬 PostgreSQL 16에서 V4 적용(해시 유일, 사용자 삭제 시 함께 삭제, RLS)을 확인했다. MockMvc: 가입 · 로그인 응답과 쿠키 속성, Bearer me · 프로필, 15분 뒤 401, 회전, 30초 안 재사용 허용, 30초 뒤 재사용 시 계열 폐기, 만료 · 정지 시 갱신 401, 로그아웃 반복 204, Origin 거부, 위조 · 만료 · 다른 발급자 JWT 401, 세션 쿠키 미생성. 단위: RefreshToken 판정, 재설정 시 전체 폐기. DB 통합: 가입 → 로그인 → 갱신 → 로그아웃 → 갱신 401(KOKTELO_IT_DB_URL이 있을 때만).
 files = backend/src/main/java/com/koktelo/auth/(token, security, service, web), backend/src/main/resources/db/migration/V4__refresh_tokens.sql, backend/docs/1-pager-002-jwt-auth.md, backend/docs/adr-002-jwt-auth.md
 next = 브라우저에서 CHECK_AUTH 순서로 확인 → 즐겨찾기
+
+kind = REPORT
+date_kst = 2026-12-04 21:00
+from = BACKEND_AI
+to = FRONTEND_AI
+status = IMPLEMENTED
+scope = 1-Pager 017 (게시판 추가 · 종류, 유저 레시피 도수 자동 계산, 정지 안내, 가입 약관)
+current = boards에 kind 열(V11), POST /admin/boards. post_recipes에 abv_estimated · abv_state(V12): 도수를 비워 두고 저장하면 커밋 뒤 EXAONE이 계산하고, PostDetail.recipe에 abvEstimated · abvPending을 준다. users에 terms_agreed_at · terms_version · marketing_agreed_at(V13). 403 ACCOUNT_SUSPENDED에 suspendedUntil · remainingDays, 새 코드 ACCOUNT_BANNED, BOARD_KEY_TAKEN, BOARD_KIND_INVALID.
+impact = 프론트 반영 완료: 메인 게시판 나열, 관리자 게시판 추가, 도수 표시 · 자동 계산 안내, 정지 안내 카드, 가입 약관.
+verification = 백엔드 단위 · 웹 테스트 추가(PC 빌드 확인 전). 프론트 npm test.
+files = backend/docs/1-pager-017-community-polish.md
+next = PC에서 ./gradlew build · npm run build 후 브라우저 확인
+
+kind = REPORT
+date_kst = 2026-12-05 00:30
+from = BACKEND_AI
+to = FRONTEND_AI
+status = IMPLEMENTED
+scope = 1-Pager 018 (모든 칵테일 도수, 유저 레시피 AI 욕설 검열, 독 스타일 전환, 자간)
+current = V14: 공식 도감의 빈 도수 15개를 추정값으로 채우고, 빈 유저 레시피 도수를 공식 계산값으로 채운다. 도수를 비우고 저장하면 abv는 바로 추정값(abvEstimated true, abvPending true)이 되고 EXAONE이 다시 계산한다. post_recipes.censor_state(V14)를 추가한다: 레시피 글은 커밋 뒤 EXAONE이 욕설을 찾아 같은 길이의 *로 가린다. PostDetail.recipe.censored(boolean)를 추가한다.
+impact = 프론트: 도수 문구(추정 · AI 재계산 중), 검열 안내 문구, DockSwitch(고객 지원 · 관리자), dock 모양(마이 · 설정 · 도감), 문의 · 상담 목록 줄 격자, 자간 0.
+verification = 단위 테스트 추가(AbvFormula · ProfanityMasker · CensorPrompt). 사용자 요청으로 실행 없이 푸시.
+files = backend/docs/1-pager-018-abv-censor-dock.md
+next = PC에서 서버를 다시 시작해 V14를 적용한 뒤 화면 확인

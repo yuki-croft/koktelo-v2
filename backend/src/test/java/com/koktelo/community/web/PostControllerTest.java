@@ -103,7 +103,7 @@ class PostControllerTest {
     @Test
     void invalidInputGivesFieldErrors() throws Exception {
         String bad = """
-                {"board":"free","title":"","body":"b","imageMediaId":"abc",
+                {"board":"Free Board!","title":"","body":"b","imageMediaId":"abc",
                  "recipe":{"name":"x","categorySlug":"c","abv":101,"ingredients":[],"instructions":[" "]}}""";
 
         mockMvc.perform(post("/api/v1/posts").header(HttpHeaders.AUTHORIZATION, bearer)
@@ -149,8 +149,8 @@ class PostControllerTest {
         given(queryService.detail(eq(42L), isNull())).willReturn(new PostDetail("42", "recipes", "유자 진 피즈",
                 "상큼해요", new Author("7", "칵테일러"), null, "2026-12-04T00:00:00Z", 0, 0, null, "상큼해요",
                 false, false, false, false, null,
-                new RecipeView("유자 진 피즈", "cocktail", 12.0,
-                        List.of(new RecipeLineView("gin", 45.0, "ml", "진")), List.of("섞습니다."))));
+                new RecipeView("유자 진 피즈", "cocktail", 12.0, false, false,
+                        List.of(new RecipeLineView("gin", 45.0, "ml", "진")), List.of("섞습니다."), false)));
 
         mockMvc.perform(get("/api/v1/posts/42"))
                 .andExpect(status().isOk())

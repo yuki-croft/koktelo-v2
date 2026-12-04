@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { Bookmark, Flag, Heart, Link2 } from 'lucide-react'
+import { Bookmark, Flag, Heart, Link2 } from '../../shared/icons'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { api, segment, withParams } from '../../shared/api/client'
 import { invalidate, useResource, useSession } from '../../shared/api/queries'
-import type { Comment, Page, PostDetail } from '../../shared/api/types'
-import { boards, dateText, numberText } from '../../shared/text'
-import { AsyncData, FormError, Paging, Photo, State } from '../../shared/ui'
+import type { PostDetail } from '../../shared/api/types'
+import { boardName, useBoards } from '../../shared/boards'
+import { dateText, numberText } from '../../shared/text'
+import { AsyncData, FormError, Photo } from '../../shared/ui'
+import { Comments } from './Comments'
 
 export function Post() {
   const { id = '' } = useParams()
@@ -25,6 +27,7 @@ export function Post() {
 
 function Article({ post, apiPath }: { post: PostDetail; apiPath: string }) {
   const user = useSession()
+  const { list: boards } = useBoards()
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const [reportOpen, setReportOpen] = useState(false)
@@ -76,8 +79,8 @@ function Article({ post, apiPath }: { post: PostDetail; apiPath: string }) {
 
   return (
     <>
-      <Link className="wl-link-action" to={post.board === 'questions' ? '/?board=questions' : '/'}>
-        ← 바 저널
+      <Link className="wl-link-action" to={`/#board-${post.board}`}>
+        ← 커뮤니티
       </Link>
       <div className={post.imageUrl ? 'wl-detail' : 'post-reading'}>
         {post.imageUrl && (
@@ -88,7 +91,7 @@ function Article({ post, apiPath }: { post: PostDetail; apiPath: string }) {
         <div className="post-reading-copy">
           <article className="article-sheet">
             <header className="article-header">
-              <span className="meta-label">{boards[post.board]}</span>
+              <span className="meta-label">{boardName(boards, post.board)}</span>
               <h1>{post.title}</h1>
               <p className="muted">
                 {post.author.nickname} · {dateText(post.createdAt)}
@@ -98,13 +101,15 @@ function Article({ post, apiPath }: { post: PostDetail; apiPath: string }) {
             {post.recipe && (
               <section className="article-recipe">
                 <h2>{post.recipe.name}</h2>
+                <p className="recipe-abv">{abvText(post.recipe)}</p>
+                {post.recipe.censored && (
+                  <p className="recipe-censored">AI가 부적절한 표현을 *로 가렸어요.</p>
+                )}
                 <h3>재료</h3>
                 <ul className="cocktail-ingredients">
                   {post.recipe.ingredients.map((ingredient, index) => (
                     <li key={`${ingredient.ingredientSlug}-${index}`}>
-                      <Link to={`/ingredients/${segment(ingredient.ingredientSlug)}`}>
-                        {ingredient.ingredientName ?? ingredient.ingredientSlug}
-                      </Link>
+                      <span>{ingredient.ingredientName ?? ingredient.ingredientSlug}</span>
                       <span>
                         {ingredient.amount} {ingredient.unit}
                       </span>
@@ -259,83 +264,9 @@ function ReportForm({ postId, onDone }: { postId: string; onDone: () => void }) 
   )
 }
 
-function Comments({
-  apiPath,
-  canWrite,
-  returnTo,
-}: {
-  apiPath: string
-  canWrite: boolean
-  returnTo: string
-}) {
-  const [page, setPage] = useState(0)
-  const [body, setBody] = useState('')
-  const path = `${apiPath}/comments`
-  const result = useResource<Page<Comment>>(withParams(path, { page, size: 20 }))
-  const mutation = useMutation({
-    mutationFn: (text: string) => api.post(path, { body: text }),
-    onSuccess: () => {
-      setBody('')
-      setPage(0)
-      return invalidate('/posts')
-    },
-  })
-
-  return (
-    <section className="thread-panel">
-      <h2>댓글{result.data ? ` ${numberText(result.data.totalElements)}` : ''}</h2>
-      <AsyncData result={result} label="댓글을">
-        {(data) =>
-          data.items.length ? (
-            <>
-              <ul className="thread-list">
-                {data.items.map((comment) => (
-                  <li key={comment.id}>
-                    <strong>{comment.author.nickname}</strong>
-                    <time dateTime={comment.createdAt}>{dateText(comment.createdAt)}</time>
-                    <p className="formatted-text">{comment.body}</p>
-                  </li>
-                ))}
-              </ul>
-              <Paging page={data} onPage={setPage} />
-            </>
-          ) : (
-            <State title="아직 댓글이 없어요" />
-          )
-        }
-      </AsyncData>
-      {canWrite ? (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (body.trim()) mutation.mutate(body.trim())
-          }}
-          className="inline-form"
-        >
-          <label className="field">
-            댓글 쓰기
-            <textarea
-              rows={3}
-              value={body}
-              onChange={(event) => setBody(event.target.value)}
-              maxLength={1000}
-              required
-            />
-          </label>
-          <button
-            type="submit"
-            className="button button-solid"
-            disabled={mutation.isPending || !body.trim()}
-          >
-            댓글 등록
-          </button>
-          <FormError error={mutation.error} />
-        </form>
-      ) : (
-        <Link className="button button-glass" to={withParams('/login', { returnTo })}>
-          로그인하고 댓글 쓰기
-        </Link>
-      )}
-    </section>
-  )
+/** 도수 표시: 작성자가 적은 값 · 자동 계산한 추정값(AI가 다듬는 중) (1-Pager 017 · 018) */
+function abvText(recipe: NonNullable<PostDetail['recipe']>) {
+  if (recipe.abv === null) return '도수를 계산하고 있어요. 잠시 뒤 새로고침하면 보여요.'
+  if (!recipe.abvEstimated) return `도수 ${recipe.abv}%`
+  return recipe.abvPending ? `도수 약 ${recipe.abv}% (AI가 다시 계산하는 중)` : `도수 약 ${recipe.abv}% (자동 계산)`
 }

@@ -28,7 +28,15 @@ public class AuthService {
         this.clock = clock;
     }
 
+    /** 지금 가입 화면이 보여 주는 약관 판. 약관 문구를 바꾸면 함께 올린다(frontend TERMS_VERSION과 같다). */
+    public static final String TERMS_VERSION = "2026-12-04";
+
     public User signup(String rawEmail, String rawNickname, String password) {
+        return signup(rawEmail, rawNickname, password, false);
+    }
+
+    /** 필수 약관 동의는 요청 검증(@AssertTrue)이 보장한다. 마케팅 수신 동의는 선택이다. */
+    public User signup(String rawEmail, String rawNickname, String password, boolean marketingAgreed) {
         String email = AccountInputs.normalizeEmail(rawEmail);
         String nickname = AccountInputs.normalizeNickname(rawNickname);
         AccountInputs.requirePasswordWithinLimit(password);
@@ -39,6 +47,7 @@ public class AuthService {
             throw new ApiException(ErrorCode.NICKNAME_TAKEN);
         }
         User user = User.register(email, passwordEncoder.encode(password), nickname, UserRole.MEMBER, clock.instant());
+        user.agreeTerms(TERMS_VERSION, marketingAgreed, clock.instant());
         try {
             return userRepository.saveAndFlush(user);
         } catch (DataIntegrityViolationException exception) {

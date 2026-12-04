@@ -10,6 +10,10 @@
 @import './theme.css';
 @import './controls.css';
 @import './navigation.css';
+@import './picker.css';
 @import './refine.css';
-@import './tint.css';
 @import './product.css';
+@import './elements.css';
+@import './elements-surfaces.css';
+@import './area-sizing.css';
+@import './dock-and-type.css';

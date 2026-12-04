@@ -154,7 +154,7 @@ function ChatHeader({
     <header className="chat-room-header">
       <div>
         <h1>{chat?.title ?? 'AI 상담'}</h1>
-        <p className="muted">콕텔로 AI 상담사 · 답변은 참고용이에요</p>
+        <p className="muted">Koktelo AI 상담사 · 답변은 참고용이에요</p>
       </div>
       {chat && !chat.ticketId && (
         <button
@@ -188,7 +188,7 @@ function ChatMessages({
     <>
       {!messages.length && !pending && (
         <div className="chat-welcome">
-          <Bubble role="assistant" text="안녕하세요! 콕텔로 AI 상담사예요. 무엇을 도와드릴까요?" />
+          <Bubble role="assistant" text="안녕하세요! Koktelo Community AI 상담사예요. 무엇을 도와드릴까요?" />
           <div className="chat-suggestions">
             {suggestions.map((text) => (
               <button

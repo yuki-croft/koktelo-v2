@@ -1,5 +1,6 @@
 package com.koktelo.community.dto;
 
+import com.koktelo.community.domain.Board;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
@@ -18,7 +19,7 @@ import java.util.List;
  */
 public record PostInput(
         @NotNull(message = "게시판을 선택해 주세요.")
-        @Pattern(regexp = "recipes|questions", message = "알 수 없는 게시판이에요.")
+        @Pattern(regexp = Board.KEY_PATTERN, message = "알 수 없는 게시판이에요.")
         String board,
         @NotBlank(message = "제목을 입력해 주세요.")
         @Size(max = 120, message = "제목은 120자 이하로 입력해 주세요.")

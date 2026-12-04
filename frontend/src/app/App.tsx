@@ -17,11 +17,8 @@ const PostEditor = lazy(() =>
 const Catalog = lazy(() =>
   import('../features/catalog/Catalog').then((module) => ({ default: module.Catalog })),
 )
-const Ingredients = lazy(() =>
-  import('../features/catalog/Ingredients').then((module) => ({ default: module.Ingredients })),
-)
 const AuthPage = lazy(() =>
-  import('../features/account/Account').then((module) => ({ default: module.AuthPage })),
+  import('../features/account/AuthPage').then((module) => ({ default: module.AuthPage })),
 )
 const MyPage = lazy(() =>
   import('../features/account/Account').then((module) => ({ default: module.MyPage })),
@@ -70,9 +67,10 @@ function NotFound() {
   )
 }
 
+const SITE_NAME = 'Koktelo Community'
+
 const titles = [
   ['/cocktails', '칵테일 도감'],
-  ['/ingredients', '재료 진열장'],
   ['/support', '고객 지원'],
   ['/me', '마이'],
   ['/notifications', '알림'],
@@ -88,7 +86,10 @@ export function App() {
   const { pathname } = useLocation()
 
   useEffect(() => {
-    document.title = `${titles.find(([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`))?.[1] ?? '바 저널'} · 콕텔로`
+    const page = titles.find(
+      ([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+    )?.[1]
+    document.title = page ? `${page} · ${SITE_NAME}` : SITE_NAME
   }, [pathname])
 
   return (
@@ -100,7 +101,6 @@ export function App() {
           <Route path="community" element={<Navigate replace to="/" />} />
           <Route path="community/posts/:id" element={<Post />} />
           <Route path="cocktails/:slug?" element={<Catalog />} />
-          <Route path="ingredients/:slug?" element={<Ingredients />} />
           <Route path="login" element={<AuthPage mode="login" />} />
           <Route path="signup" element={<AuthPage mode="signup" />} />
           <Route path="password/forgot" element={<AuthPage mode="forgot" />} />

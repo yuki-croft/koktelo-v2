@@ -1,5 +1,7 @@
 export type Role = 'member' | 'admin' | 'master'
-export type Board = 'recipes' | 'questions'
+/** 게시판 키. recipes · questions에 관리자가 이어서 추가한다 (1-Pager 017) */
+export type Board = string
+export type BoardKind = 'recipe' | 'general'
 export type Theme = 'system' | 'light' | 'dark'
 export type Source = 'official' | 'community'
 
@@ -17,6 +19,9 @@ export interface ProblemDetail {
   detail?: string
   code?: string
   errors?: { field: string; message: string }[]
+  /** ACCOUNT_SUSPENDED: 남은 날(올림)과 정지 종료 시각 (1-Pager 017) */
+  remainingDays?: number
+  suspendedUntil?: string
 }
 
 export interface Me {
@@ -120,6 +125,12 @@ export interface PostDetail extends PostSummary {
   recipe:
     | (Omit<RecipeInput, 'ingredients'> & {
         ingredients: (RecipeInput['ingredients'][number] & { ingredientName?: string })[]
+        /** EXAONE이 재료 · 분량으로 계산한 추정 도수 (1-Pager 017) */
+        abvEstimated: boolean
+        /** EXAONE이 추정값을 다시 계산하는 중 (작성자가 비워 두고 저장한 직후, 1-Pager 018부터 abv는 공식 추정값으로 채워져 있다) */
+        abvPending: boolean
+        /** AI가 글 · 레시피의 욕설을 찾아 *로 가렸다 (1-Pager 018) */
+        censored: boolean
       })
     | null
 }
@@ -201,6 +212,7 @@ export interface ManagedPost extends PostSummary {
 
 export interface ManagedBoard {
   key: Board
+  kind: BoardKind
   name: string
   description: string
   enabled: boolean

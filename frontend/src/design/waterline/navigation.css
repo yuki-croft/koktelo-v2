@@ -18,7 +18,7 @@
     gap: 6px;
     border-radius: var(--wl-nav-radius);
   }
-  .wl-choice button svg {
+  .wl-choice button .kt-icon {
     flex: none;
   }
 
@@ -49,7 +49,7 @@
     width: 100%;
     gap: 8px;
     padding: 3px 14px;
-    border-radius: 18px;
+    border-radius: var(--md-sys-shape-corner-large);
   }
   .wl-catalog-search input {
     width: 100%;
@@ -64,7 +64,7 @@
   .wl-site .wl-catalog-filters .wl-list-trigger {
     width: 100%;
   }
-  .wl-catalog-filters .wl-list-trigger svg {
+  .wl-catalog-filters .wl-list-trigger .kt-icon {
     margin-inline-start: auto;
   }
   .wl-catalog-filters [role='status'] {
@@ -72,7 +72,7 @@
     white-space: nowrap;
   }
   .wl-catalog-filters .wl-list-liquid {
-    border-radius: 13px;
+    border-radius: var(--md-shape-field);
     --kt-glass-depth: 0 2px 6px color-mix(in srgb, var(--wl-ink) 9%, transparent);
   }
 
@@ -82,12 +82,12 @@
     display: grid;
     grid-template-columns: 44px minmax(108px, auto) 44px;
     gap: 8px;
-    border-radius: 17px;
+    border-radius: var(--md-sys-shape-corner-large);
   }
   .wl-site .wl-measure button:not([data-variant]) {
     padding: 0;
     border-color: transparent;
-    border-radius: 12px;
+    border-radius: var(--md-shape-card-inner);
     background: color-mix(in srgb, var(--wl-paper) 75%, transparent);
     box-shadow: inset 0 1px 0 var(--kt-glass-highlight);
     font-size: 18px;
@@ -110,7 +110,7 @@
   }
   .wl-volume > span {
     height: 3px;
-    border-radius: 10px;
+    border-radius: var(--md-shape-card-inner);
     background: var(--wl-line);
     transition: background-color 220ms var(--wl-curve);
   }
@@ -153,14 +153,14 @@
   }
 
   .wl-journal .wl-list {
-    --wl-board-radius: 15px;
+    --wl-board-radius: var(--md-sys-shape-corner-large);
     width: min(260px, calc(100% / 1.2));
   }
   .wl-site .wl-journal .wl-list-trigger {
     width: 100%;
     border-radius: var(--wl-board-radius);
   }
-  .wl-journal .wl-list-trigger svg {
+  .wl-journal .wl-list-trigger .kt-icon {
     margin-inline-start: auto;
   }
   .wl-journal .wl-list-liquid {
@@ -175,7 +175,7 @@
   }
   .wl-desk .wl-list-liquid,
   .wl-site .wl-desk .wl-list-trigger {
-    border-radius: 11px;
+    border-radius: var(--md-shape-card-inner);
   }
 
   .wl-choice[data-appearance='library'] {

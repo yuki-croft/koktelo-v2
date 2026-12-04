@@ -1,5 +1,5 @@
 import type { ReactNode, SelectHTMLAttributes } from 'react'
-import { ChevronDown, CircleAlert, ImageOff, Inbox, LoaderCircle } from 'lucide-react'
+import { ChevronDown, CircleAlert, ImageOff, Inbox } from './icons'
 import { numberText, errorText } from './text'
 import type { Page } from './api/types'
 
@@ -34,11 +34,15 @@ export function State({
   description?: string
   action?: ReactNode
 }) {
-  const Icon = kind === 'loading' ? LoaderCircle : kind === 'error' ? CircleAlert : Inbox
+  const Icon = kind === 'error' ? CircleAlert : Inbox
   return (
     <div className={`state state--${kind}`} role="status">
       <span className="state-icon">
-        <Icon size={22} aria-hidden />
+        {kind === 'loading' ? (
+          <span className="state-loader-shape" aria-hidden />
+        ) : (
+          <Icon size={24} aria-hidden />
+        )}
       </span>
       <strong>{title}</strong>
       {description && <p>{description}</p>}

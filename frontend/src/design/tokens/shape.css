@@ -11,6 +11,18 @@
   --md-sys-shape-corner-large: 16px;
   --md-sys-shape-corner-extra-large: 28px;
   --md-sys-shape-corner-full: 9999px;
+
+  /* 역할별 곡률(참고 디자인 frontend/src/shared/theme/tokens.css와 같은 값, 2026-12-04 일괄 적용)
+     안쪽 요소는 바깥 곡률 − 안쪽 여백(동심 곡률)이다. */
+  --md-shape-capsule: 9999px;
+  --md-shape-sidebar: 28px;
+  --md-shape-sheet: 28px;
+  --md-shape-sheet-inner: calc(var(--md-shape-sheet) - 14px);
+  --md-shape-card: 24px;
+  --md-shape-card-inner: calc(var(--md-shape-card) - 12px);
+  --md-shape-field: 14px;
+  --md-shape-morph-pressed: 14px;
+  --md-shape-group-inner: 8px;
 }
 
 :root[data-shape='round'] {

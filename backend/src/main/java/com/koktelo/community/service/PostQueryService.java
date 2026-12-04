@@ -5,7 +5,6 @@ import com.koktelo.catalog.repository.CocktailRepository;
 import com.koktelo.common.error.ApiException;
 import com.koktelo.common.error.ErrorCode;
 import com.koktelo.common.web.PageResponse;
-import com.koktelo.community.domain.BoardKey;
 import com.koktelo.community.domain.Post;
 import com.koktelo.community.domain.PostRecipe;
 import com.koktelo.community.dto.CommunityResponses.BoardResponse;
@@ -51,13 +50,12 @@ public class PostQueryService {
 
     public List<BoardResponse> boards() {
         return boardRepository.findAllByOrderBySortOrderAsc().stream()
-                .map(board -> new BoardResponse(board.getKey().value(), board.getName(), board.getDescription(),
-                        board.isEnabled()))
+                .map(BoardResponse::from)
                 .toList();
     }
 
     public PageResponse<PostSummary> list(String boardKey, boolean popular, int page, int size) {
-        Long boardId = boardRepository.findByKey(BoardKey.fromValue(boardKey))
+        Long boardId = boardRepository.findByKey(boardKey)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND)).getId();
         return summaries(postRepository.findVisibleByBoard(boardId,
                 PageRequest.of(page, size, popular ? POPULAR : LATEST)));
@@ -80,7 +78,7 @@ public class PostQueryService {
         }
         boolean owner = post.isWrittenBy(viewerId);
         boolean registrable = owner && recipe != null && catalogSlug == null
-                && post.getBoard().getKey() == BoardKey.RECIPES;
+                && post.getBoard().isRecipe();
         return new ViewerState(viewerQuery.likedBy(post.getId(), viewerId),
                 viewerQuery.recipeFavoritedBy(post.getId(), viewerId), owner, registrable);
     }

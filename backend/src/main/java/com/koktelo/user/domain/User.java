@@ -40,6 +40,17 @@ public class User {
     @Column(name = "suspended_until", columnDefinition = TIMESTAMPTZ)
     private Instant suspendedUntil;
 
+    /** 필수 약관 동의 시각 · 판(V13). 가입할 때 정해지고 바뀌지 않는다. */
+    @Column(name = "terms_agreed_at", updatable = false, columnDefinition = TIMESTAMPTZ)
+    private Instant termsAgreedAt;
+
+    @Column(name = "terms_version", updatable = false)
+    private String termsVersion;
+
+    /** 마케팅 정보 수신 동의 시각(선택). 동의하지 않았으면 null */
+    @Column(name = "marketing_agreed_at", columnDefinition = TIMESTAMPTZ)
+    private Instant marketingAgreedAt;
+
     @Column(name = "created_at", nullable = false, updatable = false, columnDefinition = TIMESTAMPTZ)
     private Instant createdAt;
 
@@ -60,6 +71,25 @@ public class User {
         user.createdAt = now;
         user.updatedAt = now;
         return user;
+    }
+
+    /** 가입 약관 동의를 남긴다. 필수 약관은 가입 조건이라 항상 남고, 마케팅 수신은 고른 경우에만 남긴다. */
+    public void agreeTerms(String version, boolean marketing, Instant now) {
+        this.termsAgreedAt = now;
+        this.termsVersion = version;
+        this.marketingAgreedAt = marketing ? now : null;
+    }
+
+    public Instant getTermsAgreedAt() {
+        return termsAgreedAt;
+    }
+
+    public String getTermsVersion() {
+        return termsVersion;
+    }
+
+    public Instant getMarketingAgreedAt() {
+        return marketingAgreedAt;
     }
 
     public void changeNickname(String nickname, Instant now) {

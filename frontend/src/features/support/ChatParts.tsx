@@ -1,5 +1,5 @@
 import type { KeyboardEvent } from 'react'
-import { ArrowUpRight, Headphones, UserRound } from 'lucide-react'
+import { ArrowUpRight, Headphones, UserRound } from '../../shared/icons'
 import { Link } from 'react-router'
 import { segment } from '../../shared/api/client'
 import { dateText } from '../../shared/text'

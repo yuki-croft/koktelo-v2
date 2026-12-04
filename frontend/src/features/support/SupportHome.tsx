@@ -1,4 +1,4 @@
-import { MessageCircle, Plus } from 'lucide-react'
+import { MessageCircle, Plus } from '../../shared/icons'
 import { Link } from 'react-router'
 import { segment, withParams } from '../../shared/api/client'
 import { useResource } from '../../shared/api/queries'
@@ -7,6 +7,12 @@ import { useListLocation } from '../../shared/location'
 import { dateText } from '../../shared/text'
 import { AsyncData, PageHeading, Paging, State } from '../../shared/ui'
 import { TicketRows } from './Support'
+import { DockSwitch } from '../../design/waterline/DockSwitch'
+
+const supportTabs = [
+  { value: 'chats', label: 'AI 상담' },
+  { value: 'tickets', label: '운영팀 문의' },
+] as const
 
 /** /support: AI 상담 목록(기본)과 운영팀 문의 목록 두 탭. */
 export function SupportHome() {
@@ -29,14 +35,13 @@ export function SupportHome() {
           </Link>
         }
       />
-      <div className="glass-switch support-tabs" aria-label="고객 지원 목록">
-        <button type="button" aria-pressed={!tickets} onClick={() => update('tab', '')}>
-          AI 상담
-        </button>
-        <button type="button" aria-pressed={tickets} onClick={() => update('tab', 'tickets')}>
-          운영팀 문의
-        </button>
-      </div>
+      <DockSwitch
+        className="support-tabs"
+        label="고객 지원 목록"
+        value={tickets ? 'tickets' : 'chats'}
+        options={supportTabs}
+        onChange={(next) => update('tab', next === 'tickets' ? 'tickets' : '')}
+      />
       <div className="support-list">
         {tickets ? (
           <AsyncData result={ticketPage} label="문의를">
@@ -84,12 +89,7 @@ function ChatRows({ chats }: { chats: ChatSummary[] }) {
   ) : (
     <State
       title="아직 상담 내역이 없어요"
-      description="새 상담을 열고 궁금한 점을 물어보세요."
-      action={
-        <Link to="/support/new" className="button button-glass">
-          새 상담 시작
-        </Link>
-      }
+      description="위의 ‘새 상담’을 눌러 궁금한 점을 물어보세요."
     />
   )
 }

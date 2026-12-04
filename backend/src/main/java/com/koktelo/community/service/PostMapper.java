@@ -21,7 +21,7 @@ final class PostMapper {
     static PostSummary summary(Post post, String catalogSlug) {
         return new PostSummary(
                 String.valueOf(post.getId()),
-                post.getBoard().getKey().value(),
+                post.getBoard().getKey(),
                 post.getTitle(),
                 excerpt(post.getBody()),
                 author(post),
@@ -47,8 +47,11 @@ final class PostMapper {
                 recipe.getName(),
                 recipe.getCategory().getSlug(),
                 recipe.getAbv() == null ? null : recipe.getAbv().doubleValue(),
+                recipe.isAbvEstimated(),
+                recipe.isAbvPending(),
                 recipe.getLines().stream().map(PostMapper::line).toList(),
-                recipe.steps());
+                recipe.steps(),
+                recipe.isCensorMasked());
     }
 
     /** 공백을 한 칸으로 합치고 앞 140자(코드 포인트 기준, 이모지가 반으로 잘리지 않게). */

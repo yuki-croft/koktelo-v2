@@ -31,7 +31,9 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<ProblemDetail> handleApiException(ApiException exception) {
         ErrorCode code = exception.errorCode();
         log.info("event=api.error code={} status={}", code.name(), code.status().value());
-        return ResponseEntity.status(code.status()).body(ProblemDetails.of(code));
+        ProblemDetail problem = ProblemDetails.of(code, exception.getMessage());
+        exception.properties().forEach(problem::setProperty);
+        return ResponseEntity.status(code.status()).body(problem);
     }
 
     /** 로그인 실패. 없는 이메일과 틀린 비밀번호를 구분하지 않는다(가입 여부 노출 방지). */
@@ -40,7 +42,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return handleApiException(new ApiException(ErrorCode.INVALID_CREDENTIALS));
     }
 
-    /** 정지 · 영구 정지 계정의 로그인 시도. */
+    /** 정지 · 영구 정지 계정. 로그인은 LoginService가 비밀번호를 확인한 뒤 자세한 안내로 바꾼다. */
     @ExceptionHandler(AccountStatusException.class)
     public ResponseEntity<ProblemDetail> handleAccountStatus(AccountStatusException exception) {
         return handleApiException(new ApiException(ErrorCode.ACCOUNT_SUSPENDED));

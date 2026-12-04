@@ -4,11 +4,12 @@ import { LENS_FEEL, type LensBox } from '../glass/lensMotion'
 import { useLensMotionMode, useLensMover } from '../glass/useLensMover'
 
 const lensSize = {
-  main: { inline: -2, block: 2 },
+  main: { inline: 2, block: 2 }, // 사방 같은 틈(3px) — 바와 렌즈의 캡슐 R이 동심이 된다
   photo: { inline: 0, block: 2 },
   methods: { inline: -4, block: -5 },
   editor: { inline: -3, block: -4 },
   library: { inline: -3, block: -3 },
+  dock: { inline: 2, block: 2 }, // 하단 독과 같은 렌즈: 사방 3px 틈, 바와 동심 캡슐 (1-Pager 018)
 }
 
 /**
@@ -112,7 +113,7 @@ export function WaterlineNav({
     if (!bar || appearance !== 'main') return
     const media = window.matchMedia(stackedQuery)
     const parts = () =>
-      [...bar.querySelectorAll<Element>(':scope > :is(a, button) > :is(svg, .wl-nav-label)')]
+      [...bar.querySelectorAll<Element>(':scope > :is(a, button) > :is(svg, .kt-icon, .wl-nav-label)')]
     /** 칸 가운데에서 본 아이콘 · 글자 가운데 — 같은 배치 안에서는 칸 크기가 바뀌어도 거의 그대로다 */
     const offsets = () =>
       parts().map((part) => {

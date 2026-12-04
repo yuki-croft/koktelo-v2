@@ -1,6 +1,7 @@
 package com.koktelo.auth.dto;
 
 import com.koktelo.user.service.AccountInputs;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -31,7 +32,10 @@ public final class AuthRequests {
             @NotBlank(message = PASSWORD_RULE)
             @Size(min = AccountInputs.PASSWORD_MIN_LENGTH, max = AccountInputs.PASSWORD_MAX_BYTES,
                     message = PASSWORD_RULE)
-            String password) {
+            String password,
+            @AssertTrue(message = "필수 약관(서비스 이용약관 · 개인정보 수집 및 이용)에 동의해야 가입할 수 있어요.")
+            boolean termsAgreed,
+            boolean marketingAgreed) {
         public Signup {
             email = AccountInputs.normalizeEmail(email);
             nickname = AccountInputs.normalizeNickname(nickname);

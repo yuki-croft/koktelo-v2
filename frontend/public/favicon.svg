@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 헤더 로고(Shell.tsx Brand)와 같은 모양 · 같은 획. 색만 고정한다 -->
+  <style>
+    path { stroke: #195cb9; }
+    @media (prefers-color-scheme: dark) { path { stroke: #adc7ff; } }
+  </style>
+  <path d="M3.8 9.5c2.5 6.1 6.3 9.1 12.2 9.1s9.7-3 12.2-9.1c-3.5 1.4-6.7 1.6-11 .3-4.7-1.5-8.8-1.7-13.4-.3Z M16 18.8v6.4c0 1.5-2.8 2.5-5 2.8h10" />
+  <path d="m21 9 3.6-5" />
+</svg>

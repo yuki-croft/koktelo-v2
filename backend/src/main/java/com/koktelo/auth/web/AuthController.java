@@ -54,7 +54,7 @@ public class AuthController {
     public ResponseEntity<AuthResponse> signup(@Valid @RequestBody AuthRequests.Signup body,
             HttpServletRequest request, HttpServletResponse response) {
         web.origins().check(request);
-        var user = authService.signup(body.email(), body.nickname(), body.password());
+        var user = authService.signup(body.email(), body.nickname(), body.password(), body.marketingAgreed());
         return respond(authTokenService.signIn(user), response);
     }
 

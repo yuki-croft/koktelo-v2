@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { MessagesSquare, Plus } from 'lucide-react'
+import { MessagesSquare, Plus } from '../../shared/icons'
 import { Link, useParams } from 'react-router'
 import { api, segment, withParams } from '../../shared/api/client'
 import { invalidate, useResource } from '../../shared/api/queries'
@@ -27,13 +27,9 @@ export function SupportPage({ admin = false }: { admin?: boolean }) {
         title={admin ? '문의 관리' : '고객 지원'}
         description={admin ? undefined : '문의 답변은 내 문의에서 확인할 수 있어요.'}
         action={
-          admin ? (
-            <Link to="/admin/support/stats" className="button button-glass">
-              민원 통계
-            </Link>
-          ) : (
+          admin ? undefined : (
             <Link to="/support/new" className="button button-solid">
-              <Plus size={17} aria-hidden />
+              <Plus size={18} aria-hidden />
               문의하기
             </Link>
           )

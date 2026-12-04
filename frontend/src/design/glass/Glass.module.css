@@ -100,19 +100,6 @@
 }
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  /* standard: 블러만, 틴트 10%p 더 진하게 · 바깥 그림자만 (베벨 · 굴절 · 반사광 없음) */
-  :global(:root[data-quality='standard']) .glass {
-    background: color-mix(
-      in srgb,
-      var(--kt-glass-tint) min(100%, calc(var(--kt-glass-alpha) + 10%)),
-      transparent
-    );
-    border-color: var(--kt-glass-line);
-    box-shadow: var(--kt-glass-depth);
-    -webkit-backdrop-filter: blur(var(--kt-glass-blur)) saturate(140%);
-    backdrop-filter: blur(var(--kt-glass-blur)) saturate(140%);
-  }
-
   /* liquid: 블러 + 채도 + 재질별 베벨 · 그림자 */
   :global(:root[data-quality='liquid']) .glass {
     background: color-mix(in srgb, var(--kt-glass-tint) var(--kt-glass-alpha), transparent);
@@ -188,7 +175,7 @@
 
 /*
  * 렌즈 (GlassLens) — 내비 선택 · 스위치 손잡이. 위치 · 크기는 쓰는 쪽(transform · width · height).
- * lite · standard: 선택 컨테이너 색 알약을 내용 아래에 (불투명이라 대비는 M3 짝이 보장).
+ * lite: 선택 컨테이너 색 알약을 내용 아래에 (불투명이라 대비는 M3 짝이 보장).
  */
 .lens {
   position: absolute;

@@ -7,7 +7,7 @@ import {
   useState,
   type KeyboardEvent,
 } from 'react'
-import { Check, ChevronDown } from 'lucide-react'
+import { Check, ChevronDown } from '../../shared/icons'
 import { Glass } from '../glass/Glass'
 import { useQuality } from '../quality/QualityContext'
 

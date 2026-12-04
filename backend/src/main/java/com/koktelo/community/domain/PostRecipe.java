@@ -24,6 +24,10 @@ import java.util.List;
 public class PostRecipe {
 
     static final String STEP_SEPARATOR = "\n";
+    public static final String ABV_NONE = "none";
+    public static final String ABV_PENDING = "pending";
+    public static final String CENSOR_PENDING = "pending";
+    static final String CENSOR_MASKED = "masked";
 
     @Id
     @Column(name = "post_id")
@@ -38,6 +42,24 @@ public class PostRecipe {
 
     @Column(precision = 5, scale = 2)
     private BigDecimal abv;
+
+    /** true면 EXAONE이 재료 · 분량으로 계산한 추정 도수(V12) */
+    @Column(name = "abv_estimated", nullable = false)
+    private boolean abvEstimated;
+
+    /** none · pending · done · failed. 계산 작업 상태는 AbvStore가 JDBC로 바꾼다 */
+    @Column(name = "abv_state", nullable = false)
+    private String abvState = ABV_NONE;
+
+    @Column(name = "abv_attempts", nullable = false)
+    private int abvAttempts;
+
+    /** none · pending · clean · masked · failed(V14). 검사 작업 상태는 CensorStore가 JDBC로 바꾼다 */
+    @Column(name = "censor_state", nullable = false)
+    private String censorState = CENSOR_PENDING;
+
+    @Column(name = "censor_attempts", nullable = false)
+    private int censorAttempts;
 
     @Column(nullable = false, columnDefinition = "text")
     private String instructions;
@@ -60,7 +82,15 @@ public class PostRecipe {
     public void replace(RecipeContent content) {
         this.name = content.name();
         this.category = content.category();
-        this.abv = content.abv();
+        // 도수를 비워 두면 공식으로 바로 추정하고 EXAONE이 다시 계산한다(1-Pager 018). 적으면 그 값을 그대로 쓴다.
+        boolean blank = content.abv() == null;
+        this.abv = blank ? AbvFormula.estimate(content.lines()) : content.abv();
+        this.abvEstimated = blank;
+        this.abvState = blank ? ABV_PENDING : ABV_NONE;
+        this.abvAttempts = 0;
+        // 고친 글은 욕설 검사를 다시 받는다
+        this.censorState = CENSOR_PENDING;
+        this.censorAttempts = 0;
         this.instructions = String.join(STEP_SEPARATOR, content.steps());
         this.lines.clear();
         this.lines.addAll(content.lines());
@@ -84,6 +114,25 @@ public class PostRecipe {
 
     public BigDecimal getAbv() {
         return abv;
+    }
+
+    public boolean isAbvEstimated() {
+        return abvEstimated;
+    }
+
+    /** 도수 계산을 기다리는 중인지(저장 뒤 EXAONE 작업 대상) */
+    public boolean isAbvPending() {
+        return ABV_PENDING.equals(abvState);
+    }
+
+    /** 욕설 검사를 기다리는 중인지(저장 뒤 CensorWorker 대상) */
+    public boolean isCensorPending() {
+        return CENSOR_PENDING.equals(censorState);
+    }
+
+    /** AI가 욕설을 찾아 가렸는지 */
+    public boolean isCensorMasked() {
+        return CENSOR_MASKED.equals(censorState);
     }
 
     public List<RecipeLine> getLines() {

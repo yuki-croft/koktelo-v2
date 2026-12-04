@@ -97,11 +97,38 @@ class AuthFlowWebTest extends AuthWebTestBase {
     void suspendedAccountCannotLogin() throws Exception {
         postAuth("/api/v1/auth/signup", SIGNUP_JSON, null).andExpect(status().isOk());
         ReflectionTestUtils.setField(users.get(1L), "status", UserStatus.SUSPENDED);
-        ReflectionTestUtils.setField(users.get(1L), "suspendedUntil", Instant.parse("2999-01-01T00:00:00Z"));
+        Instant until = clock.instant().plus(Duration.ofDays(3)).minus(Duration.ofHours(1));
+        ReflectionTestUtils.setField(users.get(1L), "suspendedUntil", until);
 
         postAuth("/api/v1/auth/login", LOGIN_JSON, null)
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.code").value("ACCOUNT_SUSPENDED"));
+                .andExpect(jsonPath("$.code").value("ACCOUNT_SUSPENDED"))
+                .andExpect(jsonPath("$.remainingDays").value(3))
+                .andExpect(jsonPath("$.suspendedUntil").value(until.toString()))
+                .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("3일 남았어요")));
+    }
+
+    @Test
+    void suspendedAccountWithWrongPasswordLooksLikeNormalFailure() throws Exception {
+        postAuth("/api/v1/auth/signup", SIGNUP_JSON, null).andExpect(status().isOk());
+        ReflectionTestUtils.setField(users.get(1L), "status", UserStatus.SUSPENDED);
+        ReflectionTestUtils.setField(users.get(1L), "suspendedUntil", clock.instant().plus(Duration.ofDays(3)));
+
+        postAuth("/api/v1/auth/login", """
+                {"email":"bar@example.com","password":"wrong-pass"}""", null)
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("INVALID_CREDENTIALS"))
+                .andExpect(jsonPath("$.remainingDays").doesNotExist());
+    }
+
+    @Test
+    void bannedAccountGetsBannedNotice() throws Exception {
+        postAuth("/api/v1/auth/signup", SIGNUP_JSON, null).andExpect(status().isOk());
+        ReflectionTestUtils.setField(users.get(1L), "status", UserStatus.BANNED);
+
+        postAuth("/api/v1/auth/login", LOGIN_JSON, null)
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("ACCOUNT_BANNED"));
     }
 
     @Test
@@ -109,7 +136,7 @@ class AuthFlowWebTest extends AuthWebTestBase {
         postAuth("/api/v1/auth/signup", SIGNUP_JSON, null).andExpect(status().isOk());
 
         postAuth("/api/v1/auth/signup", """
-                {"email":"BAR@EXAMPLE.COM","nickname":"다른사람","password":"secret123"}""", null)
+                {"email":"BAR@EXAMPLE.COM","nickname":"다른사람","password":"secret123","termsAgreed":true}""", null)
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("EMAIL_TAKEN"));
     }
@@ -122,6 +149,21 @@ class AuthFlowWebTest extends AuthWebTestBase {
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
                 .andExpect(jsonPath("$.errors[?(@.field=='password')]").exists())
                 .andExpect(jsonPath("$.errors[?(@.field=='nickname')]").exists());
+    }
+
+    @Test
+    void signupNeedsRequiredTermsAndRecordsOptionalMarketing() throws Exception {
+        postAuth("/api/v1/auth/signup", """
+                {"email":"t@example.com","nickname":"약관","password":"secret123"}""", null)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[?(@.field=='termsAgreed')]").exists());
+
+        postAuth("/api/v1/auth/signup", """
+                {"email":"t@example.com","nickname":"약관","password":"secret123",
+                 "termsAgreed":true,"marketingAgreed":true}""", null)
+                .andExpect(status().isOk());
+        org.assertj.core.api.Assertions.assertThat(users.get(1L).getTermsVersion()).isEqualTo("2026-12-04");
+        org.assertj.core.api.Assertions.assertThat(users.get(1L).getMarketingAgreedAt()).isNotNull();
     }
 
     @Test

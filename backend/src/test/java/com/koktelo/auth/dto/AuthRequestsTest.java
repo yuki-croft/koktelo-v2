@@ -14,7 +14,7 @@ class AuthRequestsTest {
 
     @Test
     void signupTrimsEmailBeforeValidation() {
-        var request = new AuthRequests.Signup(" Bar@Example.com ", " 칵테일러 ", "secret123");
+        var request = new AuthRequests.Signup(" Bar@Example.com ", " 칵테일러 ", "secret123", true, false);
 
         assertThat(request.email()).isEqualTo("bar@example.com");
         assertThat(request.nickname()).isEqualTo("칵테일러");

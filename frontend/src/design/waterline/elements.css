@@ -1,0 +1,269 @@
+/*
+ * 레퍼런스 UI 요소 (Desktop\frontend\src\shared\ui · m3-expressive.css) — 1-Pager 016 C1
+ * 버튼 · 입력칸 · 아이콘 모양(크기 · R · 글자 · 색 역할 · 눌림 모핑)만 맞춘다.
+ * 화면 배치(그리드 · 여백 · 순서)와 리퀴드 효과(Glass · 굴절 · --wl-glaze 광택 · 렌즈)는 건드리지 않는다.
+ * 칩 · 검색창 · 카드 · 재료 칸은 elements-surfaces.css. 수면 CSS 맨 뒤에 불러온다.
+ */
+
+/* ── 레퍼런스에만 있던 토큰 (m3ExpressiveTheme.ts · glass.css · tokens.css 값) ── */
+:root[data-design='waterline'] {
+  --md-sys-typescale-title-large: 600 1.375rem/1.75rem var(--md-ref-typeface-plain);
+  --md-sys-typescale-body-large: 400 1rem/1.5rem var(--md-ref-typeface-plain);
+  --md-sys-typescale-body-medium: 400 0.875rem/1.25rem var(--md-ref-typeface-plain);
+  --md-sys-typescale-body-small: 400 0.75rem/1rem var(--md-ref-typeface-plain);
+  --md-sys-typescale-label-large: 600 0.875rem/1.25rem var(--md-ref-typeface-plain);
+  --md-sys-typescale-label-medium: 600 0.75rem/1rem var(--md-ref-typeface-plain);
+  --md-accent-solid-bg: var(--md-sys-color-primary);
+  --md-accent-solid-fg: #ffffff;
+  --md-accent-soft-bg: var(--md-sys-color-primary-container);
+  --md-accent-soft-fg: var(--md-sys-color-on-primary-container);
+  --md-surface-card: var(--md-sys-color-surface-container-lowest);
+  --md-surface-page: var(--md-sys-color-surface);
+  --kt-ui-glass-card-alpha: 68%;
+  --kt-ui-glass-elevated-alpha: 74%;
+  --kt-ui-glass-control-alpha: 60%;
+  --kt-ui-glass-field-alpha: 56%;
+  --m3e-blur: blur(16px) saturate(var(--kt-glass-saturate));
+  --m3e-press: var(--kt-motion-spring-expressive-fast-spatial-duration)
+    var(--kt-motion-spring-expressive-fast-spatial);
+  --m3e-fade: var(--kt-motion-spring-default-effects-duration)
+    var(--kt-motion-spring-default-effects);
+}
+:root[data-design='waterline'][data-theme='dark'] {
+  --md-accent-solid-bg: #2563eb;
+  --md-surface-card: var(--md-sys-color-surface-container);
+  --kt-ui-glass-card-alpha: 64%;
+  --kt-ui-glass-elevated-alpha: 72%;
+  --kt-ui-glass-control-alpha: 58%;
+  --kt-ui-glass-field-alpha: 52%;
+}
+/* lite: 불투명 · 흐림 없음 (레퍼런스 투명도 줄이기 폴백) */
+:root[data-design='waterline'][data-quality='lite'] {
+  --kt-ui-glass-card-alpha: 100%;
+  --kt-ui-glass-elevated-alpha: 100%;
+  --kt-ui-glass-control-alpha: 100%;
+  --kt-ui-glass-field-alpha: 100%;
+  --m3e-blur: none;
+}
+
+/* ── 사이트 이름 (Koktelo = 에스페란토 '칵테일', Community = 영어) ── */
+.brand-name {
+  white-space: nowrap;
+}
+.brand-name > span {
+  font-weight: 450;
+  opacity: 0.72;
+}
+
+/* ── 아이콘 (M3Icon) ── */
+.kt-icon {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  line-height: 1;
+  user-select: none;
+  font-variation-settings:
+    'FILL' 0,
+    'wght' var(--kt-icon-weight, 400),
+    'GRAD' 0,
+    'opsz' 24;
+}
+.kt-icon.is-filled {
+  font-variation-settings:
+    'FILL' 1,
+    'wght' var(--kt-icon-weight, 400),
+    'GRAD' 0,
+    'opsz' 24;
+}
+
+:root[data-design='waterline'] {
+  /* ── 버튼 (M3Button: filled · tonal · text, 높이 40 · 알약 · label-large) ── */
+  .wl-site.wl-site :is(.button, .icon-button, .text-button, .back-link, .wl-link-action) {
+    transition:
+      transform var(--m3e-press),
+      border-radius var(--m3e-press),
+      background-color var(--m3e-fade),
+      box-shadow var(--m3e-fade);
+  }
+  .wl-site.wl-site .button {
+    min-height: 40px;
+    padding: 8px 20px;
+    gap: 8px;
+    border-radius: var(--md-shape-capsule);
+    font: var(--md-sys-typescale-label-large);
+    letter-spacing: 0.1px;
+    -webkit-backdrop-filter: var(--m3e-blur);
+    backdrop-filter: var(--m3e-blur);
+  }
+  .wl-site.wl-site .button-small {
+    min-height: 36px;
+    padding-inline: 16px;
+  }
+  .wl-site.wl-site .button .kt-icon {
+    font-size: 18px !important;
+  }
+  .wl-site.wl-site :is(.button, .wl-link-action):hover:not(:disabled, [aria-disabled='true']) {
+    transform: translateY(-1px);
+  }
+  .wl-site.wl-site :is(.button, .wl-link-action):active:not(:disabled) {
+    scale: none;
+    border-radius: var(--md-shape-morph-pressed);
+    transform: scale(0.955);
+  }
+  .wl-site.wl-site :is(.button, .icon-button):is(:disabled, [aria-disabled='true']) {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+  .wl-site.wl-site .button-solid {
+    border-color: color-mix(in srgb, #ffffff 28%, var(--md-accent-solid-bg));
+    background: var(--wl-glaze), color-mix(in srgb, var(--md-accent-solid-bg) 84%, transparent);
+    color: var(--md-accent-solid-fg);
+    box-shadow:
+      var(--kt-glass-bevel-thick),
+      0 8px 22px -10px color-mix(in srgb, var(--md-accent-solid-bg) 68%, transparent);
+  }
+  .wl-site.wl-site .button-glass:not(.icon-button) {
+    border-color: color-mix(in srgb, var(--md-sys-color-primary) 22%, var(--kt-glass-edge));
+    background: var(--wl-glaze), color-mix(in srgb, var(--md-accent-soft-bg) 72%, transparent);
+    color: var(--md-accent-soft-fg);
+    box-shadow: var(--kt-glass-bevel), var(--kt-glass-float-near);
+  }
+  .wl-site.wl-site :is(.button-plain, .text-button, .back-link) {
+    border-color: transparent;
+    background: transparent;
+    color: var(--md-sys-color-primary);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .wl-site.wl-site :is(.text-button, .back-link) {
+    min-height: 40px;
+    padding-inline: 12px;
+    margin-inline: -12px;
+    border-radius: var(--md-shape-capsule);
+    font: var(--md-sys-typescale-label-large);
+    text-decoration: none;
+  }
+  .wl-site.wl-site :is(.button-plain, .text-button, .back-link):hover:not(:disabled) {
+    border-color: var(--kt-glass-edge);
+    background: color-mix(in srgb, var(--md-accent-soft-bg) 48%, transparent);
+    box-shadow: var(--kt-glass-bevel);
+  }
+  /* 테두리 알약 링크(바 저널 ↗ 등) = outlined */
+  .wl-site.wl-site .wl-link-action {
+    min-height: 40px;
+    padding: 0 20px;
+    gap: 8px;
+    border-color: var(--kt-glass-edge);
+    background: var(--wl-glaze), color-mix(in srgb, var(--kt-glass-surface) var(--kt-ui-glass-control-alpha), transparent);
+    color: var(--md-sys-color-primary);
+    font: var(--md-sys-typescale-label-large);
+    box-shadow: var(--kt-glass-bevel);
+  }
+  /* 원형 아이콘 버튼 (m3e-icon-btn) */
+  .wl-site.wl-site .icon-button {
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--kt-glass-edge);
+    border-radius: var(--md-shape-capsule);
+    background: var(--wl-glaze), color-mix(in srgb, var(--kt-glass-surface) var(--kt-ui-glass-control-alpha), transparent);
+    color: var(--md-sys-color-on-surface-variant);
+    box-shadow: var(--kt-glass-bevel), var(--kt-glass-float-near);
+    -webkit-backdrop-filter: var(--m3e-blur);
+    backdrop-filter: var(--m3e-blur);
+  }
+  .wl-site.wl-site .icon-button:active:not(:disabled) {
+    scale: none;
+    border-radius: var(--md-shape-morph-pressed);
+    transform: scale(0.93);
+  }
+  /* 주 행동(Glass action) — 굴절 · 광택은 그대로, 크기와 글자만 m3e-glass-action */
+  .wl-site.wl-site .wl-action.wl-action {
+    min-height: 44px;
+    padding-inline: 20px;
+    gap: 8px;
+    font: var(--md-sys-typescale-label-large);
+  }
+
+  /* ── 입력칸 (M3TextField: 라벨 label-medium · 칸 높이 50 · R 14 · 포커스 링) ── */
+  .wl-site.wl-site .field {
+    gap: 6px;
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-label-medium);
+  }
+  .wl-site.wl-site .field small {
+    font: var(--md-sys-typescale-body-small);
+  }
+  .wl-site.wl-site
+    :is(.field, form)
+    :is(input:not([type='file'], [type='checkbox'], [type='radio'], [type='search']), textarea),
+  .wl-site.wl-site .select-wrap select {
+    min-height: 50px;
+    padding: 0 16px;
+    border: 1px solid var(--kt-glass-edge);
+    border-radius: var(--md-shape-field);
+    background: var(--wl-glaze), color-mix(in srgb, var(--kt-glass-surface) var(--kt-ui-glass-field-alpha), transparent);
+    color: var(--md-sys-color-on-surface);
+    font: var(--md-sys-typescale-body-large);
+    box-shadow:
+      inset 0 1px 2px color-mix(in srgb, var(--md-sys-color-shadow, #000000) 8%, transparent),
+      var(--kt-glass-bevel);
+    -webkit-backdrop-filter: var(--m3e-blur);
+    backdrop-filter: var(--m3e-blur);
+    transition:
+      border-color var(--m3e-fade),
+      box-shadow var(--m3e-fade),
+      background-color var(--m3e-fade);
+  }
+  .wl-site.wl-site :is(.field, form) textarea {
+    padding-block: 13px;
+  }
+  .wl-site.wl-site .select-wrap select {
+    padding-inline-end: 40px;
+  }
+  .wl-site.wl-site .select-wrap .kt-icon {
+    right: 14px;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+  .wl-site.wl-site
+    :is(.field, form)
+    :is(input:not([type='file'], [type='checkbox'], [type='radio'], [type='search']), textarea):focus-visible,
+  .wl-site.wl-site .select-wrap select:focus-visible {
+    outline: none;
+    border-color: var(--md-sys-color-primary);
+    background-color: color-mix(in srgb, var(--kt-glass-surface) var(--kt-ui-glass-elevated-alpha), transparent);
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--md-sys-color-primary) 18%, transparent),
+      var(--kt-glass-bevel);
+  }
+  .wl-site.wl-site :is(.field, form) :is(input, textarea)::placeholder {
+    color: var(--md-sys-color-on-surface-variant);
+  }
+  .wl-site.wl-site .field .field-error,
+  .wl-site.wl-site .form-error {
+    color: var(--md-sys-color-error);
+    font: var(--md-sys-typescale-body-small);
+  }
+  .wl-site.wl-site .check-field {
+    color: var(--md-sys-color-on-surface);
+    font: var(--md-sys-typescale-body-medium);
+  }
+  .wl-site.wl-site .check-field input {
+    accent-color: var(--md-sys-color-primary);
+  }
+  .wl-site.wl-site :is(a, button, select, input, textarea, summary):focus-visible {
+    outline: 2px solid var(--md-sys-color-primary);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-design='waterline'] .wl-site.wl-site :is(.button, .icon-button, .wl-link-action) {
+    transition: none;
+  }
+  :root[data-design='waterline'] .wl-site.wl-site :is(.button, .wl-link-action):hover {
+    transform: none;
+  }
+}

@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react'
-import { Bell, BookOpen, FlaskRound, MessageCircle, MessagesSquare, UserRound } from 'lucide-react'
+import { useEffect, useRef, type RefObject } from 'react'
+import { Bell, BookOpen, MessageCircle, MessagesSquare, UserRound } from '../shared/icons'
 import { Link, useLocation } from 'react-router'
 import { Glass } from '../design/glass/Glass'
 import { WaterlineNav } from '../design/waterline/WaterlineNav'
@@ -20,16 +20,10 @@ const menu = [
     matches: (path: string) => path.startsWith('/cocktails'),
   },
   {
-    link: '/ingredients',
-    label: '재료',
-    icon: FlaskRound,
-    matches: (path: string) => path.startsWith('/ingredients'),
-  },
-  {
     link: '/me',
     label: '마이',
     icon: UserRound,
-    matches: (path: string) => /^\/(me|settings|notifications)(\/|$)/.test(path),
+    matches: (path: string) => /^\/(me|settings|notifications|login|signup|password)(\/|$)/.test(path),
   },
 ]
 
@@ -50,18 +44,40 @@ export function Brand({ waterline = false }: { waterline?: boolean }) {
         <path d="M3.8 9.5c2.5 6.1 6.3 9.1 12.2 9.1s9.7-3 12.2-9.1c-3.5 1.4-6.7 1.6-11 .3-4.7-1.5-8.8-1.7-13.4-.3Z M16 18.8v6.4c0 1.5-2.8 2.5-5 2.8h10" />
         <path d="m21 9 3.6-5" />
       </svg>
-      콕텔로
+      <span className="brand-name">
+        Koktelo <span>Community</span>
+      </span>
     </>
   )
   return waterline ? (
-    <Glass as={Link} variant="dock" refract={false} className="wl-brand" to="/">
+    <Glass as={Link} variant="dock" refract={false} className="wl-brand" to="/" aria-label="Koktelo Community 홈">
       {mark}
     </Glass>
   ) : (
-    <Link to="/" className="brand" aria-label="콕텔로 커뮤니티">
+    <Link to="/" className="brand" aria-label="Koktelo Community 홈">
       {mark}
     </Link>
   )
+}
+
+/**
+ * 하단 독 바의 빛을 커서가 아니라 고른 칸 가운데에 둔다 (1-Pager 017).
+ * 칸이 바뀌면 CSS 전환(@property --wl-glint-x)으로 미끄러지고, 창 폭이 바뀌면 다시 잰다.
+ */
+function useSelectedGlint(header: RefObject<HTMLElement | null>, active: number) {
+  useEffect(() => {
+    const bar = header.current?.querySelector<HTMLElement>('.wl-nav')
+    if (!bar) return
+    const place = () => {
+      const item = bar.querySelector<HTMLElement>(':scope > a[aria-current="page"]')
+      if (item) bar.style.setProperty('--wl-glint-x', `${item.offsetLeft + item.offsetWidth / 2}px`)
+      else bar.style.removeProperty('--wl-glint-x')
+    }
+    place()
+    const observer = new ResizeObserver(place)
+    observer.observe(bar)
+    return () => observer.disconnect()
+  }, [header, active])
 }
 
 export function Shell() {
@@ -69,6 +85,9 @@ export function Shell() {
   const user = useSession()
   const active = menu.findIndex((item) => item.matches(pathname))
   const header = useRef<HTMLElement>(null)
+  useSelectedGlint(header, active)
+  /** 로그인 전에는 '마이' 칸이 로그인 칸이 된다 — 머리글에 같은 로그인 버튼을 두지 않는다 */
+  const loginLink = `/login?returnTo=${encodeURIComponent(pathname + search)}`
 
   useEffect(() => {
     const element = header.current
@@ -104,25 +123,15 @@ export function Shell() {
           className="wl-nav"
           activeKey={menu[active]?.link ?? ''}
           aria-label="주 메뉴"
-          onPointerMove={(event) => {
-            if (
-              event.pointerType !== 'mouse' ||
-              document.documentElement.dataset.quality !== 'liquid' ||
-              window.matchMedia('(prefers-reduced-motion: reduce)').matches
-            )
-              return
-            const bar = event.currentTarget
-            bar.style.setProperty(
-              '--wl-glint-x',
-              `${event.clientX - bar.getBoundingClientRect().left}px`,
-            )
-          }}
-          onPointerLeave={(event) => event.currentTarget.style.removeProperty('--wl-glint-x')}
         >
           {menu.map(({ link, label, icon: Icon }, index) => (
-            <Link key={link} to={link} aria-current={active === index ? 'page' : undefined}>
-              <Icon size={17} aria-hidden />
-              <span className="wl-nav-label">{label}</span>
+            <Link
+              key={link}
+              to={link === '/me' && !user.data ? loginLink : link}
+              aria-current={active === index ? 'page' : undefined}
+            >
+              <Icon size={20} aria-hidden />
+              <span className="wl-nav-label">{link === '/me' && !user.data ? '로그인' : label}</span>
             </Link>
           ))}
         </WaterlineNav>
@@ -137,7 +146,7 @@ export function Shell() {
           >
             <MessageCircle size={18} aria-hidden />
           </Glass>
-          {user.data ? (
+          {user.data && (
             <Glass
               as={Link}
               to="/notifications"
@@ -147,17 +156,6 @@ export function Shell() {
               aria-label="알림"
             >
               <Bell size={19} aria-hidden />
-            </Glass>
-          ) : (
-            <Glass
-              as={Link}
-              to={`/login?returnTo=${encodeURIComponent(pathname + search)}`}
-              variant="dock"
-              refract={false}
-              className="wl-account"
-              aria-label="로그인"
-            >
-              <UserRound size={20} aria-hidden />
             </Glass>
           )}
         </nav>

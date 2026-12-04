@@ -12,7 +12,6 @@
   --kt-skeleton-animation: none;
 }
 
-:root[data-quality='standard'],
 :root[data-quality='liquid'] {
   --kt-skeleton-animation: kt-shimmer 1.4s var(--md-sys-motion-easing-linear) infinite;
 }

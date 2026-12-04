@@ -27,7 +27,7 @@ import { tweenLensScale, useLensMap, useRefractionBudget } from './useLens'
  *   sheet   바텀 시트 · 다이얼로그          거의 불투명한 서리 · 굴절 없음
  *   hero    ⚠ D-001 #7 비교 전용 — 화면에서 쓰지 않는다 (잠정 제외)
  * 한 화면 최대: 글래스 4개 · 그중 굴절 2개 (개발 모드 경고).
- * 품질 모드: liquid = 블러 + 채도 + 베벨 + 굴절(Chromium) + 반사광 + 스프링 / standard = 블러 / lite = 불투명 틴트.
+ * 품질 모드: liquid = 블러 + 채도 + 베벨 + 굴절(Chromium) + 반사광 + 스프링 / lite = 불투명 틴트.
  * 모션(D-006 잠정): 누르면 줄고 놓으면 스프링으로 튕겨 돌아온다. 굴절 재질은 누르는 동안 렌즈가 부푼다.
  */
 export type GlassVariant = 'bar' | 'dock' | 'control' | 'action' | 'sheet' | 'hero'

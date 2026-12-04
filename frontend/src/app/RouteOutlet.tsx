@@ -5,7 +5,7 @@ import { State } from '../shared/ui'
 export function RouteOutlet() {
   const { pathname } = useLocation()
   const section = pathname.split('/')[1]
-  const view = section === 'cocktails' || section === 'ingredients' ? section : pathname
+  const view = section === 'cocktails' ? section : pathname
 
   return (
     <Suspense

@@ -5,6 +5,8 @@ import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -15,6 +17,7 @@ import com.koktelo.common.web.PageResponse;
 import com.koktelo.community.dto.CommunityResponses.Author;
 import com.koktelo.community.dto.CommunityResponses.BoardResponse;
 import com.koktelo.community.dto.ModerationDtos.AdminReport;
+import com.koktelo.community.dto.ModerationDtos.BoardCreateInput;
 import com.koktelo.community.dto.ModerationDtos.ManagedPost;
 import com.koktelo.community.service.BoardAdminService;
 import com.koktelo.community.service.CommunityModerationService;
@@ -135,7 +138,7 @@ class AdminCommunityControllerTest {
 
     @Test
     void boardsListAndUpdate() throws Exception {
-        given(boardService.boards()).willReturn(List.of(new BoardResponse("recipes", "레시피", "나눠요", true)));
+        given(boardService.boards()).willReturn(List.of(new BoardResponse("recipes", "recipe", "레시피", "나눠요", true)));
 
         mockMvc.perform(get("/api/v1/admin/boards").header(HttpHeaders.AUTHORIZATION, admin))
                 .andExpect(jsonPath("$[0].key").value("recipes"))
@@ -149,6 +152,28 @@ class AdminCommunityControllerTest {
                 .andExpect(jsonPath("$.errors[0].field").value("name"));
         send(patch("/api/v1/admin/boards/recipes"), "{\"name\":\"" + "가".repeat(41) + "\",\"enabled\":true}")
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void createBoard() throws Exception {
+        given(boardService.create(new BoardCreateInput("free", "general", "자유", "아무 이야기")))
+                .willReturn(new BoardResponse("free", "general", "자유", "아무 이야기", true));
+
+        send(post("/api/v1/admin/boards"),
+                "{\"key\":\"free\",\"kind\":\"general\",\"name\":\"자유\",\"description\":\"아무 이야기\"}")
+                .andExpect(status().isCreated())
+                .andExpect(header().string(HttpHeaders.LOCATION, "/api/v1/admin/boards/free"))
+                .andExpect(jsonPath("$.kind").value("general"));
+
+        send(post("/api/v1/admin/boards"), "{\"key\":\"Free Board\",\"kind\":\"general\",\"name\":\"자유\"}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].field").value("key"));
+
+        given(boardService.create(new BoardCreateInput("recipes", "recipe", "레시피", null)))
+                .willThrow(new ApiException(ErrorCode.BOARD_KEY_TAKEN));
+        send(post("/api/v1/admin/boards"), "{\"key\":\"recipes\",\"kind\":\"recipe\",\"name\":\"레시피\"}")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("BOARD_KEY_TAKEN"));
     }
 
     private ResultActions send(

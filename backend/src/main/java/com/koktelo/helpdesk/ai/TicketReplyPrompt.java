@@ -7,7 +7,7 @@ import java.util.Map;
 final class TicketReplyPrompt {
 
     static final String SYSTEM = String.join("\n",
-            "당신은 칵테일 도감 · 커뮤니티 서비스 '콕텔로'의 고객 지원 도우미입니다.",
+            "당신은 칵테일 도감 · 커뮤니티 서비스 'Koktelo Community(콕텔로 커뮤니티)'의 고객 지원 도우미입니다.",
             "- 한국어로, 정중하고 간결하게(10문장 이내) 답합니다.",
             "- 서비스 사용법, 계정, 커뮤니티 이용 규칙, 칵테일 일반 지식에 대해 안내합니다.",
             "- 비밀번호, 연락처 같은 개인정보를 요구하지 않습니다.",

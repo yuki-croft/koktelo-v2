@@ -1,5 +1,6 @@
 package com.koktelo.community.dto;
 
+import com.koktelo.community.domain.Board;
 import com.koktelo.community.dto.CommunityResponses.Author;
 import com.koktelo.community.dto.CommunityResponses.PostSummary;
 import jakarta.validation.constraints.NotBlank;
@@ -36,6 +37,21 @@ public final class ModerationDtos {
             @NotNull(message = "신고 상태를 보내 주세요.")
             @Pattern(regexp = REPORT_STATES, message = "알 수 없는 신고 상태예요.")
             String state) {
+    }
+
+    /** 새 게시판. key는 주소에 쓰이는 영문 키, kind는 recipe(레시피) · general(일반 글). */
+    public record BoardCreateInput(
+            @NotBlank(message = "게시판 주소 키를 입력해 주세요.")
+            @Pattern(regexp = Board.KEY_PATTERN,
+                    message = "주소 키는 영문 소문자로 시작하고 소문자 · 숫자 · 하이픈으로 2~20자여야 해요.")
+            String key,
+            @NotBlank(message = "게시판 종류를 골라 주세요.")
+            String kind,
+            @NotBlank(message = "게시판 이름을 입력해 주세요.")
+            @Size(max = 40, message = "게시판 이름은 40자 이하로 입력해 주세요.")
+            String name,
+            @Size(max = 160, message = "게시판 설명은 160자 이하로 입력해 주세요.")
+            String description) {
     }
 
     public record BoardInput(

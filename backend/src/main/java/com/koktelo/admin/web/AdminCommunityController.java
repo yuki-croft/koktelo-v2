@@ -6,6 +6,7 @@ import com.koktelo.common.web.PageResponse;
 import com.koktelo.community.dto.CommunityResponses.BoardResponse;
 import com.koktelo.community.dto.ModerationDtos;
 import com.koktelo.community.dto.ModerationDtos.AdminReport;
+import com.koktelo.community.dto.ModerationDtos.BoardCreateInput;
 import com.koktelo.community.dto.ModerationDtos.BoardInput;
 import com.koktelo.community.dto.ModerationDtos.HiddenInput;
 import com.koktelo.community.dto.ModerationDtos.ManagedPost;
@@ -17,6 +18,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.net.URI;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -24,6 +26,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -67,6 +70,12 @@ public class AdminCommunityController {
     @GetMapping("/boards")
     public List<BoardResponse> boards() {
         return boardService.boards();
+    }
+
+    @PostMapping("/boards")
+    public ResponseEntity<BoardResponse> createBoard(@Valid @RequestBody BoardCreateInput input) {
+        BoardResponse created = boardService.create(input);
+        return ResponseEntity.created(URI.create("/api/v1/admin/boards/" + created.key())).body(created);
     }
 
     @PatchMapping("/boards/{key}")

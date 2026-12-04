@@ -99,13 +99,13 @@
     gap: inherit;
     overflow-wrap: anywhere;
   }
-  .wl-post-card a:hover h2,
+  .wl-post-card a:hover h3,
   .wl-row-link:hover strong {
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.18em;
   }
-  .wl-post-card h2 svg {
+  .wl-post-card h3 .kt-icon {
     vertical-align: middle;
   }
   .wl-story .wl-picture {
@@ -165,11 +165,11 @@
     display: grid;
     gap: 16px;
   }
-  .wl-recipe-ingredients a {
+  .wl-recipe-ingredients dt > span {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    color: var(--kt-color-official);
+    color: var(--wl-ink);
   }
   .wl-recipe-ingredients .photo {
     width: 30px;
@@ -188,17 +188,6 @@
   }
   .wl-sign .auth-form > .wl-action {
     justify-self: start;
-  }
-  .shelf-controls .wl-list {
-    width: min(100%, 175px);
-    min-width: 0;
-  }
-  .shelf-controls .wl-list-trigger {
-    width: 100%;
-    white-space: normal;
-  }
-  .shelf-controls .wl-list-trigger svg {
-    margin-inline-start: auto;
   }
   @media (max-width: 780px) {
     .wl-site .wl-catalog > aside {

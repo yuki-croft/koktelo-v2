@@ -7,7 +7,6 @@ import com.koktelo.catalog.repository.IngredientRepository;
 import com.koktelo.common.error.ApiException;
 import com.koktelo.common.error.ErrorCode;
 import com.koktelo.community.domain.Board;
-import com.koktelo.community.domain.BoardKey;
 import com.koktelo.community.domain.Post.PostContent;
 import com.koktelo.community.domain.PostRecipe.RecipeContent;
 import com.koktelo.community.domain.RecipeLine;
@@ -45,7 +44,7 @@ public class PostInputResolver {
     }
 
     public Board board(String key) {
-        return boardRepository.findByKey(BoardKey.fromValue(key))
+        return boardRepository.findByKey(key)
                 .orElseThrow(() -> new ApiException(ErrorCode.BOARD_CLOSED));
     }
 
@@ -57,9 +56,9 @@ public class PostInputResolver {
         return new PostContent(input.title(), input.body(), mediaId);
     }
 
-    /** 레시피 게시판이면 레시피를 해석해 돌려주고, 질문 게시판이면 null(레시피가 오면 거부). */
-    public RecipeContent recipe(BoardKey board, RecipeInput input) {
-        if (board == BoardKey.QUESTIONS) {
+    /** 레시피 게시판이면 레시피를 해석해 돌려주고, 일반 게시판이면 null(레시피가 오면 거부). */
+    public RecipeContent recipe(Board board, RecipeInput input) {
+        if (!board.isRecipe()) {
             if (input != null) {
                 throw new ApiException(ErrorCode.RECIPE_NOT_ALLOWED);
             }

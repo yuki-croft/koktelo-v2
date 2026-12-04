@@ -4,7 +4,6 @@ import com.koktelo.catalog.domain.Cocktail;
 import com.koktelo.catalog.repository.CocktailRepository;
 import com.koktelo.common.error.ApiException;
 import com.koktelo.common.error.ErrorCode;
-import com.koktelo.community.domain.BoardKey;
 import com.koktelo.community.domain.Post;
 import com.koktelo.community.domain.PostRecipe;
 import com.koktelo.community.repository.PostRecipeRepository;
@@ -38,14 +37,15 @@ public class CommunityCatalogService {
             throw new ApiException(ErrorCode.FORBIDDEN);
         }
         PostRecipe recipe = recipeRepository.findById(postId)
-                .filter(found -> post.getBoard().getKey() == BoardKey.RECIPES)
+                .filter(found -> post.getBoard().isRecipe())
                 .orElseThrow(() -> new ApiException(ErrorCode.CATALOG_NOT_ELIGIBLE));
         if (cocktailRepository.findByRecipePostId(postId).isPresent()) {
             throw new ApiException(ErrorCode.CATALOG_ALREADY_REGISTERED);
         }
         try {
             cocktailRepository.saveAndFlush(
-                    Cocktail.community(postId, recipe.getName(), recipe.getCategory(), recipe.getAbv()));
+                    Cocktail.community(postId, recipe.getName(), recipe.getCategory(), recipe.getAbv(),
+                            recipe.isAbvEstimated()));
         } catch (DataIntegrityViolationException exception) {
             // 같은 글을 동시에 두 번 등록한 경우. uk_cocktails_recipe_post가 최종 판단이다.
             throw new ApiException(ErrorCode.CATALOG_ALREADY_REGISTERED);
@@ -55,6 +55,7 @@ public class CommunityCatalogService {
     /** 레시피를 수정했을 때 등록된 도감 행이 있으면 요약을 맞춘다. 호출한 쪽 트랜잭션에 참여한다. */
     public void syncIfRegistered(PostRecipe recipe) {
         cocktailRepository.findByRecipePostId(recipe.getPostId())
-                .ifPresent(cocktail -> cocktail.syncSummary(recipe.getName(), recipe.getCategory(), recipe.getAbv()));
+                .ifPresent(cocktail -> cocktail.syncSummary(recipe.getName(), recipe.getCategory(), recipe.getAbv(),
+                        recipe.isAbvEstimated()));
     }
 }

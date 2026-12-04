@@ -3,6 +3,7 @@ package com.koktelo.community.web;
 import com.koktelo.auth.security.AuthenticatedUser;
 import com.koktelo.common.web.PageDefaults;
 import com.koktelo.common.web.PageResponse;
+import com.koktelo.community.domain.Board;
 import com.koktelo.community.dto.CommunityResponses.BoardResponse;
 import com.koktelo.community.dto.CommunityResponses.IdResponse;
 import com.koktelo.community.dto.CommunityResponses.PostDetail;
@@ -93,9 +94,9 @@ public class PostController {
         return queryService.mine(user.getId(), query.pageOrDefault(), query.sizeOrDefault());
     }
 
-    /** board(recipes · questions, 기본 recipes) · sort(latest · popular) · page · size */
+    /** board(게시판 키, 기본 recipes) · sort(latest · popular) · page · size */
     public record PostListQuery(
-            @Pattern(regexp = "recipes|questions", message = "알 수 없는 게시판이에요.")
+            @Pattern(regexp = Board.KEY_PATTERN, message = "알 수 없는 게시판이에요.")
             String board,
             @Pattern(regexp = "latest|popular", message = "정렬은 latest 또는 popular예요.")
             String sort,

@@ -51,7 +51,11 @@ async function fetchJson<T>(method: string, path: string, options: RequestOption
     })
   } catch (error) {
     if (signal?.aborted) throw error
-    throw new ApiError({ status: 0, code: 'NETWORK_ERROR', detail: '서버에 연결할 수 없어요.' })
+    throw new ApiError({
+      status: 0,
+      code: 'NETWORK_ERROR',
+      detail: '인터넷 연결을 확인해 주세요. 서버에 연결하지 못했어요.',
+    })
   }
 
   const isJson = response.headers.get('content-type')?.includes('json')
@@ -72,7 +76,7 @@ async function fetchJson<T>(method: string, path: string, options: RequestOption
     return (await response.json()) as T
   } catch (error) {
     if (signal?.aborted) throw error
-    throw new ApiError({ status: 502, code: 'INVALID_JSON', detail: 'API 응답을 읽을 수 없어요.' })
+    throw new ApiError({ status: 502, code: 'INVALID_JSON', detail: '서버 응답을 읽지 못했어요. 잠시 후 다시 시도해 주세요.' })
   }
 }
 
@@ -188,7 +192,11 @@ async function openStream(path: string, body: unknown, token: string | undefined
     })
   } catch (error) {
     if (signal?.aborted) throw error
-    throw new ApiError({ status: 0, code: 'NETWORK_ERROR', detail: '서버에 연결할 수 없어요.' })
+    throw new ApiError({
+      status: 0,
+      code: 'NETWORK_ERROR',
+      detail: '인터넷 연결을 확인해 주세요. 서버에 연결하지 못했어요.',
+    })
   }
   if (!response.ok || !response.body) {
     const isJson = response.headers.get('content-type')?.includes('json')
@@ -266,7 +274,13 @@ export const api = {
 
 export const authApi = {
   login: (body: { email: string; password: string }) => signIn('/auth/login', body),
-  signup: (body: { email: string; nickname: string; password: string }) => signIn('/auth/signup', body),
+  signup: (body: {
+    email: string
+    nickname: string
+    password: string
+    termsAgreed: boolean
+    marketingAgreed: boolean
+  }) => signIn('/auth/signup', body),
   getUser: (signal: AbortSignal) => accessToken ? api.get<Me>('/auth/me', signal) : refreshSession(),
   requestPasswordReset: (email: string) => fetchJson<void>('POST', '/auth/password-reset-requests', { body: { email } }),
   resetPassword: (token: string | null, password: string) =>

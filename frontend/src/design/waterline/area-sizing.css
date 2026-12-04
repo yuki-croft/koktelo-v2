@@ -1,0 +1,309 @@
+/*
+ * 영역별 크기 통일 (1-Pager 017). 같은 영역 안의 요소는 같은 높이 · 글자 · 아이콘 크기를 쓴다.
+ *   머리글(로고 · 계정 버튼)   48px · 아이콘 20
+ *   도구 줄(검색 · 필터 · 정렬)  48px · 아이콘 20 · label-large
+ *   주 행동(글쓰기 · 저장 · 로그인 · 문의하기)  44px
+ *   입력칸                     50px (elements.css)
+ *   목록 줄 안의 작은 버튼       36px · 아이콘 18
+ *   글 목록 카드               제목 17 · 요약 15 · 정보 13
+ * 배치 · 리퀴드 효과는 건드리지 않는다. 수면 CSS 맨 뒤에 불러온다.
+ */
+:root[data-design='waterline'] {
+  --size-head: 48px;
+  --size-tool: 48px;
+  --size-action: 44px;
+  --size-row-action: 36px;
+  --icon-head: 20px;
+  --icon-inline: 18px;
+}
+
+:root[data-design='waterline'] {
+  /* ── 머리글: 로고와 계정 버튼을 같은 높이로 ── */
+  .wl-site.wl-site .wl-head > :is(.wl-brand, .wl-account) {
+    min-height: var(--size-head);
+    block-size: var(--size-head);
+  }
+  .wl-site.wl-site .wl-head > .wl-account,
+  .wl-site.wl-site .wl-account-tools > .wl-account {
+    inline-size: var(--size-head);
+    min-width: var(--size-head);
+    block-size: var(--size-head);
+  }
+  .wl-site.wl-site .wl-head > .wl-brand {
+    padding-inline: 14px 18px;
+    gap: 8px;
+    font-size: 19px;
+  }
+  .wl-site.wl-site .wl-head > .wl-brand svg {
+    width: 26px;
+    height: 26px;
+  }
+  .wl-site.wl-site .wl-account .kt-icon {
+    font-size: var(--icon-head) !important;
+  }
+
+  /* ── 도구 줄: 검색 · 필터 · 정렬 버튼이 한 높이 ── */
+  .wl-site.wl-site :is(.wl-journal-tools, .wl-catalog-tools, .wl-catalog-filters, .admin-filters, .admin-search)
+    :is(.wl-list-trigger, .search-field, .wl-catalog-search, select) {
+    min-height: var(--size-tool);
+    font: var(--md-sys-typescale-label-large);
+  }
+  .wl-site.wl-site :is(.search-field, .wl-catalog-search, .wl-picker-search) {
+    min-height: var(--size-tool);
+  }
+  .wl-site.wl-site :is(.search-field, .wl-catalog-search, .wl-picker-search) input {
+    min-height: calc(var(--size-tool) - 4px);
+  }
+  .wl-site.wl-site :is(.wl-list-trigger, .search-field, .wl-catalog-search, .wl-picker-search) .kt-icon {
+    font-size: var(--icon-head) !important;
+  }
+
+  /* ── 주 행동: 화면 머리 · 폼 · 시트의 버튼이 같은 높이 ── */
+  .wl-site.wl-site :is(.wl-action, .page-heading .button, .paper-form > .button, .actions > .button, .ingredient-sheet-foot .button) {
+    min-height: var(--size-action);
+  }
+  .wl-site.wl-site .wl-action .kt-icon {
+    font-size: var(--icon-inline) !important;
+  }
+
+  /* ── 목록 줄 안의 작은 버튼(관리 · 빼기 · 다시 불러오기) ── */
+  .wl-site.wl-site :is(.button-small, .ops-list .button, .user-row-body .button) {
+    min-height: var(--size-row-action);
+    padding-inline: 14px;
+  }
+  .wl-site.wl-site .recipe-line > .icon-button {
+    inline-size: 40px;
+    block-size: 40px;
+    margin-top: 30px;
+  }
+
+  /* ── 글 목록 카드 글자 ── */
+  .wl-site.wl-site .wl-post-card h3 {
+    font: 600 17px/1.4 var(--md-ref-typeface-plain);
+    letter-spacing: -0.01em;
+  }
+  .wl-site.wl-site .wl-story.wl-post-card h3 {
+    font-size: 20px;
+  }
+  .wl-site.wl-site .wl-post-card p {
+    font: var(--md-sys-typescale-body-medium);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .wl-site.wl-site .wl-post-card small {
+    font: var(--md-sys-typescale-body-small);
+    font-size: 13px;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  /* ── 자간: 제목 · 칵테일 이름 · 게시판 이름이 붙어 보이지 않게 (기존 -0.035 ~ -0.075em) ── */
+  .wl-site.wl-site :is(h1, h2, h3) {
+    letter-spacing: -0.01em;
+  }
+  .wl-site.wl-site .k-screen:not(.k-screen--design) h1 {
+    letter-spacing: -0.02em;
+  }
+  .wl-site.wl-site :is(.wl-row strong, .wl-detail h1, .wl-board-head h2, .wl-recipe-ingredients dt, .wl-picker-tile strong) {
+    letter-spacing: 0;
+  }
+  .wl-site.wl-site .wl-head > .wl-brand {
+    letter-spacing: -0.01em;
+  }
+
+  /* ── 커뮤니티 게시판 나열 ── */
+  .wl-site .wl-board {
+    display: grid;
+    gap: 16px;
+    margin-block: 8px 48px;
+    scroll-margin-top: 96px;
+  }
+  .wl-site .wl-board-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 12px;
+    padding-block-end: 12px;
+    border-bottom: 1px solid var(--wl-line);
+  }
+  .wl-site .wl-board-head p {
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-body-medium);
+  }
+  .wl-site .wl-board-head small {
+    margin-inline-start: auto;
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-label-medium);
+  }
+  .wl-site.wl-site .wl-board-more {
+    justify-self: start;
+    margin-top: 12px;
+  }
+  .wl-site .k-screen--community > .wl-journal-tools {
+    margin-block-end: 20px;
+  }
+
+  /* ── 레시피 도수 줄 ── */
+  .wl-site .recipe-abv {
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-body-medium);
+  }
+
+  /* ── 라디오 · 체크 묶음(새 게시판 종류) ── */
+  .wl-site .check-group {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .wl-site .check-group legend {
+    margin-bottom: 4px;
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-label-medium);
+  }
+  .wl-site .check-group .check-field {
+    flex-wrap: wrap;
+    column-gap: 8px;
+  }
+  .wl-site .check-group .check-field small {
+    flex-basis: 100%;
+    padding-inline-start: 26px;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  /* ── 체크박스 · 라디오: 입력칸 스타일(높이 50 · 유리 면)이 번지지 않게 되돌린다 ── */
+  .wl-site.wl-site .check-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+  }
+  .wl-site.wl-site .check-field :is(input[type='checkbox'], input[type='radio']) {
+    appearance: auto;
+    flex: none;
+    inline-size: 18px;
+    block-size: 18px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    accent-color: var(--md-sys-color-primary);
+  }
+
+  /* ── 가입 약관 ── */
+  .wl-site .terms {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--kt-glass-edge);
+    border-radius: var(--md-shape-field);
+    background: color-mix(in srgb, var(--kt-glass-surface) var(--kt-ui-glass-control-alpha), transparent);
+  }
+  .wl-site .terms legend {
+    padding-inline: 4px;
+    font: var(--md-sys-typescale-label-medium);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+  .wl-site .terms-all {
+    padding-block-end: 8px;
+    border-bottom: 1px solid var(--wl-line);
+    font-weight: 600;
+  }
+  .wl-site .terms-item details {
+    padding-inline-start: 26px;
+    color: var(--md-sys-color-on-surface-variant);
+    font: var(--md-sys-typescale-body-small);
+  }
+  .wl-site .terms-item summary {
+    cursor: pointer;
+    width: fit-content;
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .wl-site .terms-item ul {
+    margin: 4px 0 8px;
+    display: grid;
+    gap: 4px;
+  }
+  .wl-site .terms-tag {
+    display: inline-flex;
+    flex: none;
+    padding: 1px 8px;
+    border-radius: var(--md-shape-capsule);
+    font: var(--md-sys-typescale-label-medium);
+  }
+  .wl-site .terms-tag--required {
+    background: var(--md-accent-soft-bg);
+    color: var(--md-accent-soft-fg);
+  }
+  .wl-site .terms-tag--optional {
+    background: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+  .wl-site .terms-version {
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  /* ── 정지 계정 안내 ── */
+  .wl-site .blocked-notice {
+    display: grid;
+    gap: 6px;
+    padding: 14px 16px;
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-error) 45%, transparent);
+    border-radius: var(--md-shape-field);
+    background: color-mix(in srgb, var(--md-sys-color-error-container) 55%, transparent);
+    color: var(--md-sys-color-on-error-container);
+    font: var(--md-sys-typescale-body-medium);
+  }
+  .wl-site .blocked-notice strong {
+    font: var(--md-sys-typescale-title-medium, 600 1rem/1.5rem var(--md-ref-typeface-plain));
+  }
+  .wl-site .blocked-days b {
+    font-size: 1.25rem;
+  }
+
+  @media (max-width: 780px) {
+    .wl-site.wl-site .wl-head > .wl-brand {
+      font-size: 17px;
+    }
+    /* 모바일 겹침 1: 상세 사진(aside)이 position: relative + top: 84px로 아래 제목 · 본문 위에 얹혔다 */
+    .wl-site.wl-site :is(.wl-catalog, .wl-detail) aside {
+      position: static;
+      top: auto;
+    }
+    /* 모바일 겹침 2: 로그인 · 가입 판을 사진 위로 끌어올리던 음수 여백(-52px)을 없앤다 */
+    .wl-site.wl-site .wl-sign {
+      margin: 16px 0 0;
+    }
+    /* 모바일 겹침 3: 도감 줄의 정보(카테고리 · 도수)가 이름 칸을 밀어내지 않게 아래 줄로 내린다 */
+    .wl-site.wl-site .wl-row {
+      grid-template-columns: 52px minmax(0, 1fr);
+      row-gap: 4px;
+    }
+    .wl-site.wl-site .wl-row :is(.wl-row-photo, img) {
+      width: 52px;
+      height: 52px;
+      grid-row: span 2;
+    }
+    .wl-site.wl-site .wl-row-meta {
+      grid-column: 2;
+      flex-wrap: wrap;
+    }
+    .wl-site.wl-site .wl-story.wl-post-card h3 {
+      font-size: 18px;
+    }
+  }
+  @media (max-width: 340px) {
+    /* 아주 좁은 화면(340px 이하)에서만 'Community'를 줄여 계정 버튼 자리를 지킨다 */
+    .wl-site .wl-head > .wl-brand .brand-name > span {
+      display: none;
+    }
+  }
+}

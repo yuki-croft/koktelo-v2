@@ -1,68 +1,82 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight } from '../../shared/icons'
 import journalCover from '../../assets/reference-negroni.jpg'
 import { Glass } from '../../design/glass/Glass'
 import { FilterMenu } from '../../design/waterline/FilterMenu'
 import { withParams } from '../../shared/api/client'
 import { useResource, useSession } from '../../shared/api/queries'
-import type { Board, ManagedBoard, Page, PostSummary } from '../../shared/api/types'
+import type { ManagedBoard, Page, PostSummary } from '../../shared/api/types'
+import { useBoards } from '../../shared/boards'
 import { useListLocation } from '../../shared/location'
-import { boards, dateText } from '../../shared/text'
-import { AsyncData, Paging, Photo, State } from '../../shared/ui'
+import { dateText } from '../../shared/text'
+import { AsyncData, Photo, State, type Resource } from '../../shared/ui'
 
+const FIRST_SIZE = 6
+const MORE_SIZE = 6
+
+/**
+ * 커뮤니티 메인 — 열려 있는 게시판을 위에서 아래로 나열한다 (1-Pager 017).
+ * 글쓰기 · 정렬은 화면에 하나씩만 둔다(게시판마다 같은 버튼을 반복하지 않는다). 게시판 선택은 글쓰기 화면에서 한다.
+ */
 export function Community() {
-  const { params, page, update, setPage } = useListLocation()
-  const requestedBoard: Board = params.get('board') === 'questions' ? 'questions' : 'recipes'
-  const boardConfig = useResource<ManagedBoard[]>('/boards')
-  const visible = boardConfig.data?.filter((board) => board.enabled) ?? [
-    { key: 'recipes' as const, name: boards.recipes },
-    { key: 'questions' as const, name: boards.questions },
-  ]
-  const board = visible.find((item) => item.key === requestedBoard)?.key ?? visible[0]?.key
+  const { params, update } = useListLocation()
+  const boards = useBoards()
+  const visible = boards.list.filter((board) => board.enabled)
   const sort = params.get('sort') === 'popular' ? 'popular' : 'latest'
   const user = useSession()
-  const result = useResource<Page<PostSummary>>(
-    withParams('/posts', { board, page, size: 12, sort }),
-    Boolean(board),
-  )
-  const writePath = `/community/write?board=${board}`
+  const writePath = '/community/write'
   const writeLink = user.data ? writePath : withParams('/login', { returnTo: writePath })
-  const lead = result.data?.items[0]
 
   return (
     <div className="k-screen k-screen--community">
       <div className="wl-sectionhead">
-        <h1>바 저널</h1>
-        {board && (
+        <h1>커뮤니티</h1>
+        {visible.length > 0 && (
           <Glass as={Link} variant="action" className="wl-action" to={writeLink}>
-            글쓰기 <ArrowUpRight size={15} aria-hidden />
+            글쓰기 <ArrowUpRight size={18} aria-hidden />
           </Glass>
         )}
       </div>
+      {visible.length > 0 && (
+        <div className="wl-journal-tools" role="group" aria-label="게시글 정렬">
+          <FilterMenu
+            label="정렬"
+            value={sort}
+            options={[
+              { value: 'latest', label: '최신순' },
+              { value: 'popular', label: '인기순' },
+            ]}
+            onChange={(next) => update('sort', next === 'latest' ? '' : next)}
+          />
+        </div>
+      )}
+      {visible.length === 0 ? (
+        <State title="지금 열려 있는 게시판이 없어요" />
+      ) : (
+        visible.map((board) => <BoardSection key={board.key} board={board} sort={sort} />)
+      )}
+    </div>
+  )
+}
+
+function BoardSection({ board, sort }: { board: ManagedBoard; sort: 'latest' | 'popular' }) {
+  const [size, setSize] = useState(FIRST_SIZE)
+  const result = useResource<Page<PostSummary>>(
+    withParams('/posts', { board: board.key, page: 0, size, sort }),
+  )
+  const titleId = `board-${board.key}`
+  const lead = result.data?.items[0]
+
+  return (
+    <section className="wl-board" aria-labelledby={titleId}>
+      <header className="wl-board-head">
+        <h2 id={titleId}>{board.name}</h2>
+        {board.description && <p>{board.description}</p>}
+        {result.data && <small>글 {result.data.totalElements}개</small>}
+      </header>
       <div className="wl-journal">
         <div>
-          {board && (
-            <div className="wl-journal-tools" role="group" aria-label="게시판 필터">
-              <FilterMenu
-                label="게시판"
-                value={board}
-                options={visible.map(({ key, name }) => ({
-                  value: key,
-                  label: name,
-                }))}
-                onChange={(next) => update('board', next === 'recipes' ? '' : next)}
-              />
-              <FilterMenu
-                label="정렬"
-                value={sort}
-                options={[
-                  { value: 'latest', label: '최신순' },
-                  { value: 'popular', label: '인기순' },
-                ]}
-                onChange={(next) => update('sort', next === 'latest' ? '' : next)}
-              />
-            </div>
-          )}
           {lead ? (
             <PostCard post={lead} featured />
           ) : (
@@ -71,34 +85,44 @@ export function Community() {
             </div>
           )}
         </div>
-        <section className="wl-journal-feed" aria-label="커뮤니티 게시글">
-          {!board ? (
-            <State title="지금 열려 있는 게시판이 없어요" />
-          ) : (
-            <AsyncData result={result} label="게시글을">
-              {(data) =>
-                data.items.length ? (
-                  <>
-                    {data.items.slice(1).map((post) => (
-                      <PostCard key={post.id} post={post} />
-                    ))}
-                    <Paging page={data} onPage={setPage} />
-                  </>
-                ) : (
-                  <State
-                    title="아직 게시글이 없어요"
-                    action={
-                      <Link className="button button-glass" to={writeLink}>
-                        첫 글 쓰기
-                      </Link>
-                    }
-                  />
-                )
-              }
-            </AsyncData>
-          )}
-        </section>
+        <BoardFeed result={result} boardName={board.name} onMore={() => setSize(Math.min(100, size + MORE_SIZE))} />
       </div>
+    </section>
+  )
+}
+
+function BoardFeed({
+  result,
+  boardName,
+  onMore,
+}: {
+  result: Resource<Page<PostSummary>>
+  boardName: string
+  onMore: () => void
+}) {
+  return (
+    <div className="wl-journal-feed">
+      <AsyncData result={result} label="게시글을">
+        {(data) =>
+          data.items.length ? (
+            <>
+              {data.items.slice(1).map((post) => (
+                <PostCard key={post.id} post={post} />
+              ))}
+              {data.totalElements > data.items.length && (
+                <button type="button" className="button button-glass wl-board-more" onClick={onMore}>
+                  {boardName} 글 더 보기
+                </button>
+              )}
+            </>
+          ) : (
+            <State
+              title="아직 게시글이 없어요"
+              description="위의 글쓰기에서 이 게시판을 골라 첫 글을 남겨 보세요."
+            />
+          )
+        }
+      </AsyncData>
     </div>
   )
 }
@@ -110,11 +134,11 @@ function PostCard({ post, featured = false }: { post: PostSummary; featured?: bo
       <Link to={path}>
         {featured && <Photo src={post.imageUrl} alt="" className="wl-picture" lazy={false} />}
         <small>
-          {boards[post.board]} · {featured ? post.author.nickname : dateText(post.createdAt)}
+          {post.author.nickname} · {dateText(post.createdAt)}
         </small>
-        <h2>
-          {post.title} <ArrowUpRight size={15} aria-hidden />
-        </h2>
+        <h3>
+          {post.title} <ArrowUpRight size={18} aria-hidden />
+        </h3>
         {!featured && <p>{post.excerpt}</p>}
       </Link>
     </article>

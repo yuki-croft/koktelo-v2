@@ -1,31 +1,27 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { useMutation } from '@tanstack/react-query'
-import { Plus, X } from 'lucide-react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { Glass } from '../../design/glass/Glass'
-import { api, segment, withParams } from '../../shared/api/client'
-import { invalidate, useResource } from '../../shared/api/queries'
+import { segment } from '../../shared/api/client'
+import { useResource } from '../../shared/api/queries'
 import type {
   Board,
   CatalogFilters,
-  Ingredient,
-  ManagedBoard,
-  Page,
   PostDetail,
-  PostInput,
   RecipeInput,
 } from '../../shared/api/types'
-import { boards } from '../../shared/text'
-import { useDebounced } from '../../shared/location'
+import { boardName, isRecipeBoard, useBoards } from '../../shared/boards'
 import { AsyncData, FormError, SelectField, State } from '../../shared/ui'
+import { RecipeIngredients } from './RecipeIngredients'
+import type { RecipeLine } from './recipeLines'
+import { useSavePost } from './useSavePost'
 
 export function PostEditor() {
   const { id } = useParams()
   const [params] = useSearchParams()
   const original = useResource<PostDetail>(`/posts/${segment(id ?? '')}`, Boolean(id))
   if (!id)
-    return <Editor initialBoard={params.get('board') === 'questions' ? 'questions' : 'recipes'} />
+    return <Editor initialBoard={params.get('board') ?? ''} />
   return (
     <div>
       <AsyncData result={original} label="게시글을">
@@ -49,63 +45,30 @@ export function PostEditor() {
   )
 }
 
-type RecipeLine = RecipeInput['ingredients'][number] & {
-  key: string
-  ingredientName?: string
-}
-
 const getText = (data: FormData, key: string) => String(data.get(key) ?? '').trim()
-const emptyLine = (): RecipeLine => ({
-  key: crypto.randomUUID(),
-  ingredientSlug: '',
-  amount: 0,
-  unit: 'ml',
-})
 
 function Editor({ initialBoard, original }: { initialBoard: Board; original?: PostDetail }) {
-  const [board, setBoard] = useState(initialBoard)
+  const { list: boardList } = useBoards()
+  const availableBoards = boardList
+  const [chosenBoard, setBoard] = useState(initialBoard)
+  const board =
+    availableBoards.find((item) => item.key === chosenBoard)?.key ??
+    availableBoards.find((item) => item.enabled)?.key ??
+    chosenBoard
+  const recipeBoard = isRecipeBoard(availableBoards, board)
   const [category, setCategory] = useState(original?.recipe?.categorySlug ?? '')
   const [lines, setLines] = useState<RecipeLine[]>(
     () =>
       original?.recipe?.ingredients.map((item) => ({
         ...item,
         key: crypto.randomUUID(),
-      })) ?? [emptyLine()],
+      })) ?? [],
   )
   const [dropPhoto, setDropPhoto] = useState(false)
   const [validation, setValidation] = useState('')
-  const navigate = useNavigate()
-  const meta = useResource<CatalogFilters>('/meta/filters', board === 'recipes')
-  const boardConfig = useResource<ManagedBoard[]>('/boards')
-  const availableBoards = boardConfig.data ?? [
-    { key: 'recipes' as const, name: boards.recipes, enabled: true },
-    { key: 'questions' as const, name: boards.questions, enabled: true },
-  ]
+  const meta = useResource<CatalogFilters>('/meta/filters', recipeBoard)
   const boardOpen = availableBoards.some((item) => item.key === board && item.enabled)
-  const mutation = useMutation({
-    mutationFn: async ({ payload, photo }: { payload: PostInput; photo: File | null }) => {
-      let imageMediaId = payload.imageMediaId
-      if (photo?.size) {
-        const upload = new FormData()
-        upload.append('image', photo)
-        const uploaded = await api.post<{ mediaId: string }>('/uploads', upload)
-        imageMediaId = uploaded.mediaId
-      }
-      const body = { ...payload, imageMediaId }
-      return original
-        ? api.patch<{ id: string }>(`/posts/${segment(original.id)}`, body)
-        : api.post<{ id: string }>('/posts', body)
-    },
-    onSuccess: async ({ id }) => {
-      await invalidate('/posts', '/cocktails', '/me')
-      void navigate(`/community/posts/${segment(id)}`, { replace: true })
-    },
-  })
-
-  function updateLine(key: string, values: Partial<RecipeLine>) {
-    setLines((current) => current.map((line) => (line.key === key ? { ...line, ...values } : line)))
-    setValidation('')
-  }
+  const mutation = useSavePost(original)
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -117,7 +80,7 @@ function Editor({ initialBoard, original }: { initialBoard: Board; original?: Po
       setValidation('제목과 본문을 입력해 주세요.')
       return
     }
-    if (board === 'recipes') {
+    if (recipeBoard) {
       const instructions = getText(data, 'instructions')
         .split('\n')
         .map((line) => line.trim())
@@ -128,6 +91,7 @@ function Editor({ initialBoard, original }: { initialBoard: Board; original?: Po
         !name ||
         !categorySlug ||
         !instructions.length ||
+        !lines.length ||
         lines.some(
           ({ ingredientSlug, amount, unit }) => !ingredientSlug || amount <= 0 || !unit.trim(),
         )
@@ -169,16 +133,13 @@ function Editor({ initialBoard, original }: { initialBoard: Board; original?: Po
   return (
     <div className="k-screen k-screen--write">
       <div className="wl-sectionhead">
-        <h1>{original ? '게시글 수정' : '바 저널에 글쓰기'}</h1>
-        <Link className="wl-link-action" to="/">
-          바 저널 ↗
-        </Link>
+        <h1>{original ? '게시글 수정' : '커뮤니티에 글쓰기'}</h1>
       </div>
       <div className="wl-desk">
         <aside>
-          <small>바 저널</small>
+          <small>Koktelo Community</small>
           <h2>{original?.title ?? '새 기록'}</h2>
-          <p>{boards[board]}</p>
+          <p>{boardName(availableBoards, board)}</p>
         </aside>
         <form onSubmit={submit}>
           <label className="field">
@@ -187,7 +148,7 @@ function Editor({ initialBoard, original }: { initialBoard: Board; original?: Po
               value={board}
               disabled={Boolean(original)}
               onChange={(event) =>
-                setBoard(event.target.value === 'questions' ? 'questions' : 'recipes')
+                setBoard(event.target.value)
               }
             >
               {availableBoards.map((item) => (
@@ -226,7 +187,7 @@ function Editor({ initialBoard, original }: { initialBoard: Board; original?: Po
               기존 사진 삭제
             </label>
           )}
-          {board === 'recipes' && (
+          {recipeBoard && (
             <fieldset className="form-section">
               <legend>레시피</legend>
               <label className="field">
@@ -262,81 +223,25 @@ function Editor({ initialBoard, original }: { initialBoard: Board; original?: Po
                   )}
                 </label>
                 <label className="field">
-                  도수 <small>선택 · %</small>
+                  도수 <small>% · 비워 두면 재료와 분량으로 자동 계산해요</small>
                   <input
                     name="abv"
                     type="number"
                     min={0}
                     max={100}
                     step="0.1"
-                    defaultValue={original?.recipe?.abv ?? ''}
+                    placeholder="자동 계산"
+                    defaultValue={original?.recipe?.abvEstimated ? '' : (original?.recipe?.abv ?? '')}
                   />
                 </label>
               </div>
-              <div className="form-list-heading">
-                <h3>재료와 분량</h3>
-                <button
-                  type="button"
-                  className="button button-glass button-small"
-                  onClick={() => setLines([...lines, emptyLine()])}
-                >
-                  <Plus size={16} aria-hidden />
-                  재료 추가
-                </button>
-              </div>
-              {lines.map((line, index) => (
-                <div className="recipe-line" key={line.key}>
-                  <IngredientLookup
-                    index={index}
-                    line={line}
-                    onSelect={(item) =>
-                      updateLine(line.key, {
-                        ingredientSlug: item.slug,
-                        ingredientName: item.name,
-                      })
-                    }
-                    onClear={() =>
-                      updateLine(line.key, {
-                        ingredientSlug: '',
-                        ingredientName: undefined,
-                      })
-                    }
-                  />
-                  <label className="field">
-                    분량
-                    <input
-                      type="number"
-                      min="0.01"
-                      step="any"
-                      required
-                      value={line.amount || ''}
-                      onChange={(event) =>
-                        updateLine(line.key, {
-                          amount: Number(event.target.value),
-                        })
-                      }
-                    />
-                  </label>
-                  <label className="field">
-                    단위
-                    <input
-                      required
-                      value={line.unit}
-                      maxLength={12}
-                      onChange={(event) => updateLine(line.key, { unit: event.target.value })}
-                    />
-                  </label>
-                  <button
-                    className="icon-button button-glass"
-                    type="button"
-                    disabled={lines.length === 1}
-                    aria-label={`재료 ${index + 1} 삭제`}
-                    onClick={() => setLines(lines.filter((item) => item.key !== line.key))}
-                  >
-                    <X size={16} />
-                  </button>
-                </div>
-              ))}
+              <RecipeIngredients
+                lines={lines}
+                onChange={(next) => {
+                  setLines(next)
+                  setValidation('')
+                }}
+              />
               <label className="field">
                 조주법 <small>줄마다 한 단계</small>
                 <textarea
@@ -362,7 +267,7 @@ function Editor({ initialBoard, original }: { initialBoard: Board; original?: Po
               variant="action"
               className="wl-action"
               type="submit"
-              disabled={!boardOpen || mutation.isPending || (board === 'recipes' && !meta.data)}
+              disabled={!boardOpen || mutation.isPending || (recipeBoard && !meta.data)}
             >
               {mutation.isPending ? '저장 중' : original ? '수정 저장' : '게시글 올리기'}
             </Glass>
@@ -375,64 +280,6 @@ function Editor({ initialBoard, original }: { initialBoard: Board; original?: Po
           </div>
         </form>
       </div>
-    </div>
-  )
-}
-
-function IngredientLookup({
-  index,
-  line,
-  onSelect,
-  onClear,
-}: {
-  index: number
-  line: RecipeLine
-  onSelect: (item: Ingredient) => void
-  onClear: () => void
-}) {
-  const [search, setSearch] = useState('')
-  const query = useDebounced(search.trim())
-  const result = useResource<Page<Ingredient>>(
-    withParams('/ingredients', { q: query, size: 6 }),
-    Boolean(query && !line.ingredientSlug),
-  )
-
-  return (
-    <div className="ingredient-lookup">
-      <label className="field">
-        재료 {index + 1}
-        <input
-          value={line.ingredientSlug ? (line.ingredientName ?? line.ingredientSlug) : search}
-          onChange={(event) => {
-            onClear()
-            setSearch(event.target.value)
-          }}
-          placeholder="재료 이름"
-        />
-      </label>
-      {!line.ingredientSlug && query && (
-        <div className="lookup-results" aria-live="polite">
-          {result.data?.items.map((item) => (
-            <button
-              key={item.slug}
-              type="button"
-              onClick={() => {
-                setSearch('')
-                onSelect(item)
-              }}
-            >
-              {item.name}
-            </button>
-          ))}
-          {result.data?.items.length === 0 && <span>검색 결과 없음</span>}
-          {result.isError && (
-            <button type="button" onClick={() => void result.refetch()}>
-              다시 불러오기
-            </button>
-          )}
-          {result.isPending && <span>재료 찾는 중</span>}
-        </div>
-      )}
     </div>
   )
 }

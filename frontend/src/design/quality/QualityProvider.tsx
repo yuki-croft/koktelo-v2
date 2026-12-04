@@ -3,39 +3,30 @@ import { readStorage, STORAGE_KEYS, writeStorage } from '../theme/storage'
 import { useMediaQuery } from '../theme/useMediaQuery'
 import { QualityContext } from './QualityContext'
 import {
+  parsePref,
   readQualitySignals,
   REDUCED_MOTION,
   REDUCED_TRANSPARENCY,
   resolveQuality,
-  type Quality,
   type QualityPref,
 } from './detect'
 
-function initialPref(): QualityPref {
-  const saved = readStorage(STORAGE_KEYS.quality)
-  return saved === 'liquid' || saved === 'standard' || saved === 'lite' ? saved : 'auto'
-}
-
 /**
- * 리퀴드 / 보통 / 저성능 품질 모드 (DESIGN_SYSTEM §8). 테마와 독립적이다.
+ * 글래스 / 라이트 품질 모드 (1-Pager 017). 테마와 독립적이다.
+ * 처음에는 auto(기기 성능 등급)로 고르고, 사용자가 고르면 그 값을 저장해 계속 쓴다.
  * OS의 투명도 · 동작 줄이기 설정이 실행 중에 바뀌면 auto 결과도 다시 계산한다.
  */
-export function QualityProvider({
-  children,
-  autoBest = 'standard',
-}: {
-  children: ReactNode
-  /** 제약(투명도 줄이기 · 저사양)이 없을 때 auto가 고르는 값 */
-  autoBest?: Quality
-}) {
-  const [pref, setPrefState] = useState<QualityPref>(initialPref)
+export function QualityProvider({ children }: { children: ReactNode }) {
+  const [pref, setPrefState] = useState<QualityPref>(() =>
+    parsePref(readStorage(STORAGE_KEYS.quality)),
+  )
   const reducedTransparency = useMediaQuery(REDUCED_TRANSPARENCY)
   const reducedMotion = useMediaQuery(REDUCED_MOTION)
 
   const quality = useMemo(
     () =>
-      resolveQuality(pref, { ...readQualitySignals(), reducedTransparency, reducedMotion }, autoBest),
-    [pref, reducedTransparency, reducedMotion, autoBest],
+      resolveQuality(pref, { ...readQualitySignals(), reducedTransparency, reducedMotion }),
+    [pref, reducedTransparency, reducedMotion],
   )
 
   useEffect(() => {
