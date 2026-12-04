@@ -1,13 +1,11 @@
 package com.koktelo.favorite.web;
 
 import com.koktelo.auth.security.AuthenticatedUser;
-import com.koktelo.common.web.PageDefaults;
+import com.koktelo.common.web.PageQuery;
 import com.koktelo.common.web.PageResponse;
 import com.koktelo.favorite.dto.FavoriteSummary;
 import com.koktelo.favorite.service.FavoriteService;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -58,22 +56,5 @@ public class FavoriteController {
             @AuthenticationPrincipal AuthenticatedUser user, @PathVariable Long postId) {
         favoriteService.removeRecipe(user.getId(), postId);
         return ResponseEntity.noContent().build();
-    }
-
-    /** page · size 쿼리(도감 목록과 같은 기본값 · 상한). */
-    public record PageQuery(
-            @Min(value = 0, message = "page는 0 이상이어야 해요.")
-            Integer page,
-            @Min(value = 1, message = "size는 1 이상이어야 해요.")
-            @Max(value = PageDefaults.MAX_SIZE, message = "size는 100 이하여야 해요.")
-            Integer size) {
-
-        int pageOrDefault() {
-            return page == null ? 0 : page;
-        }
-
-        int sizeOrDefault() {
-            return size == null ? PageDefaults.SIZE : size;
-        }
     }
 }

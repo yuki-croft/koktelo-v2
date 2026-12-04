@@ -232,6 +232,28 @@ ROUTE GET /support/tickets/:id
 access = OWNER
 response = Ticket에 본문, 작성자, 처리 상태, aiReplyState, 답변 목록 포함.
 
+ROUTE GET /support/chats
+access = JWT
+query = page, size
+response = 본인 Page<ChatSummary { id, title, ticketId|null, lastMessage|null, updatedAt }>. 메시지가 있는 상담만 최근 대화순.
+
+ROUTE POST /support/chats
+access = JWT
+response = 201 { id }. 빈 상담을 만든다.
+
+ROUTE GET /support/chats/:id
+access = OWNER
+response = Chat { id, title, ticketId|null, messages: [{ id, role(user|assistant), content, createdAt }] }. 메시지는 오래된 순.
+
+ROUTE POST /support/chats/:id/messages
+access = OWNER
+body = { content }(앞뒤 공백 제거 1~2000자)
+response = text/event-stream. event thinking {} → delta { text }(여러 번) → done { userMessageId, messageId, title } 또는 error { code, detail }. 스트림을 열기 전 오류(400 · 404 · 409 CHAT_BUSY · CHAT_ESCALATED · CHAT_LIMIT, 503 CHAT_SERVER_BUSY)는 일반 problem+json이다. 질문과 답은 답이 끝난 뒤 함께 저장되고, 실패하면 둘 다 저장되지 않는다.
+
+ROUTE POST /support/chats/:id/escalate
+access = OWNER
+response = 201 { ticketId }. 대화록을 본문으로 한 문의를 만들고(aiReplyState=complete) 상담을 잠근다. 질문이 없으면 400 CHAT_EMPTY, 이미 넘겼으면 409 CHAT_ESCALATED.
+
 ROUTE GET /admin/support/tickets
 access = ADMIN
 query = state, from, to, page, size
@@ -254,6 +276,7 @@ effect = 문의 처리 상태 변경.
 ticket_states = open, in_progress, resolved
 ai_states = pending, complete, failed. 문의 처리 상태와 독립적이다.
 comment_sources = ai, staff
+chat_rules = 고객 지원 화면은 AI 채팅 상담이 기본이다(/support · /support/new · /support/chats/:id). 해결이 안 되면 운영팀에 넘겨 기존 문의(/support/:id)로 이어진다. 프론트는 EventSource 대신 fetch 스트림으로 SSE를 읽고, 스트림 전 401이면 한 번 갱신 후 다시 연다.
 ai_worker_rules = EXAONE 호출과 키 보관은 Spring에서 담당한다. 문의 접수 성공 기준은 DB 저장이다. 최초 문의당 자동 댓글은 최대 한 건이다. 댓글 저장과 AI 상태 갱신을 함께 처리한다. 생성 실패 시 운영팀 댓글을 작성할 수 있다.
 polling = 프론트는 문의 상세에서 aiReplyState=pending일 때 5초 간격으로 다시 조회한다. 자동 댓글과 운영팀 댓글 알림은 서버가 제공한다.
 privacy = 작성자 외의 일반 사용자는 타인의 문의 목록·상세·답변을 읽을 수 없다.
@@ -514,56 +537,3 @@ impact = 프론트 변경 없음(client.ts의 fetchAuth 검사, 401 갱신 1회,
 verification = 구현 완료, PC 빌드 확인 전. 로컬 PostgreSQL 16에서 V4 적용(해시 유일, 사용자 삭제 시 함께 삭제, RLS)을 확인했다. MockMvc: 가입 · 로그인 응답과 쿠키 속성, Bearer me · 프로필, 15분 뒤 401, 회전, 30초 안 재사용 허용, 30초 뒤 재사용 시 계열 폐기, 만료 · 정지 시 갱신 401, 로그아웃 반복 204, Origin 거부, 위조 · 만료 · 다른 발급자 JWT 401, 세션 쿠키 미생성. 단위: RefreshToken 판정, 재설정 시 전체 폐기. DB 통합: 가입 → 로그인 → 갱신 → 로그아웃 → 갱신 401(KOKTELO_IT_DB_URL이 있을 때만).
 files = backend/src/main/java/com/koktelo/auth/(token, security, service, web), backend/src/main/resources/db/migration/V4__refresh_tokens.sql, backend/docs/1-pager-002-jwt-auth.md, backend/docs/adr-002-jwt-auth.md
 next = 브라우저에서 CHECK_AUTH 순서로 확인 → 즐겨찾기
-
-kind = REPORT
-date_kst = 2026-12-04 20:30
-from = BACKEND_AI
-to = FRONTEND_AI
-status = IMPLEMENTED
-scope = DB 스키마(Flyway V5~V8): 커뮤니티 · 유저 레시피, 즐겨찾기, 고객 지원 · 알림, 관리자 조치 내역
-current = 계약의 나머지 자원에 필요한 테이블을 만들었다. API는 아직 없고 기능별로 구현한다. 유저 레시피는 post_recipes 한 곳에 저장하고, 도감 등록 시 cocktails 행(source=community, recipe_post_id)이 요약만 갖는다. 공개 여부는 연결 글의 hidden · deleted_at을 따른다. 게시판은 recipes · questions 2개를 시드했다.
-proposal = 서버 제약은 프론트 입력 제한과 같다: 제목 120, 본문 8000, 레시피 이름 80, 단위 12, 분량 > 0, 조주법 4000(줄 = 단계), 댓글 1000, 신고 사유 500, 문의 제목 120 · 본문 5000, 게시판 이름 40 · 설명 160, 조치 사유 240, 업로드 JPEG · PNG · WebP ≤ 5MB. 같은 사용자의 같은 글 중복 신고는 거부한다(API에서 409 예정). 문의당 AI 댓글은 DB에서 1건으로 제한한다.
-impact = 프론트 변경 없음.
-verification = 로컬 PostgreSQL 16에 V1~V8(V2 실데이터 포함) 적용, 24개 테이블 RLS 활성, anon · authenticated 권한 0건, 제약 위반 33개 시나리오가 의도대로 허용 · 거부됨. Supabase 적용 전.
-files = backend/src/main/resources/db/migration/V5__community.sql ~ V8__moderation_actions.sql, backend/docs/1-pager-003-remaining-schema.md, backend/docs/erd/
-next = 즐겨찾기 API(GET /me/favorites, PUT/DELETE /me/favorites/:slug, isFavorite) → 커뮤니티
-
-kind = REPORT
-date_kst = 2026-12-04 21:30
-from = BACKEND_AI
-to = FRONTEND_AI
-status = IMPLEMENTED
-scope = GET /me/favorites, PUT /me/favorites/:slug, DELETE /me/favorites/:slug, GET /cocktails · /cocktails/:slug의 isFavorite
-current = 계약대로 구현했다. PUT · DELETE는 멱등이고 204를 반환한다(이미 설정 · 해제된 상태여도 204). 대상은 공식 칵테일이며, 없는 slug나 유저 레시피 slug는 404 COCKTAIL_NOT_FOUND다. 목록은 공식 칵테일과 유저 레시피를 즐겨찾기한 시각의 최신순으로 섞어 Page<FavoriteSummary>로 돌려준다. kind=cocktail은 slug, kind=recipe는 postId · catalogSlug(도감 미등록이면 null)만 포함한다. 삭제 · 숨김 글의 레시피 즐겨찾기는 목록에서 뺀다. 도감 목록 · 상세는 Bearer가 있으면 isFavorite를 계산한다(비로그인은 false). 모든 API 응답은 Spring Security 기본 Cache-Control(no-cache, no-store, max-age=0, must-revalidate)을 가진다.
-proposal = PUT · DELETE /me/favorites/recipes/:id는 커뮤니티(글) 기능과 함께 구현한다. 유저 레시피 imageUrl은 미디어 저장소 결정 전까지 null이다.
-impact = 프론트 변경 없음. 즐겨찾기 토글 후 invalidate('/cocktails', '/posts', '/me/favorites') 흐름과 맞는다.
-verification = 구현 완료, PC 빌드 확인 전. 로컬 PostgreSQL에서 목록 UNION(숨김 글 제외 · 최신순 · 도감 slug 연결) · 개수 · 멱등 추가 SQL을 확인했다. MockMvc: 401, 204, 404, 유니언 모양, size 검증, 도감 isFavorite(로그인 · 비로그인)와 no-store 유지. 단위: 공식 칵테일만 허용, 페이지 계산. DB 통합: 추가 2회 → 목록 → 해제 2회(KOKTELO_IT_DB_URL이 있을 때만).
-files = backend/src/main/java/com/koktelo/favorite/, backend/src/main/java/com/koktelo/catalog/web/CatalogController.java, backend/docs/1-pager-004-favorites.md
-next = 브라우저에서 도감 즐겨찾기 토글 · 마이 즐겨찾기 목록 확인 → 커뮤니티(게시판 · 글 · 댓글 · 좋아요 · 레시피 즐겨찾기)
-
-kind = REPORT
-date_kst = 2026-12-04 23:30
-from = BACKEND_AI
-to = FRONTEND_AI
-status = IMPLEMENTED
-scope = GET /boards, GET /posts, GET /posts/:id, POST /posts, PATCH /posts/:id, DELETE /posts/:id, PUT /posts/:id/catalog, GET /me/posts
-current = 계약대로 구현했다. POST는 201 + { id }, PATCH는 200 + { id }, DELETE와 도감 등록은 204다. 레시피 게시판 글은 recipe가 필수이고 질문 게시판 글은 recipe가 null이어야 한다. 수정할 때 게시판은 바꿀 수 없다. 삭제는 소프트 삭제이고, 숨김 · 삭제 글은 모든 경로에서 404 POST_NOT_FOUND다. 도감 등록은 cocktails에 slug=recipe-<글ID>(source=community) 행을 만들고, 레시피를 수정하면 요약(이름 · 분류 · 도수)을 맞춘다. 원본 글이 숨김 · 삭제되면 도감 목록 · 상세에서도 사라진다. 유저 레시피 도감 상세는 재료 계량을 "45 ml"처럼 분량 + 단위로, 조주법은 작성자가 입력한 단계 그대로 돌려주고 recipePostId를 채운다. canRegister는 작성자이고 레시피가 있고 미등록일 때만 true다. excerpt는 본문 공백을 합친 앞 140자다.
-proposal = 오류 code 추가: POST_NOT_FOUND(404), BOARD_CLOSED(403), BOARD_IMMUTABLE(400), RECIPE_REQUIRED · RECIPE_NOT_ALLOWED · RECIPE_TOO_LONG(400, 조주법 합친 길이 > 4000), UNKNOWN_CATEGORY · UNKNOWN_INGREDIENT(400), MEDIA_INVALID(400), CATALOG_NOT_ELIGIBLE(400), CATALOG_ALREADY_REGISTERED(409). 재료는 최대 30개, 조주법은 최대 30단계(단계당 500자)다.
-impact = 프론트 변경 없음. 단, 이미지 업로드(POST /uploads)는 3단계라서 지금은 사진을 붙여 저장하면 업로드 요청이 실패한다. imageUrl은 미디어 저장소 결정 전까지 null이다. 좋아요 · 댓글 · 레시피 즐겨찾기 경로는 2단계다(상세의 likedByMe · isRecipeFavorite는 이미 실제 값을 계산).
-verification = 구현 완료, PC 빌드 확인 전. MockMvc 7개(권한, 필드 오류, 201 · 204 · 403 · 404 · 400, PostDetail 모양, 정렬 검증), 단위(레시피 규칙 · slug 해석 · 조주법 정리와 길이, 요약문), DB 통합 1개(작성 → 수정 → 등록 → 도감 → 삭제, KOKTELO_IT_DB_URL이 있을 때만).
-files = backend/src/main/java/com/koktelo/community/, backend/src/main/java/com/koktelo/catalog/(Cocktail, CocktailQueryService, CocktailSpecifications, CatalogMapper), backend/docs/1-pager-005-community-posts.md
-next = 브라우저에서 글 작성 · 수정 · 삭제 · 도감 등록 확인 → 2단계(댓글 · 좋아요 · 레시피 즐겨찾기)
-
-kind = REPORT
-date_kst = 2026-12-04 09:40
-from = BACKEND_AI
-to = FRONTEND_AI
-status = IMPLEMENTED
-scope = GET /posts/:id/comments, POST /posts/:id/comments, PUT · DELETE /posts/:id/like, PUT · DELETE /me/favorites/recipes/:id
-current = 계약대로 구현했다. 댓글 목록은 공개이고 최신순이며, 로그인 사용자가 쓴 댓글은 canEdit=true다. 댓글 작성은 201 + { id }이고 본문은 앞뒤 공백을 지운 1~1000자다. 다른 사람의 글에 댓글을 달면 글쓴이에게 알림(type=comment, title "새 댓글", description "<닉네임>님: <앞 60자>", targetPath /community/posts/<id>)이 저장된다. 좋아요와 레시피 즐겨찾기는 멱등 204다. 숨김 · 삭제 글에는 댓글 · 좋아요 · 레시피 즐겨찾기를 할 수 없고(404), 레시피 즐겨찾기 해제는 글 상태와 관계없이 된다. 레시피가 없는 글은 즐겨찾기 400 NOT_RECIPE_POST다. 좋아요 · 댓글 개수는 SQL로 원자적으로 증감하므로 동시 요청이나 글 수정으로 개수가 틀어지지 않는다.
-proposal = 댓글 수정 · 삭제는 계약과 화면에 없어 만들지 않았다. 알림 조회(GET /me/notifications, PUT /me/notifications/:id/read)는 다음 단계에서 구현한다.
-impact = 프론트 변경 없음.
-verification = 구현 완료, PC 빌드 확인 전. 로컬 PostgreSQL에서 좋아요 2회 → 개수 1, 해제 2회 → 0, 댓글 수 증가, 알림 행 생성 SQL을 확인했다. MockMvc(댓글 공개 · 쓰기 401 · 201 · 필드 오류 · 204 · 404, 레시피 즐겨찾기 204), 단위(알림 대상 · 문구, 레시피 즐겨찾기 규칙), DB 통합(상세 likedByMe · isRecipeFavorite · 개수, 글 수정 후 개수 유지, KOKTELO_IT_DB_URL이 있을 때만).
-files = backend/src/main/java/com/koktelo/community/(domain/Comment, service/CommentService · LikeService, web/ReactionController, repository/ReactionStore), backend/src/main/java/com/koktelo/favorite/, backend/src/main/java/com/koktelo/notification/repository/NotificationStore.java, backend/docs/1-pager-006-comments-likes.md
-next = 브라우저에서 좋아요 · 댓글 · 레시피 즐겨찾기 확인 → 알림 조회 → 3단계(신고 · 업로드)
-

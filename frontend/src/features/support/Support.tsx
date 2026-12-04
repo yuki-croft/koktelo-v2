@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { MessagesSquare, Plus } from 'lucide-react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { api, segment, withParams } from '../../shared/api/client'
 import { invalidate, useResource } from '../../shared/api/queries'
 import type { Page, Ticket, TicketState, TicketSummary } from '../../shared/api/types'
@@ -114,68 +114,6 @@ export function TicketRows({ tickets, prefix }: { tickets: TicketSummary[]; pref
   )
 }
 
-export function NewTicket() {
-  const navigate = useNavigate()
-  const [title, setTitle] = useState('')
-  const [body, setBody] = useState('')
-  const mutation = useMutation({
-    mutationFn: () =>
-      api.post<{ id: string }>('/support/tickets', { title: title.trim(), body: body.trim() }),
-    onSuccess: ({ id }) => {
-      void invalidate('/support/tickets')
-      void navigate(`/support/${segment(id)}`, { replace: true })
-    },
-  })
-  return (
-    <div className="narrow-page">
-      <PageHeading
-        title="문의하기"
-        description="문의 내용은 작성자와 운영팀만 확인할 수 있어요. 접수 후 AI 답변이 자동으로 작성돼요."
-      />
-      <form
-        className="paper-form"
-        onSubmit={(event) => {
-          event.preventDefault()
-          if (title.trim() && body.trim()) mutation.mutate()
-        }}
-      >
-        <label className="field">
-          문의 제목
-          <input
-            required
-            maxLength={120}
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-          />
-        </label>
-        <label className="field">
-          문의 내용
-          <textarea
-            required
-            rows={8}
-            maxLength={5000}
-            value={body}
-            onChange={(event) => setBody(event.target.value)}
-          />
-        </label>
-        <FormError error={mutation.error} />
-        <div className="actions">
-          <button
-            type="submit"
-            className="button button-solid"
-            disabled={mutation.isPending || !title.trim() || !body.trim()}
-          >
-            {mutation.isPending ? '보내는 중' : '문의 보내기'}
-          </button>
-          <Link to="/support" className="button button-glass">
-            취소
-          </Link>
-        </div>
-      </form>
-    </div>
-  )
-}
-
 export function TicketDetail({ admin = false }: { admin?: boolean }) {
   const { id = '' } = useParams()
   const prefix = admin ? '/admin/support' : '/support'
@@ -186,8 +124,8 @@ export function TicketDetail({ admin = false }: { admin?: boolean }) {
 
   return (
     <div className="narrow-page">
-      <Link className="back-link" to={prefix}>
-        {admin ? '문의 관리' : '내 문의'}
+      <Link className="back-link" to={admin ? prefix : '/support?tab=tickets'}>
+        {admin ? '문의 관리' : '운영팀 문의'}
       </Link>
       <AsyncData result={result} label="문의 내용을">
         {(ticket) => (

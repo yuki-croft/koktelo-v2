@@ -50,4 +50,11 @@ public class Board {
     public boolean isEnabled() {
         return enabled;
     }
+
+    /** 표시 이름 · 설명 · 사용 여부만 바꾼다. 키와 순서는 고정이다(계약 current_admin_scope). */
+    public void update(String name, String description, boolean enabled) {
+        this.name = name;
+        this.description = description;
+        this.enabled = enabled;
+    }
 }

@@ -158,6 +158,28 @@ export interface Ticket extends TicketSummary {
   comments: { id: string; source: 'ai' | 'staff'; body: string; createdAt: string }[]
 }
 
+export interface ChatSummary {
+  id: string
+  title: string
+  ticketId: string | null
+  lastMessage: string | null
+  updatedAt: string
+}
+
+export interface ChatMessage {
+  id: string
+  role: 'user' | 'assistant'
+  content: string
+  createdAt: string
+}
+
+export interface Chat {
+  id: string
+  title: string
+  ticketId: string | null
+  messages: ChatMessage[]
+}
+
 export interface SupportStatistics {
   totalTickets: number
   unclassifiedCount: number

@@ -85,6 +85,15 @@ public class Post {
         this.updatedAt = now;
     }
 
+    /** 관리자 숨김 · 공개 복원(1-Pager 010). 연결 유저 도감의 공개 여부도 이 값을 따른다. */
+    public void moderate(boolean hidden) {
+        this.hidden = hidden;
+    }
+
+    public boolean isHidden() {
+        return hidden;
+    }
+
     public boolean isVisible() {
         return !hidden && deletedAt == null;
     }

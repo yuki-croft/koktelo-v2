@@ -65,6 +65,20 @@ koktelo:
     email: ${KOKTELO_MASTER_EMAIL:}
     password: ${KOKTELO_MASTER_PASSWORD:}
     nickname: ${KOKTELO_MASTER_NICKNAME:마스터}
+  ai:
+    # EXAONE 자동 답변(1-Pager 009). 키가 비어 있으면 서버는 뜨고 자동 답변만 failed로 처리한다.
+    api-key: ${EXAONE_API_KEY:}
+    base-url: ${EXAONE_BASE_URL:https://api.exaone.ai/v1}
+    model: ${EXAONE_MODEL:k-exaone_v2.5}
+    connect-timeout: 5s
+    # 완성 답을 한 번에 받는 자동 답변용 한도. 임대(lease)는 이보다 길어야 같은 문의를 두 번 보내지 않는다.
+    read-timeout: 180s
+    max-attempts: 3
+    lease: 5m
+    # 민원 통계 의견 그룹화 주기(밀리초, 1-Pager 013). 기본 10분.
+    classify-interval-ms: ${KOKTELO_AI_CLASSIFY_INTERVAL_MS:600000}
+    # 커밋 후 처리 · 1분 주기 점검 · 의견 그룹화를 켠다. 테스트에서는 끈다.
+    worker-enabled: ${KOKTELO_AI_WORKER_ENABLED:true}
   cors:
     # 다른 출처에서 직접 API를 부를 때만 쉼표로 넣는다. 예) http://localhost:3100
     # 개발 서버(3200)는 Vite 프록시로 같은 출처가 되므로 비워 둔다.

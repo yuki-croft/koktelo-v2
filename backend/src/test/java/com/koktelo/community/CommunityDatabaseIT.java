@@ -12,11 +12,14 @@ import com.koktelo.community.dto.PostInput;
 import com.koktelo.community.dto.PostInput.RecipeInput;
 import com.koktelo.community.dto.PostInput.RecipeLineInput;
 import com.koktelo.community.service.CommentService;
+import com.koktelo.community.service.CommunityModerationService;
 import com.koktelo.community.service.CommunityCatalogService;
 import com.koktelo.community.service.LikeService;
 import com.koktelo.community.service.PostCommandService;
 import com.koktelo.community.service.PostQueryService;
+import com.koktelo.community.service.ReportService;
 import com.koktelo.favorite.service.FavoriteService;
+import com.koktelo.notification.service.NotificationService;
 import com.koktelo.user.domain.User;
 import java.math.BigDecimal;
 import java.util.List;
@@ -61,6 +64,15 @@ class CommunityDatabaseIT {
 
     @Autowired
     private FavoriteService favoriteService;
+
+    @Autowired
+    private NotificationService notificationService;
+
+    @Autowired
+    private ReportService reportService;
+
+    @Autowired
+    private CommunityModerationService moderationService;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -124,8 +136,8 @@ class CommunityDatabaseIT {
         assertThat(detail.likeCount()).isEqualTo(1);
         assertThat(detail.commentCount()).isEqualTo(1);
         assertThat(favoriteService.list(reader.getId(), 0, 20).items()).hasSize(1);
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM koktelo.notifications WHERE user_id = ?",
-                Integer.class, author.getId())).isEqualTo(1);
+        assertCommentNotification(author.getId(), reader.getId(), postId);
+        assertSingleOpenReport(reader.getId(), postId);
 
         commandService.update(author.getId(), postId, input(category, ingredient, "50"));
         assertThat(queryService.detail(postId, null).likeCount()).isEqualTo(1);
@@ -133,6 +145,50 @@ class CommunityDatabaseIT {
         likeService.unlike(reader.getId(), postId);
         likeService.unlike(reader.getId(), postId);
         assertThat(queryService.detail(postId, null).likeCount()).isZero();
+    }
+
+    @Test
+    void actionedReportHidesPostAndCatalogUntilRestored() {
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        User author = authService.signup("ma-" + suffix + "@example.com", "ma_" + suffix, "secret123");
+        User staff = authService.signup("ms-" + suffix + "@example.com", "ms_" + suffix, "secret123");
+        String ingredient = jdbc.queryForObject("SELECT slug FROM koktelo.ingredients ORDER BY id LIMIT 1", String.class);
+        String category = jdbc.queryForObject(
+                "SELECT slug FROM koktelo.cocktail_categories ORDER BY sort_order LIMIT 1", String.class);
+        Long postId = commandService.create(author.getId(), input(category, ingredient, "45"));
+        catalogService.register(author.getId(), postId);
+        Long reportId = reportService.report(staff.getId(), postId, "부적절한 글");
+
+        moderationService.changeReportState(staff.getId(), reportId, "actioned");
+        assertThatThrownBy(() -> queryService.detail(postId, null)).isInstanceOf(ApiException.class);
+        assertThat(communitySlugs()).doesNotContain("recipe-" + postId);
+        assertThat(moderationService.posts("IT 레시피", 0, 100).items())
+                .anySatisfy(p -> assertThat(p.id()).isEqualTo(String.valueOf(postId)));
+
+        moderationService.setHidden(postId, false);
+        assertThat(queryService.detail(postId, null).id()).isEqualTo(String.valueOf(postId));
+        assertThat(communitySlugs()).contains("recipe-" + postId);
+    }
+
+    private void assertCommentNotification(Long authorId, Long readerId, Long postId) {
+        var notes = notificationService.list(authorId, 0, 20);
+        assertThat(notes.totalElements()).isEqualTo(1);
+        var note = notes.items().get(0);
+        assertThat(note.read()).isFalse();
+        assertThat(note.targetPath()).isEqualTo("/community/posts/" + postId);
+        Long noteId = Long.valueOf(note.id());
+
+        assertThatThrownBy(() -> notificationService.markRead(readerId, noteId)).isInstanceOf(ApiException.class);
+        notificationService.markRead(authorId, noteId);
+        notificationService.markRead(authorId, noteId);
+        assertThat(notificationService.list(authorId, 0, 20).items().get(0).read()).isTrue();
+    }
+
+    private void assertSingleOpenReport(Long readerId, Long postId) {
+        reportService.report(readerId, postId, "광고 글");
+        assertThatThrownBy(() -> reportService.report(readerId, postId, "또 신고")).isInstanceOf(ApiException.class);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM koktelo.reports WHERE post_id = ? AND state = 'open'",
+                Integer.class, postId)).isEqualTo(1);
     }
 
     private List<String> communitySlugs() {

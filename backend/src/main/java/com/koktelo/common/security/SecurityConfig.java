@@ -3,6 +3,7 @@ package com.koktelo.common.security;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.koktelo.auth.security.AuthBearerTokenResolver;
 import com.koktelo.auth.security.UserJwtAuthenticationConverter;
+import jakarta.servlet.DispatcherType;
 import java.time.Duration;
 import java.util.List;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -75,10 +76,15 @@ public class SecurityConfig {
                         .authenticationEntryPoint(problemHandler)
                         .accessDeniedHandler(problemHandler))
                 .authorizeHttpRequests(auth -> auth
+                        // 스트리밍(SSE) 응답이 끝날 때의 비동기 재진입: 처음 요청에서 이미 인증 · 권한을 통과했다.
+                        .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
                         .requestMatchers(HttpMethod.GET, PUBLIC_GET).permitAll()
                         .requestMatchers(HttpMethod.POST, PUBLIC_POST).permitAll()
                         // 브라우저가 자동으로 요청하는 아이콘은 인증 없이 404로 끝낸다.
                         .requestMatchers("/error", "/favicon.ico").permitAll()
+                        // 관리자 경로(1-Pager 010 A1): 권한 부여 · 회수는 마스터만, 나머지는 관리자 · 마스터.
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/admin/users/*/role").hasRole("MASTER")
+                        .requestMatchers("/api/v1/admin/**").hasAnyRole("ADMIN", "MASTER")
                         .anyRequest().authenticated());
         return http.build();
     }

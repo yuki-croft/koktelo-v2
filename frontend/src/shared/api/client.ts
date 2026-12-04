@@ -169,7 +169,94 @@ async function request<T>(method: string, path: string, body?: unknown, signal?:
   }
 }
 
+export type StreamEvent = { event: string; data: unknown }
+
+async function openStream(path: string, body: unknown, token: string | undefined, signal?: AbortSignal) {
+  const headers = new Headers({
+    Accept: 'text/event-stream, application/json, application/problem+json',
+    'Content-Type': 'application/json',
+  })
+  if (token) headers.set('Authorization', `Bearer ${token}`)
+  let response: Response
+  try {
+    response = await fetch(`/api/v1${path}`, {
+      method: 'POST',
+      credentials: 'omit',
+      headers,
+      signal,
+      body: JSON.stringify(body),
+    })
+  } catch (error) {
+    if (signal?.aborted) throw error
+    throw new ApiError({ status: 0, code: 'NETWORK_ERROR', detail: '서버에 연결할 수 없어요.' })
+  }
+  if (!response.ok || !response.body) {
+    const isJson = response.headers.get('content-type')?.includes('json')
+    const problem: Partial<ProblemDetail> = isJson ? await response.json().catch(() => ({})) : {}
+    throw new ApiError({ ...problem, status: response.status })
+  }
+  return response
+}
+
+function parseEvent(raw: string): StreamEvent | null {
+  let event = 'message'
+  const data: string[] = []
+  for (const line of raw.split('\n')) {
+    if (line.startsWith('event:')) event = line.slice(6).trim()
+    else if (line.startsWith('data:')) data.push(line.slice(5).replace(/^ /, ''))
+  }
+  if (!data.length) return null
+  try {
+    return { event, data: JSON.parse(data.join('\n')) }
+  } catch {
+    return { event, data: data.join('\n') }
+  }
+}
+
+async function readEvents(response: Response, onEvent: (event: StreamEvent) => void) {
+  const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader()
+  let buffer = ''
+  for (;;) {
+    const { value, done } = await reader.read()
+    if (done) break
+    buffer = (buffer + value).replace(/\r\n/g, '\n')
+    let index = buffer.indexOf('\n\n')
+    while (index >= 0) {
+      const parsed = parseEvent(buffer.slice(0, index))
+      buffer = buffer.slice(index + 2)
+      if (parsed) onEvent(parsed)
+      index = buffer.indexOf('\n\n')
+    }
+  }
+  const rest = parseEvent(buffer.trim())
+  if (rest) onEvent(rest)
+}
+
+// SSE(text/event-stream) POST. EventSource는 POST · 헤더를 못 보내서 fetch 스트림으로 읽는다.
+// 스트림을 열기 전 401이면 일반 요청처럼 한 번 갱신하고 다시 연다.
+async function stream(
+  path: string,
+  body: unknown,
+  onEvent: (event: StreamEvent) => void,
+  signal?: AbortSignal,
+) {
+  const token = accessToken
+  const version = authVersion
+  let response: Response
+  try {
+    response = await openStream(path, body, token, signal)
+  } catch (error) {
+    if (!token || !isUnauthorized(error) || signal?.aborted || version !== authVersion) throw error
+    if (token === accessToken) await refreshSession()
+    signal?.throwIfAborted()
+    if (!accessToken || version !== authVersion) throw error
+    response = await openStream(path, body, accessToken, signal)
+  }
+  await readEvents(response, onEvent)
+}
+
 export const api = {
+  stream,
   get: <T>(path: string, signal?: AbortSignal) => request<T>('GET', path, undefined, signal),
   post: <T = void>(path: string, body?: unknown) => request<T>('POST', path, body),
   patch: <T = void>(path: string, body?: unknown) => request<T>('PATCH', path, body),

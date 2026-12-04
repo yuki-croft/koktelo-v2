@@ -10,7 +10,8 @@ Spring Boot 3.5.16 · Java 21 · Gradle(래퍼 포함) · PostgreSQL(Supabase) �
 src/main/java/com/koktelo/
   KokteloApplication.java
   common/
-    web/       RequestTraceFilter(서블릿 필터) · ApiHandlerLogInterceptor(MVC 인터셉터) · WebMvcConfig · PageResponse · HealthController
+    config/    ClockConfig · AsyncConfig(@EnableAsync · @EnableScheduling, 자동 답변 전용 스레드 풀)
+    web/       RequestTraceFilter(서블릿 필터) · ApiHandlerLogInterceptor(MVC 인터셉터) · WebMvcConfig · PageResponse · PageQuery · KstDateRange(관리자 기간 필터) · HealthController
     error/     ErrorCode · ApiException · ProblemDetails · ApiExceptionHandler(@RestControllerAdvice)
     security/  SecurityConfig(JWT Bearer · STATELESS · CORS) · ProblemDetailSecurityHandler(JSON 401/403) · CorsProperties
     logging/   ServiceLoggingAspect(AOP: 포인트컷 + @Before/@AfterReturning/@AfterThrowing/@After)
@@ -22,15 +23,25 @@ src/main/java/com/koktelo/
     bootstrap/   MasterAccountInitializer(환경변수로 최초 마스터 계정)
   user/
     domain/      User · UserRole · UserStatus
-    service/     ProfileService · AccountInputs(이메일 · 닉네임 · 비밀번호 규칙)
+    service/     ProfileService · AccountInputs(이메일 · 닉네임 · 비밀번호 규칙) · UserModerationService(정지 · 권한 · 조치 내역)
+    repository/  UserRepository · ModerationActionStore(V8 조치 내역)
     web/         MeController (PATCH /api/v1/me/profile)
   community/
     domain/      Board · Post · PostRecipe(+RecipeLine, ElementCollection) · BoardKey
-    service/     PostQueryService · PostCommandService · PostInputResolver · CommunityCatalogService(도감 등록 · 요약 동기화)
-    web/         PostController (/boards, /posts, /me/posts) · ReactionController (댓글 · 좋아요)
+    service/     PostQueryService · PostCommandService · PostInputResolver · CommunityCatalogService(도감 등록 · 요약 동기화) · CommunityModerationService(숨김 · 신고 처리) · BoardAdminService
+    web/         PostController (/boards, /posts, /me/posts) · ReactionController (댓글 · 좋아요) · ReportController (신고)
   favorite/
     repository/  FavoriteStore(SQL: ON CONFLICT 멱등 추가, UNION 목록)
     service/     FavoriteService · web/ FavoriteController (/api/v1/me/favorites)
+  admin/
+    web/         AdminCommunityController (/api/v1/admin/posts · reports · boards) · AdminUserController (/api/v1/admin/users) · AdminSupportController (/api/v1/admin/support/tickets) · AdminSupportStatsController (/api/v1/admin/support/stats). 권한은 SecurityConfig 경로 규칙(관리자 · 마스터, role 변경은 마스터)
+  helpdesk/      고객 지원(계약 /support). 테스트 공용 패키지 com.koktelo.support와 겹치지 않게 이름을 달리했다.
+    repository/  TicketStore(문의 · 답변 조회) · TicketAiStore(자동 답변 임대 선점 · AI 댓글 1건)
+    service/     ChatService · ChatStreamService(SSE) · SupportTicketService · AdminSupportService(운영팀 답변 · 상태) · SupportStatsService(민원 통계) · web/ SupportTicketController (/api/v1/support/tickets)
+    ai/          ExaoneStreamClient(스트리밍) · StreamChunk · ChatPrompt · ExaoneClient(EXAONE 채팅 완성) · TicketReplyWorker(커밋 후 비동기 + 1분 점검) · TicketReplyWriter(댓글 · 상태 · 알림 한 트랜잭션) · TicketClassifier(10분마다 의견 그룹화) · OpinionResult · OpinionWriter
+  notification/
+    repository/  NotificationStore(SQL: 쌓기 · 최신순 목록 · 본인 확인 읽음 처리)
+    service/     NotificationService · web/ NotificationController (/api/v1/me/notifications)
   catalog/
     domain/      엔티티(조회에 필요한 칼럼만 매핑)
     repository/  JPA 리포지토리 · Specification(검색 조건) · LikePattern
@@ -39,7 +50,7 @@ src/main/java/com/koktelo/
     web/         CatalogController · 요청 DTO(검증)
 src/main/resources/
   application.yml
-  db/migration/  V1__catalog_schema.sql · V2__catalog_seed.sql · V3 · V4 회원 · 토큰, V5~V8 커뮤니티 · 즐겨찾기 · 고객 지원 · 알림 · 조치 내역
+  db/migration/  V1__catalog_schema.sql · V2__catalog_seed.sql · V3 · V4 회원 · 토큰, V5~V8 커뮤니티 · 즐겨찾기 · 고객 지원 · 알림 · 조치 내역, V9 의견 그룹화 작업 상태, V10 AI 채팅 상담
 ```
 
 요청 흐름: 문자 인코딩 필터 → RequestTraceFilter(요청 ID) → Spring Security(CORS · Bearer JWT 검증) → DispatcherServlet → 인터셉터 → 컨트롤러 → 서비스(AOP 로그 · 트랜잭션) → 리포지토리 → Supabase
@@ -103,7 +114,32 @@ $env:SUPABASE_DB_PASSWORD = "<비밀번호>"
 | GET /api/v1/posts/{id}/comments | 공개 | 댓글 목록(최신순) |
 | POST /api/v1/posts/{id}/comments | Bearer | 댓글 작성(201 { id }), 다른 사람 글이면 글쓴이에게 알림 |
 | PUT · DELETE /api/v1/posts/{id}/like | Bearer | 좋아요 설정 · 해제(멱등, 204, 개수는 SQL로 원자적 증감) |
+| POST /api/v1/reports | Bearer | 게시글 신고(201 { id }). 같은 글 두 번 409, 자기 글 400, 숨김 · 삭제 글 404 |
 | PUT · DELETE /api/v1/me/favorites/recipes/{postId} | Bearer | 유저 레시피 즐겨찾기(멱등, 204). 레시피 없는 글 400 |
+| GET · POST /api/v1/support/chats | Bearer | AI 상담 목록 · 새 상담(201 { id }) |
+| GET /api/v1/support/chats/{id} | 작성자 | 상담 메시지(오래된 순) |
+| POST /api/v1/support/chats/{id}/messages | 작성자 | 질문 → EXAONE 답을 SSE(thinking · delta · done · error)로 실시간 전달, 끝나면 질문 · 답 저장 |
+| POST /api/v1/support/chats/{id}/escalate | 작성자 | 대화록으로 운영팀 문의 생성(201 { ticketId}) · 상담 잠금 |
+| GET /api/v1/support/tickets | Bearer | 내 문의 목록(최신순) |
+| POST /api/v1/support/tickets | Bearer | 문의 접수(201 { id }). 커밋 뒤 EXAONE 자동 답변(최대 3회 시도, 실패 시 aiReplyState=failed) |
+| GET /api/v1/support/tickets/{id} | 작성자 | 문의 상세 + 답변(오래된 순). 남의 문의 404 |
+| GET /api/v1/admin/posts | 관리자 | 글 관리 목록(숨김 포함 · 삭제 제외, q 제목 검색) |
+| PATCH /api/v1/admin/posts/{id} | 관리자 | 숨김 · 공개 복원 { hidden }(204). 연결 유저 도감도 함께 |
+| GET /api/v1/admin/reports | 관리자 | 신고 목록(state 필터) |
+| PATCH /api/v1/admin/reports/{id} | 관리자 | 신고 상태 { state }(204). actioned면 글도 숨김 |
+| GET · PATCH /api/v1/admin/boards[/{key}] | 관리자 | 게시판 목록 · 이름 · 설명 · 사용 여부 변경(204) |
+| GET /api/v1/admin/users | 관리자 | 사용자 목록(q 닉네임 · 이메일, role=member · staff) |
+| PATCH /api/v1/admin/users/{id}/moderation | 관리자 | 활성 · 임시 정지(미래 종료 시각 필수) · 영구 정지(204). 관리자는 일반 사용자만, 마스터는 관리자까지. 정지 시 모든 기기 로그아웃 |
+| GET /api/v1/admin/users/{id}/moderation-history | 관리자 | 조치 내역(최신순, action은 한국어 문구) |
+| PATCH /api/v1/admin/users/{id}/role | 마스터 | 일반 관리자 부여 · 회수(204) |
+| GET /api/v1/admin/support/tickets | 관리자 | 전체 문의(state · from · to = 한국 날짜, 양 끝 포함) |
+| GET /api/v1/admin/support/tickets/{id} | 관리자 | 문의 상세(작성자 무관) |
+| POST /api/v1/admin/support/tickets/{id}/comments | 관리자 | 운영팀 답변(201 { id }) + 작성자 알림 |
+| PATCH /api/v1/admin/support/tickets/{id} | 관리자 | 처리 상태(open · in_progress · resolved, 재개방 허용, 204) |
+| GET /api/v1/admin/support/stats | 관리자 | 민원 통계(전체 · 분류 대기 · 의견 그룹별 고유 문의 수, from · to) |
+| GET /api/v1/admin/support/stats/groups/{id}/tickets | 관리자 | 그룹 근거 문의(같은 기간) |
+| GET /api/v1/me/notifications | Bearer | 내 알림 목록(최신순, page · size) |
+| PUT /api/v1/me/notifications/{id}/read | Bearer · 본인 | 읽음 처리(멱등, 204). 남의 알림 · 없는 알림 404 |
 | POST /api/v1/auth/signup | 공개 · Origin | 가입 후 바로 로그인. AuthResponse { accessToken, user } + 갱신 쿠키 |
 | POST /api/v1/auth/login | 공개 · Origin | AuthResponse + 갱신 쿠키. 실패 401 INVALID_CREDENTIALS, 정지 계정 403 ACCOUNT_SUSPENDED |
 | POST /api/v1/auth/refresh | 갱신 쿠키 · Origin | 새 AuthResponse + 쿠키 교체. 쿠키 없음 · 만료 · 폐기 · 재사용 탐지 401 SESSION_EXPIRED |

@@ -23,4 +23,12 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     @EntityGraph(attributePaths = {"author", "board"})
     @Query("select p from Post p where p.id = :id and p.hidden = false and p.deletedAt is null")
     Optional<Post> findVisible(@Param("id") Long id);
+
+    /** 관리자 목록: 숨김 포함 · 삭제 제외. pattern은 LikePattern.contains로 만든 소문자 패턴("%"면 전체). */
+    @EntityGraph(attributePaths = {"author", "board"})
+    @Query("select p from Post p where p.deletedAt is null and lower(p.title) like :pattern escape '\\'")
+    Page<Post> findForAdmin(@Param("pattern") String pattern, Pageable pageable);
+
+    @Query("select p from Post p where p.id = :id and p.deletedAt is null")
+    Optional<Post> findNotDeleted(@Param("id") Long id);
 }

@@ -1,7 +1,7 @@
 package com.koktelo.community.web;
 
 import com.koktelo.auth.security.AuthenticatedUser;
-import com.koktelo.common.web.PageDefaults;
+import com.koktelo.common.web.PageQuery;
 import com.koktelo.common.web.PageResponse;
 import com.koktelo.community.dto.CommentDtos.CommentInput;
 import com.koktelo.community.dto.CommentDtos.CommentResponse;
@@ -9,8 +9,6 @@ import com.koktelo.community.dto.CommunityResponses.IdResponse;
 import com.koktelo.community.service.CommentService;
 import com.koktelo.community.service.LikeService;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import java.net.URI;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -62,22 +60,5 @@ public class ReactionController {
     public ResponseEntity<Void> unlike(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable Long postId) {
         likeService.unlike(user.getId(), postId);
         return ResponseEntity.noContent().build();
-    }
-
-    /** 댓글 page · size(목록 API 공통 상한). */
-    public record PageQuery(
-            @Min(value = 0, message = "page는 0 이상이어야 해요.")
-            Integer page,
-            @Min(value = 1, message = "size는 1 이상이어야 해요.")
-            @Max(value = PageDefaults.MAX_SIZE, message = "size는 100 이하여야 해요.")
-            Integer size) {
-
-        int pageOrDefault() {
-            return page == null ? 0 : page;
-        }
-
-        int sizeOrDefault() {
-            return size == null ? PageDefaults.SIZE : size;
-        }
     }
 }

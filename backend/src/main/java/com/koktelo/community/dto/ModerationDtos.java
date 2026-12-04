@@ -1,0 +1,55 @@
+package com.koktelo.community.dto;
+
+import com.koktelo.community.dto.CommunityResponses.Author;
+import com.koktelo.community.dto.CommunityResponses.PostSummary;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+
+/** 관리자 커뮤니티 운영 응답 · 입력(1-Pager 010). 응답 모양은 types.ts의 ManagedPost · Report와 같다. */
+public final class ModerationDtos {
+
+    public static final String REPORT_STATES = "open|dismissed|actioned";
+
+    private ModerationDtos() {
+    }
+
+    /** ManagedPost = PostSummary의 필드 + hidden(평면 JSON). */
+    public record ManagedPost(String id, String board, String title, String excerpt, Author author, String imageUrl,
+            String createdAt, int likeCount, int commentCount, String catalogSlug, boolean hidden) {
+
+        public static ManagedPost of(PostSummary s, boolean hidden) {
+            return new ManagedPost(s.id(), s.board(), s.title(), s.excerpt(), s.author(), s.imageUrl(),
+                    s.createdAt(), s.likeCount(), s.commentCount(), s.catalogSlug(), hidden);
+        }
+    }
+
+    public record AdminReport(String id, String postId, String postTitle, String reason, String createdAt,
+            String state) {
+    }
+
+    public record HiddenInput(@NotNull(message = "숨김 여부를 보내 주세요.") Boolean hidden) {
+    }
+
+    public record ReportStateInput(
+            @NotNull(message = "신고 상태를 보내 주세요.")
+            @Pattern(regexp = REPORT_STATES, message = "알 수 없는 신고 상태예요.")
+            String state) {
+    }
+
+    public record BoardInput(
+            @NotBlank(message = "게시판 이름을 입력해 주세요.")
+            @Size(max = 40, message = "게시판 이름은 40자 이하로 입력해 주세요.")
+            String name,
+            @Size(max = 160, message = "게시판 설명은 160자 이하로 입력해 주세요.")
+            String description,
+            @NotNull(message = "게시판 사용 여부를 보내 주세요.")
+            Boolean enabled) {
+
+        public BoardInput {
+            name = name == null ? null : name.strip();
+            description = description == null ? "" : description.strip();
+        }
+    }
+}

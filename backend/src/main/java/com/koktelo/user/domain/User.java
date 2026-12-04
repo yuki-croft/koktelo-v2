@@ -72,6 +72,19 @@ public class User {
         this.updatedAt = now;
     }
 
+    /** 관리자 조치(1-Pager 011). 정지가 아니면 종료 시각을 비운다. */
+    public void moderate(UserStatus status, Instant suspendedUntil, Instant now) {
+        this.status = status;
+        this.suspendedUntil = status == UserStatus.SUSPENDED ? suspendedUntil : null;
+        this.updatedAt = now;
+    }
+
+    /** 일반 관리자 부여 · 회수. 마스터 지정은 이 경로로 하지 않는다. */
+    public void changeRole(UserRole role, Instant now) {
+        this.role = role;
+        this.updatedAt = now;
+    }
+
     /** 로그인을 막아야 하는 상태인가. 기간이 지난 정지는 막지 않는다. */
     public boolean isLoginBlocked(Instant now) {
         return switch (status) {

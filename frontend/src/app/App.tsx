@@ -35,8 +35,11 @@ const SettingsPage = lazy(() =>
 const SupportPage = lazy(() =>
   import('../features/support/Support').then((module) => ({ default: module.SupportPage })),
 )
-const NewTicket = lazy(() =>
-  import('../features/support/Support').then((module) => ({ default: module.NewTicket })),
+const SupportHome = lazy(() =>
+  import('../features/support/SupportHome').then((module) => ({ default: module.SupportHome })),
+)
+const ChatRoom = lazy(() =>
+  import('../features/support/Chat').then((module) => ({ default: module.ChatRoom })),
 )
 const TicketDetail = lazy(() =>
   import('../features/support/Support').then((module) => ({ default: module.TicketDetail })),
@@ -108,8 +111,9 @@ export function App() {
             <Route path="community/posts/:id/edit" element={<PostEditor />} />
             <Route path="me" element={<MyPage />} />
             <Route path="notifications" element={<Notifications />} />
-            <Route path="support" element={<SupportPage />} />
-            <Route path="support/new" element={<NewTicket />} />
+            <Route path="support" element={<SupportHome />} />
+            <Route path="support/new" element={<ChatRoom />} />
+            <Route path="support/chats/:id" element={<ChatRoom />} />
             <Route path="support/:id" element={<TicketDetail />} />
           </Route>
           <Route path="*" element={<NotFound />} />
