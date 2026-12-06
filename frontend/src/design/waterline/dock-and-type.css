@@ -7,8 +7,8 @@
  */
 :root[data-design='waterline'] {
   .wl-choice.wl-choice[data-appearance='dock'] {
-    --wl-choice-tint: var(--wl-dock-tint);
-    --wl-choice-alpha: 62%;
+    --wl-choice-tint: var(--wl-navglass-tint);
+    --wl-choice-alpha: var(--wl-navglass-alpha);
     width: fit-content;
     min-width: min(100%, 260px);
     max-width: 100%;
@@ -18,10 +18,11 @@
     border-radius: var(--wl-nav-radius);
   }
   .wl-choice.wl-choice[data-appearance='dock'] > .wl-nav-surface {
-    --kt-glass-tint: var(--wl-dock-tint);
-    --kt-glass-alpha: 62%;
-    --kt-glass-blur: 6px;
-    --kt-glass-line: var(--wl-nav-edge);
+    /* 하단 독과 같은 유리(라이트: 흰 48% · 다크: 남색 66%, refine.css --wl-navglass-*) */
+    --kt-glass-tint: var(--wl-navglass-tint);
+    --kt-glass-alpha: var(--wl-navglass-alpha);
+    --kt-glass-on: var(--wl-ink);
+    --kt-glass-line: var(--wl-glass-line, var(--wl-nav-edge));
     --kt-glass-rim: inset 0 1px 0 var(--kt-glass-highlight);
     --kt-glass-depth: 0 4px 9px color-mix(in srgb, var(--wl-ink) 11%, transparent);
     border-radius: inherit;
@@ -34,7 +35,7 @@
       0 3px 7px color-mix(in srgb, var(--wl-ink) 13%, transparent);
   }
   .wl-choice.wl-choice[data-appearance='dock'] > .wl-follow-lens:not([data-refract]) {
-    background: color-mix(in srgb, var(--wl-paper) 35%, transparent);
+    background: color-mix(in srgb, var(--wl-white) 16%, transparent);
   }
   .wl-choice.wl-choice[data-appearance='dock'] > :is(button, a) {
     min-height: 44px;
@@ -58,7 +59,6 @@
 }
 :root[data-design='waterline'][data-quality='liquid'] {
   .wl-choice.wl-choice[data-appearance='dock'] > .wl-nav-surface {
-    --kt-glass-alpha: 48%;
     --kt-glass-blur: 5px;
   }
 }
@@ -113,4 +113,93 @@
     font-size: 13px;
     color: var(--md-sys-color-on-surface-variant);
   }
+}
+
+/* 설정 화면의 전환(테마 · 화면 효과): 항목 수가 달라도 칸 너비 · 높이 · 아이콘 크기를 같게 맞춘다 */
+:root[data-design='waterline'] .wl-choice.wl-choice.wl-setting-choice[data-appearance='dock'] {
+  grid-auto-columns: 104px;
+  width: fit-content;
+  min-width: 0;
+}
+:root[data-design='waterline'] .wl-choice.wl-choice.wl-setting-choice[data-appearance='dock'] > button {
+  padding-inline: 12px;
+}
+@media (max-width: 380px) {
+  :root[data-design='waterline'] .wl-choice.wl-choice.wl-setting-choice[data-appearance='dock'] {
+    grid-auto-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+}
+
+/* 알림 · 내 게시글 줄: 제목 / 설명 / 날짜를 줄을 나눠 쌓는다. 한 줄에 붙어 "문의 답변운영팀이…"처럼 보였다 */
+:root[data-design='waterline'] .record-list:not(.ticket-list) :is(a, .record-button) {
+  display: grid;
+  gap: 4px;
+  letter-spacing: 0;
+}
+:root[data-design='waterline'] .record-list:not(.ticket-list) :is(a, .record-button) > strong {
+  line-height: 1.35;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+:root[data-design='waterline'] .record-list:not(.ticket-list) :is(a, .record-button) > small {
+  color: var(--md-sys-color-on-surface-variant);
+  line-height: 1.45;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+:root[data-design='waterline'] .record-list:not(.ticket-list) .record-button > time {
+  margin-top: 2px;
+}
+
+/* 여론 통계 분위기 막대(1-Pager 023): 긍정 · 중립 · 부정. 색만으로 구분하지 않게 범례에 글자 · 비율을 함께 쓴다 */
+.sentiment {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+}
+.sentiment-bar {
+  display: flex;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--md-sys-color-on-surface, #888) 12%, transparent);
+}
+.sentiment-bar > span {
+  flex-basis: 0;
+  min-width: 4px;
+}
+:is(.sentiment-bar > span, .sentiment-legend > li)[data-tone='positive'] {
+  --tone: #2f9e6e;
+}
+:is(.sentiment-bar > span, .sentiment-legend > li)[data-tone='neutral'] {
+  --tone: #8a94a6;
+}
+:is(.sentiment-bar > span, .sentiment-legend > li)[data-tone='negative'] {
+  --tone: #d9534f;
+}
+.sentiment-bar > span {
+  background: var(--tone);
+}
+.sentiment-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+.sentiment-legend > li::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 6px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+.sentiment-legend small {
+  color: var(--md-sys-color-on-surface-variant);
 }

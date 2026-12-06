@@ -1,4 +1,4 @@
-import { BarChart3, ClipboardList, Headphones, ShieldCheck, Users } from '../shared/icons'
+import { BarChart3, ClipboardList, Headphones, MessagesSquare, ShieldCheck, Users } from '../shared/icons'
 import { Link, NavLink } from 'react-router'
 import { useSession } from '../shared/api/queries'
 import { RouteOutlet } from './RouteOutlet'
@@ -8,6 +8,7 @@ const adminMenus = [
   { to: '/admin/support', label: '문의 관리', icon: Headphones },
   { to: '/admin/support/stats', label: '민원 통계', icon: BarChart3 },
   { to: '/admin/community', label: '커뮤니티 운영', icon: ClipboardList },
+  { to: '/admin/community/opinions', label: '여론 통계', icon: MessagesSquare },
   { to: '/admin/users', label: '유저 관리', icon: Users },
   { to: '/admin/accounts', label: '관리자 권한', icon: ShieldCheck, master: true },
 ]
@@ -15,7 +16,7 @@ const adminMenus = [
 export function AdminShell() {
   const user = useSession().data
   return (
-    <div className="admin-shell">
+    <div className="admin-shell wl-site">
       <aside className="admin-side">
         <Brand />
         <h2>운영 관리</h2>

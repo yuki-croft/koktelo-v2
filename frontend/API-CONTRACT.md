@@ -175,17 +175,41 @@ access = JWT
 body = { postId, reason }
 effect = 신고 접수.
 
+profanity = 유저 게시판의 글(제목 · 본문 · 칵테일 이름 · 조주법)과 댓글만 대상이다. 공식 도감 칵테일 · 재료 이름(오리지널)은 글 안에 적혀도 가리지 않는다. 대상 글자는 저장 전에 욕설 사전(한국어 · 영어 · 영문 자판 한글)으로 같은 길이의 *로 가려진다. 하루 2번(03:00 · 15:00 KST) AI가 바뀐 글 · 댓글을 다시 점검해 가린다. 요청은 거부되지 않는다 (1-Pager 022).
+
+rate_limit = 로그인 · 가입 · 비밀번호 재설정 · 토큰 갱신 · 업로드 · AI 상담 · 문의 · 글 · 댓글 · 신고 쓰기에 요청 한도가 있다. 넘으면 429 RATE_LIMITED와 Retry-After(초). 규칙은 백엔드 common.ratelimit.RateRules (1-Pager 021).
+
+ROUTE GET /admin/community/opinions
+access = ADMIN, MASTER
+query = from, to (YYYY-MM-DD, 한국 날짜, 양 끝 포함)
+response = { totalPosts, unclassifiedCount, sentiment: { positive, neutral, negative }, topics: [{ id, title, summary, postCount, positive, neutral, negative }] }
+rule = 숨김 · 삭제되지 않은 글만. AI가 10분마다 새 글을 화제로 묶고 분위기를 매긴다. 한 글이 여러 화제에 들어갈 수 있다 (1-Pager 023).
+
+ROUTE GET /admin/community/opinions/topics/{id}/posts
+access = ADMIN, MASTER
+query = from, to, page, size
+response = Page<{ id, board, title, authorNickname, sentiment(null 가능), createdAt }>
+errors = 404 NOT_FOUND(없는 화제)
+
 ROUTE POST /uploads
 access = JWT
 body = multipart/form-data, image 필드 1장. JPEG·PNG·WebP, 최대 5MB.
-response = { mediaId }
-effect = 썸네일·원본 제공 시 연결된 게시글의 접근 범위를 적용한다.
+response = 201 { mediaId }. 형식은 파일 앞 바이트로 판별한다(Content-Type은 믿지 않는다).
+errors = 400 MEDIA_INVALID(빈 파일), 413 MEDIA_TOO_LARGE, 415 MEDIA_TYPE_UNSUPPORTED, 503 MEDIA_STORAGE_UNAVAILABLE.
+storage = 원본은 MongoDB GridFS(버킷 photos), 정보·소유자는 PostgreSQL media (1-Pager 020).
+effect = 원본 제공 시 연결된 게시글의 접근 범위를 적용한다.
+
+ROUTE GET /media/{mediaId}
+access = PUBLIC
+response = 사진 원본(image/jpeg·png·webp). Cache-Control: public, max-age=86400, ETag.
+errors = 404 NOT_FOUND(없음, 숨김·삭제 글의 사진).
+url_rule = 글 목록·상세의 imageUrl, 레시피 즐겨찾기 imageUrl, 도감에 등록한 유저 레시피 imageUrl은 모두 /api/v1/media/{mediaId}다.
 
 post_model = PostInput = { board, title, body, imageMediaId, recipe }. 질문 글의 recipe는 null, 레시피 글의 recipe는 RecipeInput이다.
 recipe_example = {"name":"유자 진 피즈","categorySlug":"fizz","abv":12,"ingredients":[{"ingredientSlug":"gin","amount":45,"unit":"ml"}],"instructions":["잔에 얼음을 채웁니다.","재료를 섞고 탄산수를 붓습니다."]}
 recipe_rules = 읽기 응답 재료 행의 ingredientName은 선택 사항이다. 식별자는 ingredientSlug다. 글 저장 자체로 도감 등록을 실행하지 않는다.
 visibility_rules = 글의 수정·삭제·숨김·복원에 맞춰 연결 레시피 공개 상태를 동기화한다.
-upload_followup = 이미지 업로드 후 글 저장이 실패할 수 있다. 미연결 업로드의 만료·정리 기준을 정한다.
+upload_followup = 이미지 업로드 후 글 저장이 실패할 수 있다. 어느 글에도 연결되지 않은 업로드는 24시간 뒤 정리 작업이 GridFS와 PostgreSQL에서 함께 지운다(매시간).
 
 SECTION CATALOG_INGREDIENTS
 

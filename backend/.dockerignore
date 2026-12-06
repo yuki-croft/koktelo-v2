@@ -1,0 +1,14 @@
+# 이미지 빌드에 필요한 것: gradlew, gradle/, *.gradle.kts, src/main
+.env
+.env.*
+build/
+.gradle/
+out/
+.idea/
+.vscode/
+*.log
+data/
+tools/
+docs/
+src/test/
+README.md

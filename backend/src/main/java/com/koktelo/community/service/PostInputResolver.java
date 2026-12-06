@@ -6,6 +6,7 @@ import com.koktelo.catalog.repository.CocktailCategoryRepository;
 import com.koktelo.catalog.repository.IngredientRepository;
 import com.koktelo.common.error.ApiException;
 import com.koktelo.common.error.ErrorCode;
+import com.koktelo.community.censor.ProfanityFilter;
 import com.koktelo.community.domain.Board;
 import com.koktelo.community.domain.Post.PostContent;
 import com.koktelo.community.domain.PostRecipe.RecipeContent;
@@ -23,7 +24,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * PostInput → 저장할 값. 필드 하나로 판단할 수 없는 규칙을 여기서 검사한다(1-Pager 005 §2-C):
- * 게시판별 레시피 필수 · 금지, 분류 · 재료 slug 존재, 조주법 합친 길이, 본인 이미지.
+ * 게시판별 레시피 필수 · 금지, 분류 · 재료 slug 존재, 조주법 합친 길이, 본인 이미지. 글자는 1차 욕설 필터를 거친다.
  */
 @Component
 public class PostInputResolver {
@@ -34,9 +35,11 @@ public class PostInputResolver {
     private final CocktailCategoryRepository categoryRepository;
     private final IngredientRepository ingredientRepository;
     private final PostViewerQuery viewerQuery;
+    private final ProfanityFilter profanity;
 
     public PostInputResolver(BoardRepository boardRepository, CocktailCategoryRepository categoryRepository,
-            IngredientRepository ingredientRepository, PostViewerQuery viewerQuery) {
+            IngredientRepository ingredientRepository, PostViewerQuery viewerQuery, ProfanityFilter profanity) {
+        this.profanity = profanity;
         this.boardRepository = boardRepository;
         this.categoryRepository = categoryRepository;
         this.ingredientRepository = ingredientRepository;
@@ -53,7 +56,8 @@ public class PostInputResolver {
         if (mediaId != null && !viewerQuery.mediaOwnedBy(mediaId, authorId)) {
             throw new ApiException(ErrorCode.MEDIA_INVALID);
         }
-        return new PostContent(input.title(), input.body(), mediaId);
+        // 1차 욕설 필터(1-Pager 022): 저장 전에 같은 길이의 *로 가린다
+        return new PostContent(profanity.mask(input.title()), profanity.mask(input.body()), mediaId);
     }
 
     /** 레시피 게시판이면 레시피를 해석해 돌려주고, 일반 게시판이면 null(레시피가 오면 거부). */
@@ -67,10 +71,10 @@ public class PostInputResolver {
         if (input == null) {
             throw new ApiException(ErrorCode.RECIPE_REQUIRED);
         }
-        List<String> steps = steps(input.instructions());
+        List<String> steps = profanity.maskAll(steps(input.instructions()));
         CocktailCategory category = categoryRepository.findBySlug(input.categorySlug())
                 .orElseThrow(() -> new ApiException(ErrorCode.UNKNOWN_CATEGORY));
-        return new RecipeContent(input.name(), category, input.abv(), lines(input.ingredients()), steps);
+        return new RecipeContent(profanity.mask(input.name()), category, input.abv(), lines(input.ingredients()), steps);
     }
 
     private List<RecipeLine> lines(List<RecipeLineInput> inputs) {

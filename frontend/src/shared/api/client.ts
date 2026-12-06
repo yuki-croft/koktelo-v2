@@ -1,4 +1,7 @@
+import { readEvents, type StreamEvent } from './sse'
 import type { AuthResponse, Me, ProblemDetail } from './types'
+
+export type { StreamEvent } from './sse'
 
 export class ApiError extends Error {
   constructor(readonly problem: ProblemDetail) {
@@ -32,6 +35,16 @@ type RequestOptions = {
   sendCookies?: boolean
 }
 
+/**
+ * API 주소. 기본은 같은 출처의 /api(개발: Vite 프록시, 배포: Vercel rewrites로 같은 도메인) — SOP 안이라 CORS가 필요 없다.
+ * `npm run dev:cors`(mode=cors)에서는 프론트(3200)가 API(8080)를 직접 부르는 교차 출처 시연을 한다.
+ * 이때 브라우저가 프리플라이트(OPTIONS)를 보내고, 서버 CORS 필터가 허용 출처를 확인한다.
+ */
+const API_ORIGIN: string = import.meta.env.VITE_API_ORIGIN ?? ''
+const API_BASE = `${API_ORIGIN}/api/v1`
+/** 교차 출처일 때만 갱신 쿠키를 함께 보내려면 include가 필요하다 */
+const COOKIE_MODE: RequestCredentials = API_ORIGIN ? 'include' : 'same-origin'
+
 async function fetchJson<T>(method: string, path: string, options: RequestOptions = {}) {
   const { body, signal, token, sendCookies } = options
   const headers = new Headers({ Accept: 'application/json, application/problem+json' })
@@ -42,9 +55,9 @@ async function fetchJson<T>(method: string, path: string, options: RequestOption
 
   let response: Response
   try {
-    response = await fetch(`/api/v1${path}`, {
+    response = await fetch(`${API_BASE}${path}`, {
       method,
-      credentials: sendCookies ? 'same-origin' : 'omit',
+      credentials: sendCookies ? COOKIE_MODE : 'omit',
       headers,
       signal,
       body: body === undefined ? undefined : form ? body : JSON.stringify(body),
@@ -173,8 +186,6 @@ async function request<T>(method: string, path: string, body?: unknown, signal?:
   }
 }
 
-export type StreamEvent = { event: string; data: unknown }
-
 async function openStream(path: string, body: unknown, token: string | undefined, signal?: AbortSignal) {
   const headers = new Headers({
     Accept: 'text/event-stream, application/json, application/problem+json',
@@ -183,7 +194,7 @@ async function openStream(path: string, body: unknown, token: string | undefined
   if (token) headers.set('Authorization', `Bearer ${token}`)
   let response: Response
   try {
-    response = await fetch(`/api/v1${path}`, {
+    response = await fetch(`${API_BASE}${path}`, {
       method: 'POST',
       credentials: 'omit',
       headers,
@@ -204,40 +215,6 @@ async function openStream(path: string, body: unknown, token: string | undefined
     throw new ApiError({ ...problem, status: response.status })
   }
   return response
-}
-
-function parseEvent(raw: string): StreamEvent | null {
-  let event = 'message'
-  const data: string[] = []
-  for (const line of raw.split('\n')) {
-    if (line.startsWith('event:')) event = line.slice(6).trim()
-    else if (line.startsWith('data:')) data.push(line.slice(5).replace(/^ /, ''))
-  }
-  if (!data.length) return null
-  try {
-    return { event, data: JSON.parse(data.join('\n')) }
-  } catch {
-    return { event, data: data.join('\n') }
-  }
-}
-
-async function readEvents(response: Response, onEvent: (event: StreamEvent) => void) {
-  const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader()
-  let buffer = ''
-  for (;;) {
-    const { value, done } = await reader.read()
-    if (done) break
-    buffer = (buffer + value).replace(/\r\n/g, '\n')
-    let index = buffer.indexOf('\n\n')
-    while (index >= 0) {
-      const parsed = parseEvent(buffer.slice(0, index))
-      buffer = buffer.slice(index + 2)
-      if (parsed) onEvent(parsed)
-      index = buffer.indexOf('\n\n')
-    }
-  }
-  const rest = parseEvent(buffer.trim())
-  if (rest) onEvent(rest)
 }
 
 // SSE(text/event-stream) POST. EventSource는 POST · 헤더를 못 보내서 fetch 스트림으로 읽는다.

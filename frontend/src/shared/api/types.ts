@@ -197,6 +197,31 @@ export interface SupportStatistics {
   groups: { id: string; title: string; summary: string; ticketCount: number }[]
 }
 
+/** 게시판 여론 통계(1-Pager 023) */
+export type Sentiment = 'positive' | 'neutral' | 'negative'
+
+export interface SentimentCount {
+  positive: number
+  neutral: number
+  negative: number
+}
+
+export interface BoardOpinions {
+  totalPosts: number
+  unclassifiedCount: number
+  sentiment: SentimentCount
+  topics: ({ id: string; title: string; summary: string; postCount: number } & SentimentCount)[]
+}
+
+export interface TopicPost {
+  id: string
+  board: string
+  title: string
+  authorNickname: string
+  sentiment: Sentiment | null
+  createdAt: string
+}
+
 export interface Report {
   id: string
   postId: string

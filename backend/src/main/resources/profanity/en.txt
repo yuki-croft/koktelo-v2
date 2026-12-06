@@ -1,0 +1,27 @@
+# 영어 욕설 사전(1-Pager 022). 소문자, 띄어쓰기 없이. 글자열 안 어디서든 찾으므로 짧고 흔한 조각은 넣지 않는다.
+# 칵테일 사이트라 cock(cocktail) · prick(prickly pear) · pussy(Pussy Foot) · ass(glass, class)는 넣지 않는다.
+fuck
+fuk
+fck
+fuq
+phuck
+motherfucker
+shit
+bitch
+biatch
+bastard
+asshole
+arsehole
+cunt
+dickhead
+whore
+slut
+retard
+nigger
+nigga
+faggot
+wanker
+bollocks
+twat
+jackass
+dumbass

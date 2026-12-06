@@ -14,6 +14,7 @@ import { boardName, isRecipeBoard, useBoards } from '../../shared/boards'
 import { AsyncData, FormError, SelectField, State } from '../../shared/ui'
 import { RecipeIngredients } from './RecipeIngredients'
 import type { RecipeLine } from './recipeLines'
+import { MAX_SOURCE_BYTES } from '../../shared/image/shrinkPlan'
 import { useSavePost } from './useSavePost'
 
 export function PostEditor() {
@@ -113,8 +114,9 @@ function Editor({ initialBoard, original }: { initialBoard: Board; original?: Po
       }
     }
     const photo = data.get('photo')
-    if (photo instanceof File && photo.size > 5 * 1024 * 1024) {
-      setValidation('이미지는 5MB 이하로 올려 주세요.')
+    // 올리기 전에 1MB 이하로 줄이므로(1-Pager 020 §5) 원본은 20MB까지 받는다
+    if (photo instanceof File && photo.size > MAX_SOURCE_BYTES) {
+      setValidation('이미지는 20MB 이하로 골라 주세요.')
       return
     }
     setValidation('')

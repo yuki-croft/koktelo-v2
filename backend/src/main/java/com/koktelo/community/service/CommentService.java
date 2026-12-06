@@ -3,6 +3,7 @@ package com.koktelo.community.service;
 import com.koktelo.common.error.ApiException;
 import com.koktelo.common.error.ErrorCode;
 import com.koktelo.common.web.PageResponse;
+import com.koktelo.community.censor.ProfanityFilter;
 import com.koktelo.community.domain.Comment;
 import com.koktelo.community.domain.Post;
 import com.koktelo.community.dto.CommentDtos.CommentResponse;
@@ -32,9 +33,11 @@ public class CommentService {
     private final ReactionStore reactions;
     private final NotificationStore notifications;
     private final AuthorLookup authors;
+    private final ProfanityFilter profanity;
 
     public CommentService(PostRepository postRepository, CommentRepository commentRepository,
-            ReactionStore reactions, NotificationStore notifications, AuthorLookup authors) {
+            ReactionStore reactions, NotificationStore notifications, AuthorLookup authors, ProfanityFilter profanity) {
+        this.profanity = profanity;
         this.postRepository = postRepository;
         this.commentRepository = commentRepository;
         this.reactions = reactions;
@@ -49,8 +52,9 @@ public class CommentService {
                 comment -> response(comment, viewerId));
     }
 
-    public Long create(Long userId, Long postId, String body) {
+    public Long create(Long userId, Long postId, String rawBody) {
         Post post = visiblePost(postId);
+        String body = profanity.mask(rawBody); // 1차 욕설 필터(1-Pager 022)
         Comment comment = commentRepository.save(Comment.write(postId, authors.reference(userId), body, authors.now()));
         reactions.incrementComments(postId);
         if (!post.isWrittenBy(userId)) {

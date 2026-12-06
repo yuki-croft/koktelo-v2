@@ -9,6 +9,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "vite",
+    "dev:cors": "vite --mode cors",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",

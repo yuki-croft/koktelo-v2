@@ -72,11 +72,12 @@ public class AbvEstimator {
                 store.fail(postId, attempt, clock.instant());
                 return;
             }
-            BigDecimal abv = AbvPrompt.parse(client.chat(AbvPrompt.messages(lines)))
+            BigDecimal answer = AbvPrompt.parse(client.chat(AbvPrompt.messages(lines)))
                     .orElseThrow(() -> new AiReplyException("abv_unparsable", true));
+            BigDecimal abv = AbvGuard.accept(answer, lines);
             boolean saved = store.complete(postId, attempt, abv, clock.instant());
-            log.info("abv_estimate_complete postId={} attempt={} saved={} elapsedMs={}", postId, attempt, saved,
-                    elapsedMs(started));
+            log.info("abv_estimate_complete postId={} attempt={} saved={} outlier={} elapsedMs={}", postId, attempt,
+                    saved, abv.compareTo(answer) != 0, elapsedMs(started));
         } catch (AiReplyException e) {
             handleFailure(postId, attempt, e.retryable(), e.getMessage(), started);
         } catch (RuntimeException e) {
