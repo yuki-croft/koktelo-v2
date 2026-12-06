@@ -73,7 +73,7 @@ function BoardSection({ board, sort }: { board: ManagedBoard; sort: 'latest' | '
   )
   const titleId = `board-${board.key}`
   const lead = result.data?.items[0]
-  const [cover] = useState(() => EMPTY_COVERS[Math.floor(Math.random() * EMPTY_COVERS.length)])
+  const [cover] = useState(() => EMPTY_COVERS[Math.floor(Math.random() * EMPTY_COVERS.length)] ?? coverA)
 
   return (
     <section className="wl-board" aria-labelledby={titleId}>
