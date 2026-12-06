@@ -64,6 +64,15 @@ class SecurityWebTest {
     private ProfileService profileService;
 
     @Test
+    void apiResponsesCarrySecurityHeaders() throws Exception {
+        mockMvc.perform(get("/api/v1/me/posts"))
+                .andExpect(header().string("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'"))
+                .andExpect(header().string("Referrer-Policy", "strict-origin-when-cross-origin"))
+                .andExpect(header().string("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()"))
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"));
+    }
+
+    @Test
     void protectedReadWithoutTokenIs401JsonNotRedirect() throws Exception {
         mockMvc.perform(get("/api/v1/me/posts"))
                 .andExpect(status().isUnauthorized())

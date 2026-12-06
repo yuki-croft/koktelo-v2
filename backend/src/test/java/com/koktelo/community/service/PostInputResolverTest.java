@@ -1,5 +1,6 @@
 package com.koktelo.community.service;
 
+import com.koktelo.community.censor.ProfanityFilter;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyCollection;
@@ -27,6 +28,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -45,6 +47,10 @@ class PostInputResolverTest {
 
     @Mock
     private PostViewerQuery viewerQuery;
+
+    /** 실제 사전을 쓰는 1차 욕설 필터(1-Pager 022) */
+    @Spy
+    private ProfanityFilter profanity = new ProfanityFilter();
 
     @InjectMocks
     private PostInputResolver resolver;

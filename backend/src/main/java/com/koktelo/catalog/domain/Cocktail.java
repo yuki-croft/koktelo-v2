@@ -89,6 +89,13 @@ public class Cocktail {
         this.abvEstimated = abvEstimated;
     }
 
+    /** 유저 레시피 도감 행의 사진: 원본 글의 사진 주소(/api/v1/media/{id})를 따른다(1-Pager 020). */
+    public void syncImage(String imageUrl) {
+        if (source == CocktailSource.COMMUNITY) {
+            this.imageUrl = imageUrl;
+        }
+    }
+
     public Long getRecipePostId() {
         return recipePostId;
     }

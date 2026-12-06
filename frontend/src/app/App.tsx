@@ -21,13 +21,13 @@ const AuthPage = lazy(() =>
   import('../features/account/AuthPage').then((module) => ({ default: module.AuthPage })),
 )
 const MyPage = lazy(() =>
-  import('../features/account/Account').then((module) => ({ default: module.MyPage })),
+  import('../features/account/MyPage').then((module) => ({ default: module.MyPage })),
 )
 const Notifications = lazy(() =>
-  import('../features/account/Account').then((module) => ({ default: module.Notifications })),
+  import('../features/account/Notifications').then((module) => ({ default: module.Notifications })),
 )
 const SettingsPage = lazy(() =>
-  import('../features/account/Account').then((module) => ({ default: module.SettingsPage })),
+  import('../features/account/Settings').then((module) => ({ default: module.SettingsPage })),
 )
 const SupportPage = lazy(() =>
   import('../features/support/Support').then((module) => ({ default: module.SupportPage })),
@@ -42,13 +42,16 @@ const TicketDetail = lazy(() =>
   import('../features/support/Support').then((module) => ({ default: module.TicketDetail })),
 )
 const AdminCommunity = lazy(() =>
-  import('../features/admin/Admin').then((module) => ({ default: module.AdminCommunity })),
+  import('../features/admin/AdminCommunity').then((module) => ({ default: module.AdminCommunity })),
 )
 const AdminUsers = lazy(() =>
-  import('../features/admin/Admin').then((module) => ({ default: module.AdminUsers })),
+  import('../features/admin/AdminUsers').then((module) => ({ default: module.AdminUsers })),
 )
 const SupportStats = lazy(() =>
-  import('../features/admin/Admin').then((module) => ({ default: module.SupportStats })),
+  import('../features/admin/AdminStats').then((module) => ({ default: module.SupportStats })),
+)
+const AdminOpinions = lazy(() =>
+  import('../features/admin/AdminOpinions').then((module) => ({ default: module.AdminOpinions })),
 )
 
 function NotFound() {
@@ -125,6 +128,7 @@ export function App() {
             <Route path="support/stats" element={<SupportStats />} />
             <Route path="support/:id" element={<TicketDetail admin />} />
             <Route path="community" element={<AdminCommunity />} />
+            <Route path="community/opinions" element={<AdminOpinions />} />
             <Route path="users" element={<AdminUsers />} />
             <Route element={<RequireSession master />}>
               <Route path="accounts" element={<AdminUsers accounts />} />

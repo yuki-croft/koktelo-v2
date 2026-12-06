@@ -40,13 +40,24 @@ public final class AbvFormula {
     private AbvFormula() {
     }
 
+    /** 재료 한 줄: 도수(없으면 null) · 양 · 단위. */
+    public record Part(BigDecimal abv, BigDecimal amount, String unit) {
+    }
+
     /** 0.0 ~ 100.0, 소수점 첫째 자리. 부피가 하나도 없으면 0. */
     public static BigDecimal estimate(List<RecipeLine> lines) {
+        return mix(lines.stream()
+                .map(line -> new Part(line.getIngredient().getAbv(), line.getAmount(), line.getUnit()))
+                .toList());
+    }
+
+    /** {@link #estimate}와 같은 계산을 재료 줄 값으로 한다(AI 결과 검사용, 1-Pager 019). */
+    public static BigDecimal mix(List<Part> parts) {
         BigDecimal total = BigDecimal.ZERO;
         BigDecimal alcohol = BigDecimal.ZERO;
-        for (RecipeLine line : lines) {
-            BigDecimal ml = toMl(line.getAmount(), line.getUnit());
-            BigDecimal strength = line.getIngredient().getAbv();
+        for (Part part : parts) {
+            BigDecimal ml = toMl(part.amount(), part.unit());
+            BigDecimal strength = part.abv();
             total = total.add(ml);
             alcohol = alcohol.add(ml.multiply(strength == null ? BigDecimal.ZERO : strength));
         }
@@ -56,7 +67,7 @@ public final class AbvFormula {
         return alcohol.divide(total, 1, RoundingMode.HALF_UP).min(HUNDRED);
     }
 
-    static BigDecimal toMl(BigDecimal amount, String unit) {
+    public static BigDecimal toMl(BigDecimal amount, String unit) {
         String key = unit == null ? "" : unit.strip().toLowerCase(Locale.ROOT);
         BigDecimal fixed = FIXED.get(key);
         if (fixed != null) {

@@ -3,9 +3,13 @@ package com.koktelo.common.security;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.koktelo.auth.security.AuthBearerTokenResolver;
 import com.koktelo.auth.security.UserJwtAuthenticationConverter;
+import com.koktelo.common.ratelimit.ClientAddress;
+import com.koktelo.common.ratelimit.RateLimitFilter;
+import com.koktelo.common.ratelimit.RateLimiter;
 import jakarta.servlet.DispatcherType;
 import java.time.Duration;
 import java.util.List;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -15,7 +19,10 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
+import org.springframework.security.web.header.writers.StaticHeadersWriter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -39,8 +46,12 @@ public class SecurityConfig {
         "/api/v1/ingredients",
         "/api/v1/ingredients/**",
         "/api/v1/boards",
+        // 사진 원본(GridFS). 숨김 · 삭제 글의 사진은 서비스에서 404 (1-Pager 020)
+        "/api/v1/media/*",
         "/api/v1/posts",
         "/api/v1/posts/**",
+        // Vercel Cron의 2차 욕설 점검 호출. JWT 대신 CRON_SECRET을 컨트롤러가 검사한다(1-Pager 022)
+        "/api/v1/internal/jobs/board-review",
     };
     private static final String[] PUBLIC_POST = {
         "/api/v1/auth/signup",
@@ -53,13 +64,27 @@ public class SecurityConfig {
     private static final List<String> CORS_METHODS = List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS");
     private static final List<String> CORS_HEADERS = List.of("Accept", "Authorization", "Content-Type", "X-Request-Id");
     private static final Duration CORS_MAX_AGE = Duration.ofHours(1);
+    static final String API_CSP = "default-src 'none'; frame-ancestors 'none'";
+    static final String PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), payment=()";
 
     @Bean
     SecurityFilterChain apiSecurity(
-            HttpSecurity http, ObjectMapper objectMapper, UserJwtAuthenticationConverter jwtConverter)
+            HttpSecurity http, ObjectMapper objectMapper, UserJwtAuthenticationConverter jwtConverter,
+            ObjectProvider<RateLimiter> rateLimiter, ObjectProvider<ClientAddress> clientAddress)
             throws Exception {
         ProblemDetailSecurityHandler problemHandler = new ProblemDetailSecurityHandler(objectMapper);
+        // 요청 한도(1-Pager 021): JWT 인증 뒤에 두어 로그인 사용자는 ID로 센다. 웹 슬라이스 테스트에는 빈이 없어 건너뛴다.
+        RateLimiter limiter = rateLimiter.getIfAvailable();
+        ClientAddress address = clientAddress.getIfAvailable();
+        if (limiter != null && address != null) {
+            http.addFilterAfter(new RateLimitFilter(limiter, address, objectMapper), BearerTokenAuthenticationFilter.class);
+        }
         http
+                // API는 JSON · 사진만 내보낸다: 문서로 열리거나 프레임에 실릴 일이 없다(1-Pager 021 §3)
+                .headers(headers -> headers
+                        .contentSecurityPolicy(csp -> csp.policyDirectives(API_CSP))
+                        .referrerPolicy(referrer -> referrer.policy(ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                        .addHeaderWriter(new StaticHeadersWriter("Permissions-Policy", PERMISSIONS_POLICY)))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())

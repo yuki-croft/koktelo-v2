@@ -15,6 +15,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 /**
@@ -66,6 +67,18 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                 .map(error -> new FieldViolation(error.getField(), fieldMessage(error.getDefaultMessage())))
                 .toList();
         return ResponseEntity.badRequest().headers(headers).body(ProblemDetails.validation(violations));
+    }
+
+    /** 멀티파트 한도(5MB) 초과는 서비스에 닿기 전에 막힌다. 사진 업로드 계약의 413 코드로 맞춘다. */
+    @Override
+    protected ResponseEntity<Object> handleMaxUploadSizeExceededException(
+            MaxUploadSizeExceededException exception,
+            HttpHeaders headers,
+            HttpStatusCode status,
+            WebRequest request) {
+        ErrorCode code = ErrorCode.MEDIA_TOO_LARGE;
+        log.info("event=api.error code={} status={}", code.name(), code.status().value());
+        return ResponseEntity.status(code.status()).body(ProblemDetails.of(code));
     }
 
     @Override

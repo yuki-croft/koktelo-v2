@@ -44,8 +44,10 @@ export function Brand({ waterline = false }: { waterline?: boolean }) {
         <path d="M3.8 9.5c2.5 6.1 6.3 9.1 12.2 9.1s9.7-3 12.2-9.1c-3.5 1.4-6.7 1.6-11 .3-4.7-1.5-8.8-1.7-13.4-.3Z M16 18.8v6.4c0 1.5-2.8 2.5-5 2.8h10" />
         <path d="m21 9 3.6-5" />
       </svg>
+      {/* 로고: Koktelo 아래 작은 'by Community' (1-Pager 019) */}
       <span className="brand-name">
-        Koktelo <span>Community</span>
+        <b>Koktelo</b>
+        <small>by Community</small>
       </span>
     </>
   )

@@ -302,7 +302,7 @@
   }
   @media (max-width: 340px) {
     /* 아주 좁은 화면(340px 이하)에서만 'Community'를 줄여 계정 버튼 자리를 지킨다 */
-    .wl-site .wl-head > .wl-brand .brand-name > span {
+    .wl-site .wl-head > .wl-brand .brand-name > small {
       display: none;
     }
   }

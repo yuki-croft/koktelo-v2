@@ -10,6 +10,9 @@ npm run dev
 
 기본 로컬 주소는 `http://127.0.0.1:3200/`이다. `npm run build`로 타입을 검사하고 `dist/`를 생성한다. `.env.local`의 `KOKTELO_API_TARGET`으로 연결 대상을 지정할 수 있다. 기본값은 `http://localhost:8080`이다.
 
+- `npm run dev` · Vite 프록시가 `/api`를 백엔드로 넘긴다(같은 출처, CORS 불필요). Vercel 배포도 `vercel.json` rewrites로 같은 도메인이다.
+- `npm run dev:cors` · 교차 출처(CORS) 시연. 화면(3200)이 API(`http://127.0.0.1:8080`, `.env.local`의 `KOKTELO_CORS_API_ORIGIN`으로 변경)를 직접 부른다. 백엔드 `.env`에 `KOKTELO_CORS_ALLOWED_ORIGINS=http://127.0.0.1:3200`이 있어야 한다.
+
 화면은 백엔드 응답으로 콘텐츠와 권한을 결정한다. 서버가 꺼져 있으면 조회 오류와 재시도 조작을 표시한다. 커뮤니티·도감·재료의 기본 레이아웃, 로그인·회원가입 폼, 기기 테마는 로컬에서 확인할 수 있다. 로그인·문의 처리·관리자 화면의 실제 데이터는 백엔드 연결 후 확인한다. [백엔드 데이터 연동 계약](API-CONTRACT.md)
 
 가입·로그인은 `accessToken`과 `user`를 응답으로 받는다. API 요청은 메모리에 있는 액세스 JWT를 Bearer 헤더에 보내고, 새로고침과 토큰 만료 시에는 갱신 쿠키로 `POST /auth/refresh`를 호출한다. 현재 서버 세션 방식의 백엔드에서 실제 회원 기능을 사용하려면 JWT 계약을 먼저 반영해야 한다.

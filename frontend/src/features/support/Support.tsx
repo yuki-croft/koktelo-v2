@@ -7,7 +7,12 @@ import { invalidate, useResource } from '../../shared/api/queries'
 import type { Page, Ticket, TicketState, TicketSummary } from '../../shared/api/types'
 import { useListLocation } from '../../shared/location'
 import { aiStates, dateText, ticketStates } from '../../shared/text'
-import { AsyncData, FormError, PageHeading, Paging, SelectField, State } from '../../shared/ui'
+import { AsyncData, FormError, PageHeading, Paging, State } from '../../shared/ui'
+import { FilterMenu } from '../../design/waterline/FilterMenu'
+
+/** 관리자 드롭다운: 사이트와 같은 FilterMenu (1-Pager 019) */
+const ticketStateOptions = Object.entries(ticketStates).map(([value, label]) => ({ value, label }))
+const stateOptions = [{ value: '', label: '모든 상태' }, ...ticketStateOptions]
 
 export function SupportPage({ admin = false }: { admin?: boolean }) {
   const { page, setPage, params, update } = useListLocation()
@@ -37,20 +42,14 @@ export function SupportPage({ admin = false }: { admin?: boolean }) {
       />
       {admin && (
         <div className="admin-filters">
-          <label className="field">
-            처리 상태
-            <SelectField
+          <div className="field admin-menu">
+            <FilterMenu
+              label="처리 상태"
               value={params.get('state') ?? ''}
-              onChange={(event) => update('state', event.target.value)}
-            >
-              <option value="">모든 상태</option>
-              {Object.entries(ticketStates).map(([key, label]) => (
-                <option key={key} value={key}>
-                  {label}
-                </option>
-              ))}
-            </SelectField>
-          </label>
+              options={stateOptions}
+              onChange={(next) => update('state', next)}
+            />
+          </div>
           <label className="field">
             시작일
             <input
@@ -233,17 +232,12 @@ function TicketOperations({ ticket, path }: { ticket: Ticket; path: string }) {
           if (state !== ticket.state) mutation.mutate('state')
         }}
       >
-        <SelectField
-          aria-label="문의 처리 상태"
+        <FilterMenu
+          label="처리 상태"
           value={state}
-          onChange={(event) => setEditedState(event.target.value as TicketState)}
-        >
-          {Object.entries(ticketStates).map(([key, label]) => (
-            <option key={key} value={key}>
-              {label}
-            </option>
-          ))}
-        </SelectField>
+          options={ticketStateOptions}
+          onChange={(next) => setEditedState(next as TicketState)}
+        />
         <button
           type="submit"
           className="button button-glass"

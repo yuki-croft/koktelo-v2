@@ -1,5 +1,6 @@
 package com.koktelo.community.service;
 
+import com.koktelo.media.MediaUrls;
 import com.koktelo.community.domain.Post;
 import com.koktelo.community.domain.PostRecipe;
 import com.koktelo.community.domain.RecipeLine;
@@ -13,7 +14,6 @@ import com.koktelo.community.dto.CommunityResponses.RecipeView;
 final class PostMapper {
 
     static final int EXCERPT_CODE_POINTS = 140;
-    private static final String NO_IMAGE_URL = null;
 
     private PostMapper() {
     }
@@ -25,7 +25,7 @@ final class PostMapper {
                 post.getTitle(),
                 excerpt(post.getBody()),
                 author(post),
-                NO_IMAGE_URL,
+                MediaUrls.of(post.getImageMediaId()),
                 post.getCreatedAt().toString(),
                 post.getLikeCount(),
                 post.getCommentCount(),

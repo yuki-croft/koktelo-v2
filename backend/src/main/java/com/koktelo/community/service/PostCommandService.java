@@ -10,7 +10,6 @@ import com.koktelo.community.dto.PostInput;
 import com.koktelo.community.repository.PostRecipeRepository;
 import com.koktelo.community.repository.PostRepository;
 import com.koktelo.community.abv.AbvEstimateRequested;
-import com.koktelo.community.censor.CensorRequested;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -73,15 +72,12 @@ public class PostCommandService {
     }
 
     /**
-     * 커밋 뒤 EXAONE 작업을 맡긴다: 도수를 비워 둔 레시피는 도수 계산(AbvEstimator, 1-Pager 017),
-     * 레시피 글은 모두 욕설 검사(CensorWorker, 1-Pager 018).
+     * 커밋 뒤 도수를 비워 둔 레시피의 도수 계산을 맡긴다(AbvEstimator, 1-Pager 017).
+     * 욕설은 저장 전 규칙 필터와 하루 2번 AI 점검(CensorWorker)이 맡는다(1-Pager 022).
      */
     private void requestAiWork(PostRecipe recipe) {
         if (recipe.isAbvPending()) {
             events.publishEvent(new AbvEstimateRequested(recipe.getPostId()));
-        }
-        if (recipe.isCensorPending()) {
-            events.publishEvent(new CensorRequested(recipe.getPostId()));
         }
     }
 

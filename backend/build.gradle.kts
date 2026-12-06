@@ -25,6 +25,8 @@ dependencies {
     // 액세스 JWT 서명 · 검증(Nimbus). 버전은 Boot BOM이 관리한다(ADR-002).
     implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
     implementation("org.springframework.boot:spring-boot-starter-aop")
+    // 사진 원본 저장(MongoDB Atlas · GridFS, 1-Pager 020). 버전은 Boot BOM이 관리한다.
+    implementation("org.springframework.boot:spring-boot-starter-data-mongodb")
     implementation("org.flywaydb:flyway-core")
     implementation("org.flywaydb:flyway-database-postgresql")
     runtimeOnly("org.postgresql:postgresql")

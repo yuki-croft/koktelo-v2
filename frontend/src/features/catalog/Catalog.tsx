@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { ArrowUpRight, Bookmark, Search } from '../../shared/icons'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import catalogCover from '../../assets/reference-mojito.jpg'
+import { coverImage } from './coverImage'
 import { Glass } from '../../design/glass/Glass'
 import { FilterMenu } from '../../design/waterline/FilterMenu'
 import { WaterlineNav } from '../../design/waterline/WaterlineNav'
@@ -32,6 +34,9 @@ const strengths = [
   { key: 'strong', label: '20% 이상', min: 20 },
 ]
 
+type Strength = (typeof strengths)[number]
+type Update = (key: string, value: string, replace?: boolean) => void
+
 export function Catalog() {
   const { slug } = useParams()
   const { search } = useLocation()
@@ -39,7 +44,8 @@ export function Catalog() {
   const source: Source = params.get('source') === 'community' ? 'community' : 'official'
   const query = useDebounced(params.get('q')?.trim() ?? '')
   const strength = strengths.find((item) => item.key === params.get('strength')) ?? strengths[0]!
-  const filters = useResource<CatalogFilters>('/meta/filters', !slug)
+  // 커서를 올리거나(키보드로 고른) 레시피의 사진을 왼쪽 큰 사진에 보여 준다
+  const [previewSlug, setPreviewSlug] = useState<string | null>(null)
   const result = useResource<Page<CocktailSummary>>(
     withParams('/cocktails', {
       source,
@@ -54,12 +60,11 @@ export function Catalog() {
     }),
     !slug,
   )
-  const catalogBase = `/cocktails${search}`
 
   if (slug) {
     return (
       <div className="k-screen k-screen--detail">
-        <Link className="wl-link-action" to={catalogBase}>
+        <Link className="wl-link-action" to={`/cocktails${search}`}>
           ← 칵테일 도감
         </Link>
         <CocktailView slug={slug} />
@@ -67,117 +72,22 @@ export function Catalog() {
     )
   }
 
+  const items = result.data?.items ?? []
+  const cover = coverImage(items, previewSlug, catalogCover)
   return (
     <div className="k-screen k-screen--cocktails">
-      <div className="wl-sectionhead">
-        <h1>칵테일 도감</h1>
-        <WaterlineNav
-          activeKey={source}
-          appearance="dock"
-          className="wl-choice"
-          aria-label="도감 종류"
-        >
-          <Link aria-current={source === 'official' ? 'page' : undefined} to="/cocktails">
-            <span className="wl-nav-label">공식 도감</span>
-          </Link>
-          <Link
-            aria-current={source === 'community' ? 'page' : undefined}
-            to="/cocktails?source=community"
-          >
-            <span className="wl-nav-label">유저 레시피</span>
-          </Link>
-        </WaterlineNav>
-      </div>
+      <CatalogHeading source={source} />
       <div className="wl-catalog">
         <aside aria-hidden>
-          <Photo
-            src={result.data?.items[0]?.imageUrl ?? catalogCover}
-            className="wl-picture"
-            alt=""
-            lazy={false}
-          />
+          <Photo key={cover} src={cover} className="wl-picture wl-cover-swap" alt="" lazy={false} />
         </aside>
         <section aria-label="칵테일 목록">
-          <div className="wl-catalog-tools">
-            <Glass
-              variant="dock"
-              refract={false}
-              className="wl-rail wl-catalog-search"
-              role="group"
-              aria-label="도감 검색"
-            >
-              <Search size={18} aria-hidden />
-              <SearchInput
-                aria-label="칵테일 이름 또는 재료 검색"
-                placeholder="이름으로 찾기"
-                value={params.get('q') ?? ''}
-                onSearch={(next) => update('q', next, true)}
-              />
-            </Glass>
-            <div className="wl-catalog-filters" role="group" aria-label="도감 필터">
-              <FilterMenu
-                label="카테고리"
-                value={params.get('category') ?? ''}
-                options={[
-                  { value: '', label: '전체' },
-                  ...(filters.data?.categories.map(({ slug, name }) => ({
-                    value: slug,
-                    label: name,
-                  })) ?? []),
-                ]}
-                onChange={(next) => update('category', next)}
-                disabled={!filters.data}
-              />
-              <FilterMenu
-                label="도수"
-                value={strength.key}
-                options={strengths.map(({ key, label }) => ({
-                  value: key,
-                  label: key === 'all' ? '전체' : label,
-                }))}
-                onChange={(next) => update('strength', next === 'all' ? '' : next)}
-              />
-              {result.data && (
-                <small role="status">{numberText(result.data.totalElements)}잔</small>
-              )}
-            </div>
-            {filters.isError && (
-              <button
-                className="wl-filter-retry"
-                type="button"
-                onClick={() => void filters.refetch()}
-              >
-                카테고리 다시 불러오기
-              </button>
-            )}
-          </div>
+          <CatalogTools strength={strength} total={result.data?.totalElements} update={update} />
           <AsyncData result={result} label="칵테일 목록을">
             {(data) => (
               <>
                 {data.items.length ? (
-                  <ul className="wl-drink-list">
-                    {data.items.map((item) => (
-                      <li className="wl-row" key={item.slug}>
-                        <Photo src={item.imageUrl} alt="" className="wl-row-photo" />
-                        <Link
-                          className="wl-row-link"
-                          to={`/cocktails/${segment(item.slug)}${search}`}
-                        >
-                          <strong>{item.name}</strong>
-                          {item.nameEn && <small>{item.nameEn}</small>}
-                        </Link>
-                        <span className="wl-row-meta">
-                          {item.category?.name}
-                          {item.category && item.abv !== null ? ' · ' : ''}
-                          {item.abv !== null ? abvText(item.abv, item.abvEstimated) : ''}
-                          {item.isFavorite && (
-                            <Bookmark size={13} fill="currentColor" aria-label="즐겨찾기" />
-                          )}
-                          <ArrowUpRight size={12} aria-hidden />
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+                  <DrinkList items={data.items} search={search} onPreview={setPreviewSlug} />
                 ) : (
                   <State
                     title="조건에 맞는 칵테일이 없어요"
@@ -191,6 +101,96 @@ export function Catalog() {
         </section>
       </div>
     </div>
+  )
+}
+
+function CatalogHeading({ source }: { source: Source }) {
+  return (
+    <div className="wl-sectionhead">
+      <h1>칵테일 도감</h1>
+      <WaterlineNav activeKey={source} appearance="dock" className="wl-choice" aria-label="도감 종류">
+        <Link aria-current={source === 'official' ? 'page' : undefined} to="/cocktails">
+          <span className="wl-nav-label">공식 도감</span>
+        </Link>
+        <Link aria-current={source === 'community' ? 'page' : undefined} to="/cocktails?source=community">
+          <span className="wl-nav-label">유저 레시피</span>
+        </Link>
+      </WaterlineNav>
+    </div>
+  )
+}
+
+type ToolsProps = { strength: Strength; total: number | undefined; update: Update }
+
+function CatalogTools({ strength, total, update }: ToolsProps) {
+  const { params } = useListLocation()
+  const filters = useResource<CatalogFilters>('/meta/filters')
+  return (
+    <div className="wl-catalog-tools">
+      <Glass variant="dock" refract={false} className="wl-rail wl-catalog-search" role="group" aria-label="도감 검색">
+        <Search size={18} aria-hidden />
+        <SearchInput
+          aria-label="칵테일 이름 또는 재료 검색"
+          placeholder="이름으로 찾기"
+          value={params.get('q') ?? ''}
+          onSearch={(next) => update('q', next, true)}
+        />
+      </Glass>
+      <div className="wl-catalog-filters" role="group" aria-label="도감 필터">
+        <FilterMenu
+          label="카테고리"
+          value={params.get('category') ?? ''}
+          options={[
+            { value: '', label: '전체' },
+            ...(filters.data?.categories.map(({ slug, name }) => ({ value: slug, label: name })) ?? []),
+          ]}
+          onChange={(next) => update('category', next)}
+          disabled={!filters.data}
+        />
+        <FilterMenu
+          label="도수"
+          value={strength.key}
+          options={strengths.map(({ key, label }) => ({ value: key, label: key === 'all' ? '전체' : label }))}
+          onChange={(next) => update('strength', next === 'all' ? '' : next)}
+        />
+        {total !== undefined && <small role="status">{numberText(total)}잔</small>}
+      </div>
+      {filters.isError && (
+        <button className="wl-filter-retry" type="button" onClick={() => void filters.refetch()}>
+          카테고리 다시 불러오기
+        </button>
+      )}
+    </div>
+  )
+}
+
+type DrinkListProps = { items: CocktailSummary[]; search: string; onPreview: (slug: string) => void }
+
+function DrinkList({ items, search, onPreview }: DrinkListProps) {
+  return (
+    <ul className="wl-drink-list">
+      {items.map((item) => (
+        <li
+          className="wl-row"
+          key={item.slug}
+          onPointerEnter={() => onPreview(item.slug)}
+          onFocus={() => onPreview(item.slug)}
+        >
+          <Photo src={item.imageUrl} alt="" className="wl-row-photo" />
+          <Link className="wl-row-link" to={`/cocktails/${segment(item.slug)}${search}`}>
+            <strong>{item.name}</strong>
+            {item.nameEn && <small>{item.nameEn}</small>}
+          </Link>
+          <span className="wl-row-meta">
+            {item.category?.name}
+            {item.category && item.abv !== null ? ' · ' : ''}
+            {item.abv !== null ? abvText(item.abv, item.abvEstimated) : ''}
+            {item.isFavorite && <Bookmark size={13} fill="currentColor" aria-label="즐겨찾기" />}
+            <ArrowUpRight size={12} aria-hidden />
+          </span>
+        </li>
+      ))}
+    </ul>
   )
 }
 
