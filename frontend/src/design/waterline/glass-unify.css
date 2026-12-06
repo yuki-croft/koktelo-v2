@@ -137,17 +137,6 @@
       animation: wl-menu-in 280ms var(--wl-curve, ease-out) 80ms both;
     }
   }
-  @keyframes wl-menu-in {
-    from {
-      opacity: 0;
-      translate: 0 -6px;
-    }
-    to {
-      opacity: 1;
-      translate: 0 0;
-    }
-  }
-
   /* 관리자 드롭다운(FilterMenu)과 날짜 입력도 알약 */
   .admin-shell.wl-site .admin-menu {
     display: grid;
@@ -283,5 +272,17 @@
 @media (prefers-reduced-motion: reduce) {
   .wl-site .wl-catalog > aside .wl-cover-swap {
     animation: none;
+  }
+}
+
+/* 드롭다운 메뉴가 열릴 때. @keyframes는 중첩 규칙 안에 둘 수 없어(빌드 최소화 오류) 맨 바깥에 둔다 */
+@keyframes wl-menu-in {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
   }
 }
