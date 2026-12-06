@@ -36,6 +36,7 @@
 | `KOKTELO_TRUST_FORWARDED_FOR` | Config | `true` | `true` | **필수.** 요청 한도가 사용자 IP를 구분하려면 Vercel이 넣는 `X-Forwarded-For`를 믿어야 한다(1-Pager 021). 로컬 `.env`에는 넣지 않는다. |
 | `CRON_SECRET` | Secret | 긴 무작위 문자열 | 다른 값 | 하루 2번 AI 욕설 점검(1-Pager 022). Vercel Cron이 `Authorization: Bearer <값>`으로 보낸다. 비우면 점검 API가 404. |
 | `MONGODB_URI` | Secret | 운영 Atlas 클러스터 | 테스트 클러스터 또는 다른 DB 이름 | 글 사진 원본(GridFS, 1-Pager 020). `mongodb+srv://<user>:<password>@<cluster>/?retryWrites=true&w=majority` |
+| `KOKTELO_DEMO_PHOTOS` | Config | 시연 데이터를 넣은 직후 한 번만 `true` | 비움 | 사진 없는 시연 레시피에 공식 칵테일 사진을 채운다(1-Pager 024). 채운 뒤 지운다. |
 | `MONGODB_DATABASE` | Config | `koktelo` | `koktelo_preview` | Preview 사진이 운영 DB에 섞이지 않게 나눈다. |
 
 - **넣지 않는 변수:** `KOKTELO_PASSWORD_RESET_LOG_LINK`(재설정 토큰이 로그에 남음), `KOKTELO_REFRESH_COOKIE_SECURE`(기본 true 유지), `KOKTELO_CORS_ALLOWED_ORIGINS`.

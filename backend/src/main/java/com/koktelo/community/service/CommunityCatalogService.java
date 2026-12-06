@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 유저 레시피의 도감 등록과 요약 동기화(1-Pager 005 §2-A).
+ * 유저 레시피의 도감 등록과 요약 동기화(1-Pager 005 §2-A). 레시피 게시판 글은 쓰는 즉시 등록된다(1-Pager 024).
  * 공개 여부는 따로 저장하지 않는다. 글이 숨겨지거나 삭제되면 도감 조회가 조인 조건으로 걸러 낸다.
  */
 @Service
@@ -44,14 +44,25 @@ public class CommunityCatalogService {
             throw new ApiException(ErrorCode.CATALOG_ALREADY_REGISTERED);
         }
         try {
-            Cocktail cocktail = Cocktail.community(postId, recipe.getName(), recipe.getCategory(), recipe.getAbv(),
-                    recipe.isAbvEstimated());
-            cocktail.syncImage(MediaUrls.of(post.getImageMediaId()));
-            cocktailRepository.saveAndFlush(cocktail);
+            save(post, recipe);
         } catch (DataIntegrityViolationException exception) {
             // 같은 글을 동시에 두 번 등록한 경우. uk_cocktails_recipe_post가 최종 판단이다.
             throw new ApiException(ErrorCode.CATALOG_ALREADY_REGISTERED);
         }
+    }
+
+    /** 레시피 게시판에 새 글을 쓰면 같은 트랜잭션에서 도감에 올린다(1-Pager 024). 이미 있으면 그대로 둔다. */
+    public void registerNew(Post post, PostRecipe recipe) {
+        if (post.getBoard().isRecipe() && cocktailRepository.findByRecipePostId(post.getId()).isEmpty()) {
+            save(post, recipe);
+        }
+    }
+
+    private void save(Post post, PostRecipe recipe) {
+        Cocktail cocktail = Cocktail.community(post.getId(), recipe.getName(), recipe.getCategory(), recipe.getAbv(),
+                recipe.isAbvEstimated());
+        cocktail.syncImage(MediaUrls.of(post.getImageMediaId()));
+        cocktailRepository.saveAndFlush(cocktail);
     }
 
     /** 레시피를 수정했을 때 등록된 도감 행이 있으면 요약을 맞춘다. 호출한 쪽 트랜잭션에 참여한다. */

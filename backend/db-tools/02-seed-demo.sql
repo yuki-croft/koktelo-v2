@@ -5,6 +5,7 @@
 -- 저장소에 비밀번호가 남지 않는다. 로그인은 마스터 계정으로 한다.
 -- 서버가 켜져 있으면 AI 작업이 이어서 처리한다: 여론 분류(10분마다), 문의 자동 답변 · 민원 통계 분류,
 -- 욕설 2차 점검(03:00 · 15:00).
+-- 레시피 사진은 SQL로 넣을 수 없어(MongoDB GridFS) 서버가 채운다: KOKTELO_DEMO_PHOTOS=true로 한 번 띄운다(1-Pager 024).
 -- 다시 실행하면 같은 이메일이 있어 실패한다(중복 방지). 다시 채우려면 01부터.
 -- ============================================================================
 BEGIN;
@@ -776,6 +777,13 @@ SELECT u.id, s.post_id FROM (VALUES
 JOIN seed_posts s ON s.n = v.n JOIN koktelo.users u ON u.nickname = v.nickname
 ON CONFLICT DO NOTHING;
 
+-- 레시피 게시판 글은 항상 유저 레시피 도감에 있다(1-Pager 024, V18과 같은 규칙)
+INSERT INTO koktelo.cocktails (slug, source, recipe_post_id, name_ko, category_id, is_alcoholic, abv, abv_estimated)
+SELECT 'recipe-' || p.id, 'community', p.id, r.name, r.category_id, (r.abv IS NULL OR r.abv > 0), r.abv, r.abv_estimated
+FROM koktelo.post_recipes r JOIN koktelo.posts p ON p.id = r.post_id
+WHERE p.id IN (SELECT post_id FROM seed_posts)
+  AND NOT EXISTS (SELECT 1 FROM koktelo.cocktails c WHERE c.recipe_post_id = p.id);
+
 -- 글의 댓글 수 · 좋아요 수를 실제 행에 맞춘다
 UPDATE koktelo.posts p SET
   comment_count = (SELECT count(*) FROM koktelo.comments c WHERE c.post_id = p.id AND c.deleted_at IS NULL),
@@ -805,4 +813,5 @@ SELECT (SELECT count(*) FROM koktelo.users WHERE email LIKE '%@koktelo.test') AS
        (SELECT count(*) FROM koktelo.post_recipes) AS recipes,
        (SELECT count(*) FROM koktelo.comments) AS comments,
        (SELECT count(*) FROM koktelo.post_likes) AS likes,
-       (SELECT count(*) FROM koktelo.support_tickets) AS tickets;
+       (SELECT count(*) FROM koktelo.support_tickets) AS tickets,
+       (SELECT count(*) FROM koktelo.cocktails WHERE source = 'community') AS community_recipes;

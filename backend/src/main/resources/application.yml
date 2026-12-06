@@ -103,6 +103,9 @@ koktelo:
   jobs:
     # Vercel Cron이 보내는 Bearer 비밀값. 비어 있으면 점검 실행 API가 404다.
     cron-secret: ${CRON_SECRET:}
+  demo:
+    # 시연 레시피 사진 채우기(1-Pager 024). 한 번 켜서 서버를 띄운 뒤 다시 끈다. 이미 사진이 있는 글은 건드리지 않는다.
+    photos: ${KOKTELO_DEMO_PHOTOS:false}
   media:
     # 고아 사진 정리(1-Pager 020). 테스트에서는 끈다.
     cleanup-enabled: ${KOKTELO_MEDIA_CLEANUP_ENABLED:true}

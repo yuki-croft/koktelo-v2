@@ -46,7 +46,9 @@ public class PostCommandService {
         Post post = postRepository.save(
                 Post.write(board, authors.reference(userId), resolver.content(input, userId), authors.now()));
         if (recipe != null) {
-            requestAiWork(recipeRepository.save(PostRecipe.of(post.getId(), recipe)));
+            PostRecipe saved = recipeRepository.save(PostRecipe.of(post.getId(), recipe));
+            catalogService.registerNew(post, saved);
+            requestAiWork(saved);
         }
         return post.getId();
     }

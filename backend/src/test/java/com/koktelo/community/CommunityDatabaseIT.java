@@ -96,16 +96,17 @@ class CommunityDatabaseIT {
         Long postId = commandService.create(author.getId(), input(category, ingredients.get(0), "45"));
         var detail = queryService.detail(postId, author.getId());
         assertThat(detail.canEdit()).isTrue();
-        assertThat(detail.canRegister()).isTrue();
+        // 레시피 게시판 글은 쓰는 즉시 유저 도감에 올라간다(1-Pager 024)
+        String slug = "recipe-" + postId;
+        assertThat(detail.catalogSlug()).isEqualTo(slug);
+        assertThat(detail.canRegister()).isFalse();
         assertThat(detail.recipe().ingredients()).hasSize(1);
 
         commandService.update(author.getId(), postId, input(category, ingredients.get(1), "30.5"));
         assertThat(queryService.detail(postId, null).recipe().ingredients())
                 .extracting(line -> line.ingredientSlug()).containsExactly(ingredients.get(1));
 
-        catalogService.register(author.getId(), postId);
-        String slug = "recipe-" + postId;
-        assertThat(queryService.detail(postId, author.getId()).catalogSlug()).isEqualTo(slug);
+        assertThatThrownBy(() -> catalogService.register(author.getId(), postId)).isInstanceOf(ApiException.class);
         assertThat(communitySlugs()).contains(slug);
         assertThat(cocktailService.detail(slug).ingredients().get(0).measure()).isEqualTo("30.5 ml");
 
@@ -156,7 +157,6 @@ class CommunityDatabaseIT {
         String category = jdbc.queryForObject(
                 "SELECT slug FROM koktelo.cocktail_categories ORDER BY sort_order LIMIT 1", String.class);
         Long postId = commandService.create(author.getId(), input(category, ingredient, "45"));
-        catalogService.register(author.getId(), postId);
         Long reportId = reportService.report(staff.getId(), postId, "부적절한 글");
 
         moderationService.changeReportState(staff.getId(), reportId, "actioned");
