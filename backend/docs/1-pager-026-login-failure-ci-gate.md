@@ -142,7 +142,7 @@ jobs:
 - 잡 이름 `backend`·`frontend`가 브랜치 보호의 필수 검사 이름이 된다. 바꾸지 않는다.
 - PostgreSQL 16은 로컬 검증(1-Pager 002)과 같은 주 버전이다. V1의 `anon`·`authenticated` 권한 블록은 역할이 없으면 건너뛰므로 일반 PostgreSQL에서도 마이그레이션이 된다.
 - `backend/gradlew`는 git에 실행 권한(100755)으로 들어 있어 `chmod`가 필요 없다.
-- Dockerfile의 `-x test`는 그대로 둔다. 테스트 관문은 CI와 브랜치 보호다.
+- Dockerfile의 `-x test`는 그대로 둔다. CI 통과 여부는 병합 전에 확인한다.
 
 ### 2-5. CI에서 DB 테스트가 빠지면 실패하는 가드
 
@@ -165,7 +165,7 @@ class CiDatabaseGuardTest {
 ### 2-6. 작업 흐름 변경(결정 7)
 
 - 이 PR부터 `main`에 직접 커밋하지 않는다. 브랜치 → PR → CI 통과 → 병합.
-- 브랜치 보호 설정은 사용자가 한다([인계서 §6](../../재점검-구현-인계서.md)). 구현 담당은 PR 설명에 설정 방법을 적는다: Settings → Branches → Add rule → `main` → "Require a pull request before merging", "Require status checks to pass" → `backend`, `frontend` 선택.
+- 브랜치 보호 설정 권한과 현재 병합 규칙은 [사용자 확인 필요](#7-사용자-확인-필요)에 기록한다.
 
 ## 3. 바꿀 파일
 
@@ -203,4 +203,9 @@ class CiDatabaseGuardTest {
 - 2026-12-07 · [PR #3의 구현 검증 CI](https://github.com/yuki-croft/koktelo-v2/actions/runs/47843131660)에서 `backend`와 `frontend`가 통과했다.
 - DB 통합 테스트는 7개 클래스에서 18개가 실행됐다. 백엔드 로그와 `TEST-*IT.xml` 검사 단계의 성공으로 건너뜀 0개를 확인했다.
 - 기존 `CaptchaWebTest.wrongPasswordIsRecordedAsLoginFailure`는 변경 전 실패를 재현했고 변경 후 기존 단언으로 통과했다.
-- `main` 브랜치 보호 설정은 이 PR 병합 후 사용자가 진행한다. PR 본문에 설정 방법을 기록했다.
+- 브랜치 보호: 저장소 소유 계정이 아니라 설정 권한 없음. 초록 검사에서만 병합하는 규칙으로 대체
+
+## 7. 사용자 확인 필요
+
+- 브랜치 보호: 저장소 소유 계정이 아니라 설정 권한 없음. 초록 검사에서만 병합하는 규칙으로 대체
+- 병합 담당자는 PR의 최신 커밋에서 `backend`·`frontend`가 모두 초록색인지 확인한 뒤 병합한다.
