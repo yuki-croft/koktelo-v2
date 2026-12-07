@@ -1,0 +1,70 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: koktelo_test
+          POSTGRES_USER: koktelo
+          POSTGRES_PASSWORD: koktelo
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U koktelo -d koktelo_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      mongo:
+        image: mongo:7
+        ports: ["27017:27017"]
+    env:
+      KOKTELO_IT_DB_URL: jdbc:postgresql://localhost:5432/koktelo_test
+      KOKTELO_IT_DB_USER: koktelo
+      KOKTELO_IT_DB_PASSWORD: koktelo
+      MONGODB_URI: mongodb://localhost:27017/koktelo
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew --no-daemon test
+      - name: DB 통합 테스트가 건너뛰지 않았는지 확인
+        run: |
+          shopt -s nullglob
+          files=(build/test-results/test/TEST-*IT.xml)
+          if [ ${#files[@]} -eq 0 ]; then echo "DB 통합 테스트 결과가 없어요"; exit 1; fi
+          for f in "${files[@]}"; do
+            grep -q 'skipped="0"' "$f" || { echo "건너뛴 테스트: $f"; exit 1; }
+          done
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-reports
+          path: backend/build/reports/tests
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
