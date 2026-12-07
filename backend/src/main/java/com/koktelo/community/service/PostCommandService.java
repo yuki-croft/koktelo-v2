@@ -4,12 +4,15 @@ import com.koktelo.common.error.ApiException;
 import com.koktelo.common.error.ErrorCode;
 import com.koktelo.community.domain.Board;
 import com.koktelo.community.domain.Post;
+import com.koktelo.community.domain.Post.PostContent;
 import com.koktelo.community.domain.PostRecipe;
 import com.koktelo.community.domain.PostRecipe.RecipeContent;
 import com.koktelo.community.dto.PostInput;
 import com.koktelo.community.repository.PostRecipeRepository;
 import com.koktelo.community.repository.PostRepository;
 import com.koktelo.community.abv.AbvEstimateRequested;
+import com.koktelo.media.MediaService;
+import java.util.Objects;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,17 +27,19 @@ public class PostCommandService {
     private final PostInputResolver resolver;
     private final CommunityCatalogService catalogService;
     private final AuthorLookup authors;
+    private final MediaService media;
     private final ApplicationEventPublisher events;
 
     public PostCommandService(PostRepository postRepository, PostRecipeRepository recipeRepository,
             PostInputResolver resolver, CommunityCatalogService catalogService, AuthorLookup authors,
-            ApplicationEventPublisher events) {
+            ApplicationEventPublisher events, MediaService media) {
         this.events = events;
         this.postRepository = postRepository;
         this.recipeRepository = recipeRepository;
         this.resolver = resolver;
         this.catalogService = catalogService;
         this.authors = authors;
+        this.media = media;
     }
 
     public Long create(Long userId, PostInput input) {
@@ -43,8 +48,12 @@ public class PostCommandService {
             throw new ApiException(ErrorCode.BOARD_CLOSED);
         }
         RecipeContent recipe = resolver.recipe(board, input.recipe());
+        PostContent content = resolver.content(input);
+        if (content.imageMediaId() != null) {
+            media.attachToPost(content.imageMediaId(), userId);
+        }
         Post post = postRepository.save(
-                Post.write(board, authors.reference(userId), resolver.content(input, userId), authors.now()));
+                Post.write(board, authors.reference(userId), content, authors.now()));
         if (recipe != null) {
             PostRecipe saved = recipeRepository.save(PostRecipe.of(post.getId(), recipe));
             catalogService.registerNew(post, saved);
@@ -59,7 +68,18 @@ public class PostCommandService {
             throw new ApiException(ErrorCode.BOARD_IMMUTABLE);
         }
         RecipeContent recipe = resolver.recipe(post.getBoard(), input.recipe());
-        post.edit(resolver.content(input, userId), authors.now());
+        PostContent content = resolver.content(input);
+        Long previous = post.getImageMediaId();
+        Long next = content.imageMediaId();
+        if (!Objects.equals(previous, next)) {
+            if (next != null) {
+                media.attachToPost(next, userId);
+            }
+            if (previous != null) {
+                media.detachFromPost(previous);
+            }
+        }
+        post.edit(content, authors.now());
         if (recipe != null) {
             PostRecipe saved = recipeRepository.findById(postId)
                     .map(existing -> {

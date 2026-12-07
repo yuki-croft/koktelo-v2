@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 import com.koktelo.common.error.ApiException;
 import com.koktelo.common.error.ErrorCode;
 import java.io.ByteArrayInputStream;
+import java.time.Clock;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
@@ -21,7 +22,7 @@ class MediaServiceTest {
 
     private final PhotoStorage storage = mock(PhotoStorage.class);
     private final MediaStore store = mock(MediaStore.class);
-    private final MediaService service = new MediaService(storage, store);
+    private final MediaService service = new MediaService(storage, store, Clock.systemUTC());
 
     private static MockMultipartFile image(byte[] content) {
         return new MockMultipartFile("image", "photo.jpg", "image/jpeg", content);

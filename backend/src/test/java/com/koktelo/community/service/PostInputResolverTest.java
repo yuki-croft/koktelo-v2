@@ -18,7 +18,6 @@ import com.koktelo.community.dto.PostInput;
 import com.koktelo.community.dto.PostInput.RecipeInput;
 import com.koktelo.community.dto.PostInput.RecipeLineInput;
 import com.koktelo.community.repository.BoardRepository;
-import com.koktelo.community.repository.PostViewerQuery;
 import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.List;
@@ -44,9 +43,6 @@ class PostInputResolverTest {
 
     @Mock
     private IngredientRepository ingredientRepository;
-
-    @Mock
-    private PostViewerQuery viewerQuery;
 
     /** 실제 사전을 쓰는 1차 욕설 필터(1-Pager 022) */
     @Spy
@@ -97,11 +93,10 @@ class PostInputResolverTest {
     }
 
     @Test
-    void othersMediaIsRejected() {
-        given(viewerQuery.mediaOwnedBy(3L, 7L)).willReturn(false);
+    void keepsMediaIdForAttachment() {
         var input = new PostInput("questions", "t", "b", "3", null);
 
-        assertCode(() -> resolver.content(input, 7L), ErrorCode.MEDIA_INVALID);
+        assertThat(resolver.content(input).imageMediaId()).isEqualTo(3L);
     }
 
     private static RecipeInput recipe(String ingredientSlug) {
