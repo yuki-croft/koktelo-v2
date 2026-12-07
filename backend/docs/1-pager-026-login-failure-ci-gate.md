@@ -175,6 +175,7 @@ class CiDatabaseGuardTest {
 | `backend/src/main/java/com/koktelo/auth/captcha/CaptchaProperties.java` | 키 쌍 검사, 주석 |
 | `backend/src/test/java/com/koktelo/auth/captcha/CaptchaPropertiesTest.java` | 새 파일 |
 | `backend/src/test/java/com/koktelo/auth/service/LoginServiceTest.java` | 있으면 케이스 추가, 없으면 새 파일 |
+| `backend/src/test/java/com/koktelo/auth/AuthDatabaseIT.java` | 가입 요청에 termsAgreed 추가(낡은 테스트 입력 보정, 사용자 승인) |
 | `backend/src/test/java/com/koktelo/CiDatabaseGuardTest.java` | 새 파일 |
 | `.github/workflows/ci.yml` | 새 파일 |
 | `frontend/API-CONTRACT.md` | 196행 문구 |

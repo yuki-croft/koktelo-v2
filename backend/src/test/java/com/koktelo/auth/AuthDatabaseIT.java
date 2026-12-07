@@ -49,7 +49,7 @@ class AuthDatabaseIT {
         String email = "it-" + suffix + "@example.com";
         String nickname = "it_" + suffix;
         String signup = "{\"email\":\"" + email.toUpperCase() + "\",\"nickname\":\"" + nickname
-                + "\",\"password\":\"secret123\"}";
+                + "\",\"password\":\"secret123\",\"termsAgreed\":true}";
 
         mockMvc.perform(post("/api/v1/auth/signup").header(HttpHeaders.ORIGIN, ORIGIN)
                         .contentType(MediaType.APPLICATION_JSON).content(signup))
