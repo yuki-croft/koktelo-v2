@@ -8,6 +8,7 @@ import com.koktelo.user.repository.UserRepository;
 import java.time.Clock;
 import org.springframework.security.authentication.AccountStatusException;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -15,7 +16,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 이메일 · 비밀번호 확인(BCrypt, DaoAuthenticationProvider).
- * 틀리면 BadCredentials(→ 401 INVALID_CREDENTIALS). 정지 계정은 비밀번호가 맞을 때만 정지 안내(403, 남은 날 포함)를
+ * 틀리면 ApiException(INVALID_CREDENTIALS)을 던지고 컨트롤러가 실패를 집계한다.
+ * 정지 계정은 비밀번호가 맞을 때만 정지 안내(403, 남은 날 포함)를
  * 보여 주고, 틀리면 일반 로그인 실패와 똑같이 답한다 — 비밀번호를 모르는 사람에게 계정 상태를 알려 주지 않는다.
  */
 @Service
@@ -43,6 +45,8 @@ public class LoginService {
                     .orElseThrow(() -> new ApiException(ErrorCode.INVALID_CREDENTIALS));
         } catch (AccountStatusException blocked) {
             throw blockedLogin(email, password);
+        } catch (BadCredentialsException wrong) {
+            throw new ApiException(ErrorCode.INVALID_CREDENTIALS);
         }
     }
 
