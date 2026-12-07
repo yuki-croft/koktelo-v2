@@ -1,7 +1,7 @@
 # 1-Pager 027: 사진 상태와 공개 규칙
 
 - 작성일: 2026-12-07
-- 상태: 설계 확정(구현 전)
+- 상태: 완료(수동 점검 대기)
 - 근거: 재점검 19 · 20 · 21 · 22, 기획 리뷰 1. [인계서](../../재점검-구현-인계서.md)
 - 브랜치: `fix/027-media-state` · 마이그레이션 `V19__media_state.sql` · 선행 026
 
@@ -331,4 +331,6 @@ public class DailyHousekeeping {
 
 ## 7. 검증 결과
 
-(구현 후 작성: CI 링크, 운영 DB 중복 사진 조회 결과(사용자 확인))
+- 2026-12-08 · [구현 커밋의 CI](https://github.com/yuki-croft/koktelo-v2/actions/runs/47949316487)에서 `backend`·`frontend` 통과. DB 통합 테스트 23개 실행, 건너뜀 0개.
+- `MediaDatabaseIT.attachAndClaimRace`가 첨부가 먼저 행을 잡은 경우와 정리 선점이 먼저 끝난 경우를 PostgreSQL에서 검증했다.
+- 운영 DB 중복 사진 조회는 대기 중이다. 병합 전에 §3-1의 조회 결과가 0행인지 사용자가 확인한다.
