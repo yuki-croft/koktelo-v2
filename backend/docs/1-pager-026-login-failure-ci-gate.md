@@ -1,7 +1,7 @@
 # 1-Pager 026: 로그인 실패 집계 · CAPTCHA 키 검사 · CI 게이트
 
 - 작성일: 2026-12-07
-- 상태: 설계 확정(구현 전)
+- 상태: 완료
 - 근거: 재점검 01 · 02 · 07 · 34, 결정 7(PR + 필수 CI). [인계서](../../재점검-구현-인계서.md)
 - 브랜치: `fix/026-login-failure-ci` · 마이그레이션 없음 · 선행 없음
 
@@ -200,4 +200,7 @@ class CiDatabaseGuardTest {
 
 ## 6. 검증 결과
 
-(구현 후 작성: CI 실행 링크, DB 통합 테스트 실행 수, 브랜치 보호 설정 여부)
+- 2026-12-07 · [PR #3의 구현 검증 CI](https://github.com/yuki-croft/koktelo-v2/actions/runs/47843131660)에서 `backend`와 `frontend`가 통과했다.
+- DB 통합 테스트는 7개 클래스에서 18개가 실행됐다. 백엔드 로그와 `TEST-*IT.xml` 검사 단계의 성공으로 건너뜀 0개를 확인했다.
+- 기존 `CaptchaWebTest.wrongPasswordIsRecordedAsLoginFailure`는 변경 전 실패를 재현했고 변경 후 기존 단언으로 통과했다.
+- `main` 브랜치 보호 설정은 이 PR 병합 후 사용자가 진행한다. PR 본문에 설정 방법을 기록했다.
