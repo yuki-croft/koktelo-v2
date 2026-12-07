@@ -155,12 +155,12 @@ function Article({ post, apiPath }: { post: PostDetail; apiPath: string }) {
                 <Link2 size={17} aria-hidden /> {shareState === 'copied' ? '링크 복사됨' : '공유'}
               </button>
               <button
-                className="button button-plain"
+                className="button button-glass"
                 type="button"
                 aria-expanded={reportOpen}
                 onClick={() => memberAction(() => setReportOpen(!reportOpen))}
               >
-                <Flag size={16} aria-hidden /> 신고
+                <Flag size={17} aria-hidden /> 신고
               </button>
             </div>
             {shareState === 'manual' && (

@@ -28,6 +28,14 @@ public class RateLimitStore {
         return hits == null ? 1 : hits;
     }
 
+    /** 올리지 않고 현재 횟수만 본다(로그인 실패 캡챠 기준, 1-Pager 025). */
+    public int count(String bucketKey, Instant windowStart) {
+        return jdbc.query("SELECT hits FROM koktelo.rate_limit_hits WHERE bucket_key = :key AND window_start = :start",
+                        new MapSqlParameterSource("key", bucketKey).addValue("start", Timestamp.from(windowStart)),
+                        (rs, rowNum) -> rs.getInt("hits"))
+                .stream().findFirst().orElse(0);
+    }
+
     public int deleteBefore(Instant before) {
         return jdbc.update("DELETE FROM koktelo.rate_limit_hits WHERE window_start < :before",
                 new MapSqlParameterSource("before", Timestamp.from(before)));

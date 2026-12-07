@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.koktelo.auth.domain.RefreshToken;
 import com.koktelo.auth.repository.RefreshTokenRepository;
+import com.koktelo.auth.captcha.CaptchaGuard;
 import com.koktelo.auth.security.AuthenticationConfig;
 import com.koktelo.auth.security.KokteloUserDetailsService;
 import com.koktelo.auth.service.AuthService;
@@ -76,6 +77,10 @@ abstract class AuthWebTestBase {
 
     @MockitoBean
     RefreshTokenRepository refreshTokenRepository;
+
+    /** 캡챠는 기본으로 통과(아무것도 안 함). 캡챠 동작은 CaptchaGuardTest · CaptchaWebTest가 본다(1-Pager 025). */
+    @MockitoBean
+    CaptchaGuard captchaGuard;
 
     final Map<Long, User> users = new HashMap<>();
     final List<RefreshToken> refreshTokens = new ArrayList<>();

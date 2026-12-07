@@ -14,7 +14,7 @@ class AuthRequestsTest {
 
     @Test
     void signupTrimsEmailBeforeValidation() {
-        var request = new AuthRequests.Signup(" Bar@Example.com ", " 칵테일러 ", "secret123", true, false);
+        var request = new AuthRequests.Signup(" Bar@Example.com ", " 칵테일러 ", "secret123", true, false, null);
 
         assertThat(request.email()).isEqualTo("bar@example.com");
         assertThat(request.nickname()).isEqualTo("칵테일러");
@@ -33,7 +33,7 @@ class AuthRequestsTest {
 
     @Test
     void nullStaysNullSoNotBlankReportsIt() {
-        var request = new AuthRequests.Login(null, "secret123");
+        var request = new AuthRequests.Login(null, "secret123", null);
 
         assertThat(validator.validate(request)).hasSize(1);
     }

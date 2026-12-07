@@ -203,3 +203,10 @@
 .sentiment-legend small {
   color: var(--md-sys-color-on-surface-variant);
 }
+
+/* 캡챠 위젯 자리(1-Pager 025): 위젯이 뜨기 전후로 폼이 흔들리지 않게 높이를 잡아 둔다 */
+.captcha {
+  min-height: 65px;
+  display: flex;
+  justify-content: center;
+}

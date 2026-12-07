@@ -35,7 +35,9 @@ public final class AuthRequests {
             String password,
             @AssertTrue(message = "필수 약관(서비스 이용약관 · 개인정보 수집 및 이용)에 동의해야 가입할 수 있어요.")
             boolean termsAgreed,
-            boolean marketingAgreed) {
+            boolean marketingAgreed,
+            /** Cloudflare Turnstile 토큰(1-Pager 025). 캡챠가 켜져 있으면 필수 */
+            @Size(max = 2048) String captchaToken) {
         public Signup {
             email = AccountInputs.normalizeEmail(email);
             nickname = AccountInputs.normalizeNickname(nickname);
@@ -47,7 +49,9 @@ public final class AuthRequests {
             @NotBlank(message = "이메일을 입력해 주세요.") @Size(max = 254, message = "이메일이 너무 길어요.")
             String email,
             @NotBlank(message = "비밀번호를 입력해 주세요.") @Size(max = 200, message = "비밀번호가 너무 길어요.")
-            String password) {
+            String password,
+            /** 로그인 실패가 쌓인 IP에서만 필요한 Turnstile 토큰(1-Pager 025) */
+            @Size(max = 2048) String captchaToken) {
         public Login {
             email = AccountInputs.normalizeEmail(email);
         }

@@ -193,6 +193,8 @@ errors = 404 NOT_FOUND(없는 화제)
 
 catalog_rule = 레시피 게시판 글은 쓰는 즉시 유저 레시피 도감(source=community, slug recipe-{글 ID})에 올라간다. 글 상세의 canRegister는 기존 글에만 의미가 있고, 등록된 글에 PUT /posts/{id}/catalog는 409 (1-Pager 024).
 
+captcha = 가입(POST /auth/signup)은 captchaToken(Cloudflare Turnstile)이 필수, 로그인(POST /auth/login)은 같은 IP의 실패가 15분 안에 3번 이상일 때만 필수. 없으면 400 CAPTCHA_REQUIRED, 검증 실패 400 CAPTCHA_INVALID. 사이트 키는 GET /meta/captcha → { provider, enabled, siteKey }. 캡챠가 꺼져 있으면(enabled=false) 토큰을 보내지 않아도 된다 (1-Pager 025).
+
 ROUTE POST /uploads
 access = JWT
 body = multipart/form-data, image 필드 1장. JPEG·PNG·WebP, 최대 5MB.

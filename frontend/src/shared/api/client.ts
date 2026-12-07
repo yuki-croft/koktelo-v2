@@ -250,13 +250,14 @@ export const api = {
 }
 
 export const authApi = {
-  login: (body: { email: string; password: string }) => signIn('/auth/login', body),
+  login: (body: { email: string; password: string; captchaToken?: string }) => signIn('/auth/login', body),
   signup: (body: {
     email: string
     nickname: string
     password: string
     termsAgreed: boolean
     marketingAgreed: boolean
+    captchaToken?: string
   }) => signIn('/auth/signup', body),
   getUser: (signal: AbortSignal) => accessToken ? api.get<Me>('/auth/me', signal) : refreshSession(),
   requestPasswordReset: (email: string) => fetchJson<void>('POST', '/auth/password-reset-requests', { body: { email } }),

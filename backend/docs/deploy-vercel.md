@@ -26,7 +26,7 @@
 | `SUPABASE_DB_PASSWORD` | Secret | 운영 | 테스트 | |
 | `KOKTELO_JWT_SECRET` | Secret | 운영 전용 값 | 다른 값 | 32바이트 이상. 로컬 `.env`의 값을 다시 쓰지 않는다. |
 | `PORT` | Config | `8080` | `8080` | **필수.** Vercel은 기본으로 80 포트에 연결하는데, 컨테이너는 비루트 사용자로 8080을 연다. |
-| `DB_POOL_SIZE` | Config | `3` | `2` | 인스턴스마다 풀이 생긴다. 인스턴스 수 × 풀 크기가 Supabase 풀러의 연결 한도를 넘지 않게 한다. |
+| `DB_POOL_SIZE` | Config | `2` | `2` | 인스턴스마다 풀이 생긴다. 인스턴스 수 × 풀 크기가 Supabase 풀러의 연결 한도를 넘지 않게 한다. |
 | `KOKTELO_WEB_ORIGINS` | Config | `https://<운영 도메인>` | 비움 | 커스텀 도메인을 쓸 때만 넣는다. `*.vercel.app` 주소는 아래 자동 허용으로 처리된다. |
 | `KOKTELO_WEB_BASE_URL` | Config | `https://<운영 도메인>` | Preview 주소 또는 비움 | 비밀번호 재설정 링크의 주소 |
 | `KOKTELO_MASTER_EMAIL` · `KOKTELO_MASTER_PASSWORD` | Secret | 첫 배포에만 | 필요하면 | 계정이 만들어진 뒤 삭제한다. |
@@ -35,6 +35,8 @@
 | `KOKTELO_AI_WORKER_ENABLED` | Config | `true` | `false` 권장 | Preview에서 AI 호출 비용이 나가지 않게 끈다. |
 | `KOKTELO_TRUST_FORWARDED_FOR` | Config | `true` | `true` | **필수.** 요청 한도가 사용자 IP를 구분하려면 Vercel이 넣는 `X-Forwarded-For`를 믿어야 한다(1-Pager 021). 로컬 `.env`에는 넣지 않는다. |
 | `CRON_SECRET` | Secret | 긴 무작위 문자열 | 다른 값 | 하루 2번 AI 욕설 점검(1-Pager 022). Vercel Cron이 `Authorization: Bearer <값>`으로 보낸다. 비우면 점검 API가 404. |
+| `TURNSTILE_SITE_KEY` | Config | Cloudflare Turnstile 사이트 키 | 같은 키(도메인에 Preview 주소 추가) | 가입 · 로그인 캡챠(1-Pager 025). 화면은 `/api/v1/meta/captcha`로 받는다. |
+| `TURNSTILE_SECRET_KEY` | Secret | Turnstile 비밀 키 | 같은 키 | 비우면 캡챠가 꺼진다. |
 | `MONGODB_URI` | Secret | 운영 Atlas 클러스터 | 테스트 클러스터 또는 다른 DB 이름 | 글 사진 원본(GridFS, 1-Pager 020). `mongodb+srv://<user>:<password>@<cluster>/?retryWrites=true&w=majority` |
 | `KOKTELO_DEMO_PHOTOS` | Config | 시연 데이터를 넣은 직후 한 번만 `true` | 비움 | 사진 없는 시연 레시피에 공식 칵테일 사진을 채운다(1-Pager 024). 채운 뒤 지운다. |
 | `MONGODB_DATABASE` | Config | `koktelo` | `koktelo_preview` | Preview 사진이 운영 DB에 섞이지 않게 나눈다. |
@@ -45,6 +47,7 @@
 - **Atlas 네트워크 접근:** Vercel은 고정 IP가 없으므로 Atlas → Network Access에 `0.0.0.0/0`을 넣어야 연결된다. 대신 DB 사용자는 이 DB에만 `readWrite` 권한을 주고 긴 무작위 비밀번호를 쓴다.
 
 - **예약 작업(Vercel Cron):** 컨테이너는 요청이 없으면 멈춰 앱 안 `@Scheduled`가 제때 돌지 않을 수 있다. `vercel.json`의 `crons` 두 개가 UTC 18:00 · 06:00(KST 03:00 · 15:00)에 `/api/v1/internal/jobs/board-review`를 부른다. Hobby 요금제는 크론 하나가 하루 1번까지라 하루 1번짜리 두 개로 나눴고, 정해진 시각부터 1시간 안 어느 때든 실행될 수 있다. 사진 정리 · 요청 한도 정리 · AI 재시도 같은 다른 `@Scheduled` 작업도 같은 이유로 늦어질 수 있다.
+- **DB 연결 수:** Supabase Session pooler(5432)는 프로젝트 요금제에 따라 동시 연결 수가 정해져 있고, 넘으면 서버가 `EMAXCONNSESSION`으로 시작하지 못한다. 연결 수 = (Vercel 인스턴스 수 × `DB_POOL_SIZE`) + 로컬 서버 + Flyway. 쉬는 연결은 1개만 남기고 30초 뒤 돌려주게 해 두었다(`minimum-idle` · `idle-timeout`). 운영과 같은 DB에 로컬 서버를 오래 띄워 두지 않는다.
 - **보안 헤더:** `vercel.json`의 `headers`가 모든 응답에 HSTS · nosniff · Referrer-Policy · Permissions-Policy · X-Frame-Options를, 화면(`/api` 제외)에 CSP를 붙인다. 외부 출처를 새로 쓰면(이미지 호스트, 글꼴 등) CSP에 추가해야 한다.
 
 ## 3. 배포 순서

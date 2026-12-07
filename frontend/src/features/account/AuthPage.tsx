@@ -6,6 +6,8 @@ import cover from '../../assets/reference-dry-martini.jpg'
 import { Glass } from '../../design/glass/Glass'
 import { authApi, withParams } from '../../shared/api/client'
 import { replaceSession } from '../../shared/api/queries'
+import { Turnstile } from '../../shared/captcha/Turnstile'
+import { useAuthCaptcha } from './useAuthCaptcha'
 import { internalPath } from '../../shared/location'
 import { FormError, State } from '../../shared/ui'
 import {
@@ -28,7 +30,7 @@ const titles = {
   reset: '새 비밀번호 설정',
 }
 type AuthMode = keyof typeof titles
-type AuthInput = { email: string; nickname: string; password: string; terms: TermsChoice }
+type AuthInput = { email: string; nickname: string; password: string; terms: TermsChoice; captchaToken: string }
 
 const submitLabel: Record<AuthMode, string> = {
   login: '로그인',
@@ -54,10 +56,18 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
 function useAuthMutation(mode: AuthMode, returnTo: string, token: string | null, onNotice: (text: string) => void) {
   const navigate = useNavigate()
   return useMutation({
-    mutationFn: async ({ email, nickname, password, terms }: AuthInput) => {
-      if (mode === 'login') return authApi.login({ email, password })
+    mutationFn: async ({ email, nickname, password, terms, captchaToken }: AuthInput) => {
+      const captcha = captchaToken || undefined
+      if (mode === 'login') return authApi.login({ email, password, captchaToken: captcha })
       if (mode === 'signup')
-        return authApi.signup({ email, nickname, password, termsAgreed: terms.required, marketingAgreed: terms.marketing })
+        return authApi.signup({
+          email,
+          nickname,
+          password,
+          termsAgreed: terms.required,
+          marketingAgreed: terms.marketing,
+          captchaToken: captcha,
+        })
       if (mode === 'forgot') {
         await authApi.requestPasswordReset(email)
         return null
@@ -90,6 +100,7 @@ function AuthForm({ mode }: { mode: AuthMode }) {
   const returnTo = internalPath(params.get('returnTo'))
   const token = params.get('token')
   const mutation = useAuthMutation(mode, returnTo, token, setNotice)
+  const captcha = useAuthCaptcha(mode, mutation.error)
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -107,7 +118,16 @@ function AuthForm({ mode }: { mode: AuthMode }) {
       form.querySelector<HTMLElement>(`[name="${problem.field}"]`)?.focus()
       return
     }
-    mutation.mutate({ email: String(data.get('email') ?? '').trim(), nickname, password, terms })
+    if (captcha.visible && !captcha.token) {
+      mutation.reset()
+      setNotice('')
+      captcha.setMissing(true)
+      return
+    }
+    mutation.mutate(
+      { email: String(data.get('email') ?? '').trim(), nickname, password, terms, captchaToken: captcha.token },
+      { onError: () => captcha.reset() },
+    )
   }
 
   if (mode === 'reset' && !token) return <ResetLinkMissing />
@@ -131,6 +151,16 @@ function AuthForm({ mode }: { mode: AuthMode }) {
               setTermsError('')
             }}
           />
+        )}
+        {captcha.visible && captcha.siteKey && (
+          <div className="field">
+            <Turnstile siteKey={captcha.siteKey} resetKey={captcha.resetKey} onToken={captcha.setToken} />
+            {captcha.missing && (
+              <p className="form-error" role="alert">
+                보안 확인을 완료해 주세요.
+              </p>
+            )}
+          </div>
         )}
         {isBlocked(mutation.error) ? <BlockedNotice error={mutation.error} /> : <FormError error={mutation.error} />}
         {notice && (

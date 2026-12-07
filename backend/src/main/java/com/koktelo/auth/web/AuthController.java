@@ -8,6 +8,8 @@ import com.koktelo.auth.service.AuthTokenService;
 import com.koktelo.auth.service.AuthTokenService.IssuedTokens;
 import com.koktelo.auth.service.LoginService;
 import com.koktelo.common.error.ApiException;
+import com.koktelo.common.error.ErrorCode;
+import com.koktelo.user.domain.User;
 import com.koktelo.user.dto.MeResponse;
 import com.koktelo.user.service.ProfileService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -54,6 +56,7 @@ public class AuthController {
     public ResponseEntity<AuthResponse> signup(@Valid @RequestBody AuthRequests.Signup body,
             HttpServletRequest request, HttpServletResponse response) {
         web.origins().check(request);
+        web.captcha().requireForSignup(body.captchaToken(), request);
         var user = authService.signup(body.email(), body.nickname(), body.password(), body.marketingAgreed());
         return respond(authTokenService.signIn(user), response);
     }
@@ -62,7 +65,16 @@ public class AuthController {
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody AuthRequests.Login body,
             HttpServletRequest request, HttpServletResponse response) {
         web.origins().check(request);
-        var user = loginService.authenticate(body.email(), body.password());
+        web.captcha().checkLogin(body.captchaToken(), request);
+        User user;
+        try {
+            user = loginService.authenticate(body.email(), body.password());
+        } catch (ApiException exception) {
+            if (exception.errorCode() == ErrorCode.INVALID_CREDENTIALS) {
+                web.captcha().recordLoginFailure(request);
+            }
+            throw exception;
+        }
         return respond(authTokenService.signIn(user), response);
     }
 

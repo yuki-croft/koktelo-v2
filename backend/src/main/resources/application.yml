@@ -10,7 +10,11 @@ spring:
     username: ${SUPABASE_DB_USER}
     password: ${SUPABASE_DB_PASSWORD}
     hikari:
+      # Supabase Session pooler는 동시 연결 수가 정해져 있다(넘으면 EMAXCONNSESSION).
+      # Vercel은 인스턴스마다 풀이 생기므로, 쉬는 연결은 1개만 남기고 30초 뒤 돌려준다.
       maximum-pool-size: ${DB_POOL_SIZE:5}
+      minimum-idle: ${DB_MIN_IDLE:1}
+      idle-timeout: 30000
   jpa:
     open-in-view: false
     hibernate:
@@ -89,6 +93,13 @@ koktelo:
     classify-interval-ms: ${KOKTELO_AI_CLASSIFY_INTERVAL_MS:600000}
     # 커밋 후 처리 · 1분 주기 점검 · 의견 그룹화를 켠다. 테스트에서는 끈다.
     worker-enabled: ${KOKTELO_AI_WORKER_ENABLED:true}
+  captcha:
+    # Cloudflare Turnstile(1-Pager 025). 비밀 키가 비면 캡챠를 끈다. 로컬 테스트 키(항상 통과):
+    # site 1x00000000000000000000AA / secret 1x0000000000000000000000000000000AA
+    site-key: ${TURNSTILE_SITE_KEY:}
+    secret-key: ${TURNSTILE_SECRET_KEY:}
+    login-fail-threshold: 3
+    login-fail-window-minutes: 15
   security:
     # X-Forwarded-For를 믿을지(1-Pager 021). 앞단 프록시가 헤더를 다시 써 주는 Vercel에서만 true.
     trust-forwarded-for: ${KOKTELO_TRUST_FORWARDED_FOR:false}
