@@ -63,10 +63,10 @@ class ChatServiceTest {
     @Test
     void firstTurnSavesBothMessagesAndSetsTitle() {
         given(chats.findOwned(3L, 7L, true)).willReturn(Optional.of(new ChatRow(3L, "새 상담", null, 0)));
-        given(chats.addMessage(3L, "user", "비밀번호를   잊었어요\n어떻게 하죠", NOW)).willReturn(10L);
+        given(chats.addMessage(3L, "user", "비밀번호를   잊었어요\n어떻게 하죠", NOW, null)).willReturn(10L);
         given(chats.addMessage(3L, "assistant", "메일을 보내 보세요.", NOW.plusMillis(1))).willReturn(11L);
 
-        var saved = service.saveTurn(7L, 3L, "비밀번호를   잊었어요\n어떻게 하죠", "메일을 보내 보세요.");
+        var saved = service.saveTurn(7L, 3L, "비밀번호를   잊었어요\n어떻게 하죠", "메일을 보내 보세요.", null);
 
         assertThat(saved.messageId()).isEqualTo("11");
         assertThat(saved.title()).isEqualTo("비밀번호를 잊었어요 어떻게 하죠");

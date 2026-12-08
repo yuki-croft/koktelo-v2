@@ -12,6 +12,8 @@ import com.koktelo.helpdesk.repository.TicketStore;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -66,15 +68,22 @@ public class ChatService {
 
     /** 답이 끝난 뒤 질문 · 답을 함께 저장한다. 그사이 넘겨졌거나 한도를 넘었으면 저장하지 않는다. */
     @Transactional
-    public SavedTurn saveTurn(Long userId, Long chatId, String question, String answer) {
+    public SavedTurn saveTurn(Long userId, Long chatId, String question, String answer, UUID requestId) {
         ChatRow chat = find(userId, chatId, true);
         requireOpen(chat);
         Instant now = clock.instant();
-        Long questionId = chats.addMessage(chatId, "user", question, now);
+        Long questionId = chats.addMessage(chatId, "user", question, now, requestId);
         Long answerId = chats.addMessage(chatId, "assistant", answer, now.plusMillis(1));
         String title = chat.messageCount() == 0 ? title(question) : chat.title();
         chats.touch(chatId, title, now);
         return new SavedTurn(String.valueOf(questionId), String.valueOf(answerId), title);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<SavedTurn> findSavedTurn(Long userId, Long chatId, UUID requestId) {
+        ChatRow chat = find(userId, chatId, false);
+        return chats.findTurn(chatId, requestId).map(turn -> new SavedTurn(
+                String.valueOf(turn.questionId()), String.valueOf(turn.answerId()), chat.title()));
     }
 
     /** 대화록을 담은 문의를 만들고 상담을 잠근다(문의 생성 · 연결 한 트랜잭션). */

@@ -9,7 +9,7 @@ export const ticketStates: Record<TicketState, string> = {
 export const aiStates: Record<AiReplyState, string> = {
   pending: 'AI 답변 준비 중',
   complete: 'AI 답변 완료',
-  failed: '자동 답변 지연',
+  failed: '자동 답변 실패 · 운영팀이 직접 답해요',
 }
 export const dateText = (value: string) =>
   new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium' }).format(new Date(value))

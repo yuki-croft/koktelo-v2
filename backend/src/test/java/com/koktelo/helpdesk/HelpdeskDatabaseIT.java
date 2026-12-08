@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
@@ -153,7 +154,7 @@ class HelpdeskDatabaseIT {
         Long chatId = chatService.create(user.getId());
         assertThat(chatService.list(user.getId(), 0, 20).totalElements()).isZero();
 
-        chatService.saveTurn(user.getId(), chatId, "결제가 두 번 됐어요", "운영팀 확인이 필요해요.");
+        chatService.saveTurn(user.getId(), chatId, "결제가 두 번 됐어요", "운영팀 확인이 필요해요.", null);
         assertThat(chatService.list(user.getId(), 0, 20).items()).singleElement()
                 .satisfies(c -> assertThat(c.title()).isEqualTo("결제가 두 번 됐어요"));
 
@@ -164,5 +165,25 @@ class HelpdeskDatabaseIT {
         assertThat(chatService.detail(user.getId(), chatId).ticketId()).isEqualTo(String.valueOf(ticketId));
         assertThatThrownBy(() -> chatService.historyForNewQuestion(user.getId(), chatId))
                 .isInstanceOf(ApiException.class);
+    }
+
+    @Test
+    void sameRequestIdSavesOnce() {
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        User user = authService.signup("turn-" + suffix + "@example.test", "turn_" + suffix, "secret123");
+        Long chatId = chatService.create(user.getId());
+        UUID requestId = UUID.randomUUID();
+
+        var saved = chatService.saveTurn(user.getId(), chatId, "첫 질문", "첫 답", requestId);
+        assertThatThrownBy(() -> chatService.saveTurn(user.getId(), chatId, "첫 질문", "중복 답", requestId))
+                .isInstanceOf(DuplicateKeyException.class);
+
+        assertThat(chatService.findSavedTurn(user.getId(), chatId, requestId)).contains(saved);
+        assertThat(chatService.detail(user.getId(), chatId).messages()).satisfiesExactly(
+                question -> assertThat(question.role()).isEqualTo("user"),
+                answer -> {
+                    assertThat(answer.role()).isEqualTo("assistant");
+                    assertThat(answer.content()).isEqualTo("첫 답");
+                });
     }
 }

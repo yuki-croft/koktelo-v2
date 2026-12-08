@@ -62,7 +62,7 @@ public class SupportChatController {
             @Valid @RequestBody ChatMessageInput input) {
         return ResponseEntity.ok()
                 .header("X-Accel-Buffering", "no")
-                .body(streamService.start(user.getId(), id, input.content()));
+                .body(streamService.start(user.getId(), id, input.content(), input.requestId()));
     }
 
     @PostMapping("/{id}/escalate")

@@ -258,8 +258,8 @@ response = 작성자 본인의 Page<TicketSummary>
 ROUTE POST /support/tickets
 access = JWT
 body = { title, body }
-response = 문의를 저장한 뒤 { id }
-effect = EXAONE 자동 답변 작업 시작.
+response = 문의를 저장한 뒤 201 { id }. EXAONE 답변이 실패해도 접수된 문의는 관리자 목록에서 확인할 수 있다.
+effect = 문의를 먼저 저장하고 EXAONE 자동 답변 작업을 시작한다. 프론트의 /support/tickets/new는 문의 내용이 답변을 위해 외부 AI(EXAONE)에 전달된다고 안내한다.
 
 ROUTE GET /support/tickets/:id
 access = OWNER
@@ -280,8 +280,10 @@ response = Chat { id, title, ticketId|null, messages: [{ id, role(user|assistant
 
 ROUTE POST /support/chats/:id/messages
 access = OWNER
-body = { content }(앞뒤 공백 제거 1~2000자)
-response = text/event-stream. event thinking {} → delta { text }(여러 번) → done { userMessageId, messageId, title } 또는 error { code, detail }. 스트림을 열기 전 오류(400 · 404 · 409 CHAT_BUSY · CHAT_ESCALATED · CHAT_LIMIT, 503 CHAT_SERVER_BUSY)는 일반 problem+json이다. 질문과 답은 답이 끝난 뒤 함께 저장되고, 실패하면 둘 다 저장되지 않는다.
+body = { content, requestId? }. content는 앞뒤 공백 제거 후 1~2000자이며, requestId는 선택 UUID다.
+response = text/event-stream. event thinking {} → delta { text }(여러 번) → done { userMessageId, messageId, title } 또는 error { code, detail }. 스트림을 열기 전 오류(400 · 404 · 409 CHAT_BUSY · CHAT_ESCALATED · CHAT_LIMIT, 503 CHAT_SERVER_BUSY)는 일반 problem+json이다.
+stream_completion = EXAONE의 [DONE]을 받은 경우에만 질문과 답을 함께 저장한다. 완료 신호 없이 EXAONE 스트림이 끝나면 AI_INCOMPLETE 오류 이벤트를 보낸다. 브라우저가 done 또는 error를 받기 전에 연결이 끝나면 상담 기록을 다시 읽는다.
+stream_retry = 같은 상담에서 저장된 requestId로 다시 보내면 AI를 호출하지 않고 저장된 답의 done을 보낸다. 서버가 처리 중이면 409 CHAT_BUSY를 반환한다. 프론트는 실패한 질문을 그대로 다시 보낼 때 같은 requestId를 사용한다.
 
 ROUTE POST /support/chats/:id/escalate
 access = OWNER
