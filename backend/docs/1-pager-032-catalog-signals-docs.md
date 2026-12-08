@@ -1,7 +1,7 @@
 # 1-Pager 032: 도감 정합성 · 운영 신호 · 문서
 
 - 작성일: 2026-12-07
-- 상태: 설계 확정(구현 전)
+- 상태: 완료
 - 근거: 재점검 25 · 26 · 30 · 32 · 36 · 37 · 31(선택), 기획 리뷰 9. [인계서](../../재점검-구현-인계서.md)
 - 브랜치: `fix/032-catalog-signals-docs` · 마이그레이션 없음 · 선행 026
 
@@ -156,4 +156,7 @@ export function rateLimitText(seconds?: number): string {
 
 ## 6. 검증 결과
 
-(구현 후 작성)
+- 2026-12-08 · [구현 커밋 CI](https://github.com/yuki-croft/koktelo-v2/actions/runs/48021908364)에서 `backend`·`frontend` 통과. [DB 통합 테스트 게이트](https://github.com/yuki-croft/koktelo-v2/actions/runs/48021908364/job/147324809816#step:7:1) 통과, 10개 클래스에서 테스트 39개 실행, 건너뜀 0.
+- PostgreSQL에서 공식·유저 레시피의 재료명 검색과 수동·AI 경로의 도수에 따른 알코올 분류를 확인했다.
+- 웹 테스트에서 DB 장애의 503, 정상의 200, 429 응답 본문의 대기 시간을 확인했다. 프런트엔드 단위 테스트에서 대기 시간 헤더 해석과 안내 문구를 확인했다.
+- 수동 점검 항목 없음. [PR 최신 검사](https://github.com/yuki-croft/koktelo-v2/pull/9/checks)
