@@ -50,6 +50,7 @@ class AuthFlowWebTest extends AuthWebTestBase {
 
         mockMvc.perform(get("/api/v1/auth/me").header(HttpHeaders.AUTHORIZATION, bearer(accessToken(result))))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.marketingAgreed").value(false))
                 .andExpect(jsonPath("$.email").value("bar@example.com"));
     }
 
@@ -62,6 +63,7 @@ class AuthFlowWebTest extends AuthWebTestBase {
                         .contentType(MediaType.APPLICATION_JSON).content(LOGIN_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.user.nickname").value("칵테일러"))
+                .andExpect(jsonPath("$.user.marketingAgreed").value(false))
                 .andExpect(cookie().exists(RefreshCookies.NAME));
         assertThat(refreshTokens).hasSize(2);
         assertThat(refreshTokens.get(0).getFamilyId()).isNotEqualTo(refreshTokens.get(1).getFamilyId());
@@ -161,7 +163,8 @@ class AuthFlowWebTest extends AuthWebTestBase {
         postAuth("/api/v1/auth/signup", """
                 {"email":"t@example.com","nickname":"약관","password":"secret123",
                  "termsAgreed":true,"marketingAgreed":true}""", null)
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.user.marketingAgreed").value(true));
         org.assertj.core.api.Assertions.assertThat(users.get(1L).getTermsVersion()).isEqualTo("2026-12-04");
         org.assertj.core.api.Assertions.assertThat(users.get(1L).getMarketingAgreedAt()).isNotNull();
     }

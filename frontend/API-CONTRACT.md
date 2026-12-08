@@ -48,7 +48,7 @@ response = DB 연결 정상 200 { status: "ok", db: "up" }, DB 연결 장애 503
 
 ROUTE GET /auth/me
 access = JWT
-response = Me { id, nickname, email, role, joinedAt }. 토큰이 없거나 유효하지 않으면 401.
+response = Me { id, nickname, email, role, joinedAt, marketingAgreed }. marketingAgreed는 마케팅 수신 동의 여부(boolean)다. 토큰이 없거나 유효하지 않으면 401.
 
 ROUTE POST /auth/refresh
 access = REFRESH_COOKIE
@@ -83,6 +83,13 @@ ROUTE PATCH /me/profile
 access = JWT
 body = { nickname }
 response = 갱신된 Me
+
+ROUTE PATCH /me/marketing
+access = JWT
+body = { agreed }(필수 boolean)
+response = 갱신된 Me. 철회 시 동의 시각을 비우고, 이미 동의한 상태에 다시 true를 보내면 동의 시각을 유지한다.
+
+account_closing = 설정의 회원 탈퇴 요청은 /support/tickets/new에 제목과 내용을 미리 채운다. 운영팀 문의로 접수한다.
 
 ROUTE GET /me/posts
 access = JWT
@@ -288,6 +295,7 @@ body = { content, requestId? }. content는 앞뒤 공백 제거 후 1~2000자이
 response = text/event-stream. event thinking {} → delta { text }(여러 번) → done { userMessageId, messageId, title } 또는 error { code, detail }. 스트림을 열기 전 오류(400 · 404 · 409 CHAT_BUSY · CHAT_ESCALATED · CHAT_LIMIT, 503 CHAT_SERVER_BUSY)는 일반 problem+json이다.
 stream_completion = EXAONE의 [DONE]을 받은 경우에만 질문과 답을 함께 저장한다. 완료 신호 없이 EXAONE 스트림이 끝나면 AI_INCOMPLETE 오류 이벤트를 보낸다. 브라우저가 done 또는 error를 받기 전에 연결이 끝나면 상담 기록을 다시 읽는다.
 stream_retry = 같은 상담에서 저장된 requestId로 다시 보내면 AI를 호출하지 않고 저장된 답의 done을 보낸다. 서버가 처리 중이면 409 CHAT_BUSY를 반환한다. 프론트는 실패한 질문을 그대로 다시 보낼 때 같은 requestId를 사용한다.
+chat_ai_disclosure = 상담 입력창 옆에서 질문과 해당 상담 대화 기록이 답변 생성을 위해 외부 AI(EXAONE)에 전달된다고 안내한다.
 
 ROUTE POST /support/chats/:id/escalate
 access = OWNER

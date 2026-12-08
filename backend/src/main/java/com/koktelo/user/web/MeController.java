@@ -27,4 +27,10 @@ public class MeController {
             @AuthenticationPrincipal AuthenticatedUser user, @Valid @RequestBody AuthRequests.ProfileUpdate body) {
         return profileService.changeNickname(user.getId(), body.nickname());
     }
+
+    @PatchMapping("/marketing")
+    public MeResponse updateMarketing(
+            @AuthenticationPrincipal AuthenticatedUser user, @Valid @RequestBody AuthRequests.MarketingUpdate body) {
+        return profileService.changeMarketing(user.getId(), body.agreed());
+    }
 }

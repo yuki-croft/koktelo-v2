@@ -4,6 +4,7 @@ import com.koktelo.user.service.AccountInputs;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
@@ -84,5 +85,9 @@ public final class AuthRequests {
         public ProfileUpdate {
             nickname = AccountInputs.normalizeNickname(nickname);
         }
+    }
+
+    /** PATCH /me/marketing */
+    public record MarketingUpdate(@NotNull(message = "수신 동의 여부를 보내 주세요.") Boolean agreed) {
     }
 }

@@ -95,6 +95,16 @@ public class User {
         return marketingAgreedAt;
     }
 
+    /** 수신 동의가 이미 있으면 최초 동의 시각을 유지한다. */
+    public void changeMarketing(boolean agreed, Instant now) {
+        if (agreed && marketingAgreedAt == null) {
+            marketingAgreedAt = now;
+        } else if (!agreed) {
+            marketingAgreedAt = null;
+        }
+        updatedAt = now;
+    }
+
     public void changeNickname(String nickname, Instant now) {
         this.nickname = nickname;
         this.updatedAt = now;
