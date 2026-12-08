@@ -25,6 +25,7 @@ import com.koktelo.user.domain.User;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -195,20 +196,21 @@ class CommunityDatabaseIT {
     void alcoholicFollowsAiAbv() {
         Long author = abvAuthor();
         Long post = commandService.create(author, abvRecipe(null));
+        Instant firstCalculation = clock.instant();
         assertThat(queryService.detail(post, author).recipe().abvPending()).isTrue();
         assertThat(isAlcoholic(post)).isTrue();
-        completeAbv(post, BigDecimal.ZERO);
+        completeAbv(post, BigDecimal.ZERO, firstCalculation);
         assertThat(isAlcoholic(post)).isFalse();
 
         commandService.update(author, post, abvRecipe(null));
         assertThat(queryService.detail(post, author).recipe().abvPending()).isTrue();
         assertThat(isAlcoholic(post)).isTrue();
-        completeAbv(post, new BigDecimal("12"));
+        // 다시 계산할 때 이전 계산의 선점 기간이 지난 시점으로 진행한다.
+        completeAbv(post, new BigDecimal("12"), firstCalculation.plus(Duration.ofMinutes(3)));
         assertThat(isAlcoholic(post)).isTrue();
     }
 
-    private void completeAbv(Long post, BigDecimal abv) {
-        var now = clock.instant();
+    private void completeAbv(Long post, BigDecimal abv, Instant now) {
         int attempt = abvStore.claim(post, now, Duration.ofMinutes(2), 3).orElseThrow();
         assertThat(abvStore.complete(post, attempt, abv, now)).isTrue();
     }
