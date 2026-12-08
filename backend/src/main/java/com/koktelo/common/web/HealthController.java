@@ -1,6 +1,8 @@
 package com.koktelo.common.web;
 
 import org.springframework.dao.DataAccessException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -18,8 +20,10 @@ public class HealthController {
     }
 
     @GetMapping("/api/v1/health")
-    public HealthResponse health() {
-        return new HealthResponse("ok", databaseStatus());
+    public ResponseEntity<HealthResponse> health() {
+        String db = databaseStatus();
+        HttpStatus status = DB_UP.equals(db) ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE;
+        return ResponseEntity.status(status).body(new HealthResponse("ok", db));
     }
 
     private String databaseStatus() {

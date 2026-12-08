@@ -1,4 +1,5 @@
 import { ApiError } from './api/client'
+import { rateLimitText } from './api/retryAfter'
 import type { AiReplyState, TicketState } from './api/types'
 
 export const ticketStates: Record<TicketState, string> = {
@@ -23,6 +24,7 @@ const GENERIC_CODES = new Set(['UNAUTHORIZED', 'FORBIDDEN', 'NOT_FOUND', 'INTERN
 
 export function errorText(error: unknown) {
   if (!(error instanceof ApiError)) return '요청을 마치지 못했어요. 잠시 후 다시 시도해 주세요.'
+  if (error.status === 429) return rateLimitText(error.problem.retryAfterSeconds)
   const { code, errors } = error.problem
   if (code === 'INVALID_AUTH_RESPONSE') return error.message
   if (errors?.length) return errors.map(({ message }) => message).join(' ')
@@ -31,7 +33,6 @@ export function errorText(error: unknown) {
   if (error.status === 401) return '로그인이 필요한 기능이에요. 로그인한 뒤 다시 시도해 주세요.'
   if (error.status === 403) return '이 계정으로는 할 수 없는 작업이에요.'
   if (error.status === 404) return '찾는 내용이 없거나 삭제됐어요.'
-  if (error.status === 429) return '요청이 많아 잠시 쉬고 있어요. 조금 뒤 다시 시도해 주세요.'
   if (error.status >= 500) return '서버에 잠시 문제가 생겼어요. 잠시 후 다시 시도해 주세요.'
   return error.message
 }

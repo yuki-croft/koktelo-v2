@@ -42,6 +42,10 @@ access = PUBLIC은 비회원 허용, JWT는 유효한 액세스 JWT 필요, REFR
 
 SECTION AUTH_ACCOUNT_NOTIFICATIONS
 
+ROUTE GET /health
+access = PUBLIC
+response = DB 연결 정상 200 { status: "ok", db: "up" }, DB 연결 장애 503 { status: "ok", db: "down" }.
+
 ROUTE GET /auth/me
 access = JWT
 response = Me { id, nickname, email, role, joinedAt }. 토큰이 없거나 유효하지 않으면 401.
@@ -181,7 +185,7 @@ errors = 409 REPORT_DUPLICATE(이미 신고한 글).
 
 profanity = 유저 게시판의 글(제목 · 본문 · 칵테일 이름 · 조주법)과 댓글만 대상이다. 공식 도감 칵테일 · 재료 이름(오리지널)은 글 안에 적혀도 가리지 않는다. 대상 글자는 저장 전에 욕설 사전(한국어 · 영어 · 영문 자판 한글)으로 같은 길이의 *로 가려진다. 하루 2번(03:00 · 15:00 KST) AI가 바뀐 글 · 댓글을 다시 점검해 가린다. 요청은 거부되지 않는다 (1-Pager 022).
 
-rate_limit = 로그인 · 가입 · 비밀번호 재설정 · 토큰 갱신 · 업로드 · AI 상담 · 문의 · 글 · 댓글 · 신고 쓰기에 요청 한도가 있다. 넘으면 429 RATE_LIMITED와 Retry-After(초). 규칙은 백엔드 common.ratelimit.RateRules (1-Pager 021).
+rate_limit = 로그인 · 가입 · 비밀번호 재설정 · 토큰 갱신 · 업로드 · AI 상담 · 문의 · 글 · 댓글 · 신고 쓰기에 요청 한도가 있다. 넘으면 429 RATE_LIMITED와 Retry-After 헤더(초), 응답 본문의 retryAfterSeconds(초)를 반환한다. 규칙은 백엔드 common.ratelimit.RateRules (1-Pager 021 · 032).
 
 ROUTE GET /admin/community/opinions
 access = ADMIN, MASTER
@@ -392,7 +396,7 @@ body = { role }에서 role은 member 또는 admin.
 effect = 일반 관리자 권한 부여 또는 회수.
 
 stats_rules = AI는 유사한 문의를 그룹화하고 요약한다. 건수는 서버에 기록된 고유 문의 ID로 계산한다. 문의는 여러 그룹에 들어갈 수 있고, 그룹 내에서는 같은 문의를 한 번만 센다. totalTickets는 기간 내 전체 고유 문의 수, unclassifiedCount는 아직 그룹에 포함되지 않은 문의 수다. 통계와 근거 문의는 같은 기간 기준을 쓴다.
-current_admin_scope = 기존 게시판 설정 변경, 글 숨김·복원, 신고 처리, 유저 상태 변경, 일반 관리자 부여·회수. 관리자용 숨김 글 본문 상세와 게시판 신설·삭제는 현재 프론트 호출에 없다.
+current_admin_scope = 기존 게시판 설정 변경, 글 숨김·복원, 신고 처리, 유저 상태 변경, 일반 관리자 부여·회수. 게시판 신설은 관리 화면(AdminBoards)이 POST /admin/boards로 호출한다. 게시판 삭제와 관리자용 숨김 글 현재 본문 상세는 없다.
 
 ROUTE GET /internal/jobs/board-review
 access = CRON_SECRET Bearer 인증

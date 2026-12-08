@@ -57,6 +57,7 @@ public class AbvStore {
         if (updated == 0) {
             return false;
         }
+        // 이 경로의 도수는 항상 있다. is_alcoholic 규칙은 Cocktail.alcoholicFor와 같다.
         jdbc.update("UPDATE koktelo.cocktails SET abv = :abv, abv_estimated = TRUE, is_alcoholic = (:abv > 0), "
                 + "updated_at = :now WHERE recipe_post_id = :id", params);
         return true;
