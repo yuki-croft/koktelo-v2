@@ -3,6 +3,7 @@ package com.koktelo.community.dto;
 import com.koktelo.community.domain.Board;
 import com.koktelo.community.dto.CommunityResponses.Author;
 import com.koktelo.community.dto.CommunityResponses.PostSummary;
+import com.koktelo.community.dto.CommunityResponses.RecipeView;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -12,6 +13,7 @@ import jakarta.validation.constraints.Size;
 public final class ModerationDtos {
 
     public static final String REPORT_STATES = "open|dismissed|actioned";
+    public static final String REPORT_DECISIONS = "dismissed|actioned";
 
     private ModerationDtos() {
     }
@@ -30,12 +32,19 @@ public final class ModerationDtos {
             String state) {
     }
 
+    public record ReportSnapshot(String title, String body, String imageMediaId, RecipeView recipe, String capturedAt) {
+    }
+
+    public record AdminReportDetail(String id, String postId, String reason, String state, String createdAt,
+            String handledAt, String postStatus, String currentTitle, String snapshotStatus, ReportSnapshot snapshot) {
+    }
+
     public record HiddenInput(@NotNull(message = "숨김 여부를 보내 주세요.") Boolean hidden) {
     }
 
     public record ReportStateInput(
             @NotNull(message = "신고 상태를 보내 주세요.")
-            @Pattern(regexp = REPORT_STATES, message = "알 수 없는 신고 상태예요.")
+            @Pattern(regexp = REPORT_DECISIONS, message = "처리 결과는 dismissed 또는 actioned만 보낼 수 있어요.")
             String state) {
     }
 

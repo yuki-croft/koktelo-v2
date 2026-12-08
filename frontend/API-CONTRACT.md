@@ -175,7 +175,8 @@ effect = 댓글 생성.
 ROUTE POST /reports
 access = JWT
 body = { postId, reason }
-effect = 신고 접수.
+effect = 공개 게시글 신고 접수. 회원 한 명이 같은 글을 한 번 신고할 수 있다. 자기 글과 댓글은 신고할 수 없다. 접수 당시 제목 · 본문 · 레시피 · 사진을 처리 후 90일까지 보관한다.
+errors = 409 REPORT_DUPLICATE(이미 신고한 글).
 
 profanity = 유저 게시판의 글(제목 · 본문 · 칵테일 이름 · 조주법)과 댓글만 대상이다. 공식 도감 칵테일 · 재료 이름(오리지널)은 글 안에 적혀도 가리지 않는다. 대상 글자는 저장 전에 욕설 사전(한국어 · 영어 · 영문 자판 한글)으로 같은 길이의 *로 가려진다. 하루 2번(03:00 · 15:00 KST) AI가 바뀐 글 · 댓글을 다시 점검해 가린다. 요청은 거부되지 않는다 (1-Pager 022).
 
@@ -336,13 +337,23 @@ effect = 게시글과 연결 유저 도감 숨김 또는 공개 복원.
 
 ROUTE GET /admin/reports
 access = ADMIN
-query = state, page, size
+query = state(open, dismissed, actioned 또는 생략), page, size
 response = Page<Report>
+
+ROUTE GET /admin/reports/:id
+access = ADMIN
+response = AdminReportDetail. 현재 글 상태(visible, hidden, deleted)와 증거 상태(captured, missing, purged)를 포함한다. captured이면 접수 당시 원문을 반환한다.
+errors = 404 REPORT_NOT_FOUND.
 
 ROUTE PATCH /admin/reports/:id
 access = ADMIN
 body = { state }
-effect = 신고 상태 변경. 값은 open, dismissed, actioned.
+effect = 접수(open) 상태의 신고를 dismissed 또는 actioned로 변경한다. actioned이면 게시글과 연결 유저 도감을 숨기고 같은 글의 다른 open 신고를 함께 actioned로 닫는다.
+errors = 400 VALIDATION_FAILED(잘못된 상태), 404 REPORT_NOT_FOUND, 409 REPORT_ALREADY_HANDLED(현재 state 포함).
+
+ROUTE GET /admin/media/:mediaId
+access = ADMIN
+response = 관리자 사진 원본. Cache-Control: no-store. 숨김 또는 교체된 사진도 정리 작업이 선점하기 전에 불러올 수 있다.
 
 ROUTE GET /admin/boards
 access = ADMIN

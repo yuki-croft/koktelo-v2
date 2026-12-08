@@ -43,7 +43,7 @@ public class Post {
     @Column(name = "image_media_id")
     private Long imageMediaId;
 
-    @Column(nullable = false)
+    @Column(nullable = false, updatable = false)
     private boolean hidden;
 
     /** 개수는 SQL로만 원자적으로 증감한다(1-Pager 006 A1). 엔티티 저장이 옛 값을 덮어쓰지 않게 막는다. */
@@ -83,11 +83,6 @@ public class Post {
     public void delete(Instant now) {
         this.deletedAt = now;
         this.updatedAt = now;
-    }
-
-    /** 관리자 숨김 · 공개 복원(1-Pager 010). 연결 유저 도감의 공개 여부도 이 값을 따른다. */
-    public void moderate(boolean hidden) {
-        this.hidden = hidden;
     }
 
     public boolean isHidden() {

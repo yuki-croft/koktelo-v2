@@ -3,6 +3,7 @@ package com.koktelo.admin.web;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -17,8 +18,10 @@ import com.koktelo.common.web.PageResponse;
 import com.koktelo.community.dto.CommunityResponses.Author;
 import com.koktelo.community.dto.CommunityResponses.BoardResponse;
 import com.koktelo.community.dto.ModerationDtos.AdminReport;
+import com.koktelo.community.dto.ModerationDtos.AdminReportDetail;
 import com.koktelo.community.dto.ModerationDtos.BoardCreateInput;
 import com.koktelo.community.dto.ModerationDtos.ManagedPost;
+import com.koktelo.community.dto.ModerationDtos.ReportSnapshot;
 import com.koktelo.community.service.BoardAdminService;
 import com.koktelo.community.service.CommunityModerationService;
 import com.koktelo.support.TestUsers;
@@ -26,6 +29,7 @@ import com.koktelo.support.WebSecurityTestSupport;
 import com.koktelo.user.domain.UserRole;
 import com.koktelo.user.repository.UserRepository;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -134,6 +138,45 @@ class AdminCommunityControllerTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("REPORT_NOT_FOUND"));
         send(patch("/api/v1/admin/reports/31"), "{\"state\":\"deleted\"}").andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void cannotReopenReport() throws Exception {
+        send(patch("/api/v1/admin/reports/31"), "{\"state\":\"open\"}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.errors[0].field").value("state"));
+        verifyNoInteractions(moderationService);
+    }
+
+    @Test
+    void alreadyHandledReportReturnsItsCurrentState() throws Exception {
+        ErrorCode error = ErrorCode.REPORT_ALREADY_HANDLED;
+        willThrow(new ApiException(error, error.message(), Map.of("state", "dismissed")))
+                .given(moderationService).changeReportState(8L, 31L, "actioned");
+
+        send(patch("/api/v1/admin/reports/31"), "{\"state\":\"actioned\"}")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("REPORT_ALREADY_HANDLED"))
+                .andExpect(jsonPath("$.state").value("dismissed"));
+    }
+
+    @Test
+    void reportDetailShowsPriorEvidenceForHiddenPost() throws Exception {
+        String timestamp = "2026-12-04T01:00:00Z";
+        given(moderationService.reportDetail(31L)).willReturn(new AdminReportDetail("31", "5",
+                "광고", "actioned", timestamp, timestamp, "hidden", "수정한 제목",
+                "captured", new ReportSnapshot("원래 제목", "원래 본문", "19", null, timestamp)));
+
+        mockMvc.perform(get("/api/v1/admin/reports/31").header(HttpHeaders.AUTHORIZATION, admin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.postStatus").value("hidden"))
+                .andExpect(jsonPath("$.currentTitle").value("수정한 제목"))
+                .andExpect(jsonPath("$.snapshotStatus").value("captured"))
+                .andExpect(jsonPath("$.snapshot.title").value("원래 제목"))
+                .andExpect(jsonPath("$.snapshot.body").value("원래 본문"))
+                .andExpect(jsonPath("$.snapshot.imageMediaId").value("19"))
+                .andExpect(jsonPath("$.snapshot.capturedAt").value(timestamp));
     }
 
     @Test

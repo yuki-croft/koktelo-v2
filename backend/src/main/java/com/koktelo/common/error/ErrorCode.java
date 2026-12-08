@@ -46,6 +46,7 @@ public enum ErrorCode {
     CATALOG_NOT_ELIGIBLE(HttpStatus.BAD_REQUEST, "레시피가 있는 레시피 게시판 글만 도감에 등록할 수 있어요."),
     CATALOG_ALREADY_REGISTERED(HttpStatus.CONFLICT, "이미 도감에 등록된 레시피예요."),
     REPORT_DUPLICATE(HttpStatus.CONFLICT, "이미 신고한 글이에요."),
+    REPORT_ALREADY_HANDLED(HttpStatus.CONFLICT, "이미 다른 운영자가 처리한 신고예요. 목록을 새로 불러올게요."),
     BOARD_KEY_TAKEN(HttpStatus.CONFLICT, "이미 쓰고 있는 게시판 주소 키예요. 다른 키를 입력해 주세요."),
     REPORT_OWN_POST(HttpStatus.BAD_REQUEST, "내 글은 신고할 수 없어요."),
     NOT_RECIPE_POST(HttpStatus.BAD_REQUEST, "레시피가 있는 글만 즐겨찾기할 수 있어요."),

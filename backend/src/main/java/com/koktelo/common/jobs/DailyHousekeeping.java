@@ -1,7 +1,11 @@
 package com.koktelo.common.jobs;
 
 import com.koktelo.common.ratelimit.RateLimiter;
+import com.koktelo.community.repository.ReportStore;
 import com.koktelo.media.MediaCleanup;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.function.IntSupplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,19 +17,26 @@ public class DailyHousekeeping {
 
     private static final Logger log = LoggerFactory.getLogger(DailyHousekeeping.class);
     static final int MEDIA_ROUNDS = 4;
+    static final Duration SNAPSHOT_RETENTION = Duration.ofDays(90);
 
     private final MediaCleanup media;
     private final RateLimiter rateLimiter;
+    private final ReportStore reportStore;
+    private final Clock clock;
 
-    public DailyHousekeeping(MediaCleanup media, RateLimiter rateLimiter) {
+    public DailyHousekeeping(MediaCleanup media, RateLimiter rateLimiter, ReportStore reportStore, Clock clock) {
         this.media = media;
         this.rateLimiter = rateLimiter;
+        this.reportStore = reportStore;
+        this.clock = clock;
     }
 
     public Summary run() {
         int mediaRemoved = step("media", () -> media.sweepRounds(MEDIA_ROUNDS));
         int rateLimitRows = step("rate_limit", rateLimiter::cleanup);
-        return new Summary(mediaRemoved, rateLimitRows);
+        Instant now = clock.instant();
+        int snapshotsPurged = step("report_snapshot", () -> reportStore.purgeSnapshots(now.minus(SNAPSHOT_RETENTION), now));
+        return new Summary(mediaRemoved, rateLimitRows, snapshotsPurged);
     }
 
     private int step(String name, IntSupplier work) {
@@ -37,6 +48,6 @@ public class DailyHousekeeping {
         }
     }
 
-    public record Summary(int mediaRemoved, int rateLimitRows) {
+    public record Summary(int mediaRemoved, int rateLimitRows, int snapshotsPurged) {
     }
 }

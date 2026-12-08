@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { Bookmark, Flag, Heart, Link2 } from '../../shared/icons'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
-import { api, segment, withParams } from '../../shared/api/client'
+import { api, ApiError, segment, withParams } from '../../shared/api/client'
 import { invalidate, useResource, useSession } from '../../shared/api/queries'
 import type { PostDetail } from '../../shared/api/types'
 import { boardName, useBoards } from '../../shared/boards'
@@ -31,6 +31,7 @@ function Article({ post, apiPath }: { post: PostDetail; apiPath: string }) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const [reportOpen, setReportOpen] = useState(false)
+  const [reported, setReported] = useState(false)
   const [shareState, setShareState] = useState<'idle' | 'copied' | 'manual'>('idle')
   const [notice, setNotice] = useState('')
   const action = useMutation({
@@ -154,14 +155,17 @@ function Article({ post, apiPath }: { post: PostDetail; apiPath: string }) {
               <button className="button button-glass" type="button" onClick={() => void share()}>
                 <Link2 size={17} aria-hidden /> {shareState === 'copied' ? '링크 복사됨' : '공유'}
               </button>
-              <button
-                className="button button-glass"
-                type="button"
-                aria-expanded={reportOpen}
-                onClick={() => memberAction(() => setReportOpen(!reportOpen))}
-              >
-                <Flag size={17} aria-hidden /> 신고
-              </button>
+              {!post.canEdit && (
+                <button
+                  className="button button-glass"
+                  type="button"
+                  aria-expanded={reportOpen}
+                  disabled={reported}
+                  onClick={() => memberAction(() => setReportOpen(!reportOpen))}
+                >
+                  <Flag size={17} aria-hidden /> {reported ? '신고 접수됨' : '신고'}
+                </button>
+              )}
             </div>
             {shareState === 'manual' && (
               <label className="field">
@@ -173,10 +177,11 @@ function Article({ post, apiPath }: { post: PostDetail; apiPath: string }) {
                 />
               </label>
             )}
-            {reportOpen && (
+            {reportOpen && !post.canEdit && (
               <ReportForm
                 postId={post.id}
                 onDone={() => {
+                  setReported(true)
                   setReportOpen(false)
                   setNotice('신고가 접수됐어요.')
                 }}
@@ -241,20 +246,42 @@ function Article({ post, apiPath }: { post: PostDetail; apiPath: string }) {
 }
 
 function ReportForm({ postId, onDone }: { postId: string; onDone: () => void }) {
+  const reasonInput = useRef<HTMLTextAreaElement>(null)
+  const [missingReason, setMissingReason] = useState(false)
   const mutation = useMutation({
     mutationFn: (reason: string) => api.post('/reports', { postId, reason }),
     onSuccess: onDone,
+    onError: (error) => {
+      if (error instanceof ApiError && error.status === 409 && error.problem.code === 'REPORT_DUPLICATE') onDone()
+    },
   })
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const reason = String(new FormData(event.currentTarget).get('reason')).trim()
-    if (reason) mutation.mutate(reason)
+    if (!reason) {
+      setMissingReason(true)
+      reasonInput.current?.focus()
+      return
+    }
+    mutation.mutate(reason)
   }
   return (
-    <form onSubmit={submit} className="inline-form">
+    <form onSubmit={submit} className="inline-form" noValidate>
       <label className="field">
         신고 사유
-        <textarea name="reason" rows={3} maxLength={500} required />
+        <textarea
+          ref={reasonInput}
+          name="reason"
+          rows={3}
+          maxLength={500}
+          required
+          aria-invalid={missingReason}
+          aria-describedby={missingReason ? 'report-reason-error' : undefined}
+          onChange={() => setMissingReason(false)}
+        />
+        {missingReason && (
+          <small id="report-reason-error" className="field-error" role="alert">신고 사유를 입력해 주세요.</small>
+        )}
       </label>
       <button type="submit" className="button button-solid" disabled={mutation.isPending}>
         신고 보내기
