@@ -1,7 +1,7 @@
 # 1-Pager 028: 신고 처리 상태 전이 · 근거 보존
 
 - 작성일: 2026-12-07
-- 상태: 설계 확정(구현 전)
+- 상태: 완료
 - 근거: 재점검 08 ~ 15, 기획 리뷰 4 · 5, 결정 3 · 4 · 5. [인계서](../../재점검-구현-인계서.md)
 - 브랜치: `fix/028-report-decision` · 마이그레이션 `V20__report_snapshot.sql` · 선행 027
 
@@ -295,4 +295,7 @@ function AdminPhoto({ mediaId }: { mediaId: string }) {
 
 ## 8. 검증 결과
 
-(구현 후 작성)
+- 2026-12-08 · [구현 커밋 CI](https://github.com/yuki-croft/koktelo-v2/actions/runs/48001060278)에서 프런트엔드 검사와 백엔드 테스트 단계가 통과했다. [DB 통합 테스트 건너뜀 검사](https://github.com/yuki-croft/koktelo-v2/actions/runs/48001060278/job/147255990609#step:7:1)에서 9개 테스트 클래스, 테스트 30개, 건너뜀 0을 확인했다.
+- [`ReportDatabaseIT.concurrentDecisionsOnSameReport` 실행](https://github.com/yuki-croft/koktelo-v2/actions/runs/48001060278/job/147255990609#step:6:1): 먼저 커밋한 `dismissed` 결정만 남았다. 뒤이은 `actioned`는 `REPORT_ALREADY_HANDLED`(409, `state=dismissed`)였고 글은 공개 상태를 유지했다.
+- 목록 GET의 `state=open`(200)과 결정 PATCH의 `state=open`(400)을 웹 테스트에서 확인했다.
+- 수동 점검 항목 없음. [PR 최신 검사](https://github.com/yuki-croft/koktelo-v2/pull/5/checks)에서 검증 결과 기록 커밋의 검사도 볼 수 있다.

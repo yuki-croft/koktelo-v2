@@ -18,12 +18,14 @@ import com.koktelo.community.service.ReportService;
 import com.koktelo.media.MediaStore;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
+import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,6 +58,8 @@ class ReportDatabaseIT {
     private JdbcTemplate jdbc;
     @Autowired
     private PlatformTransactionManager transactions;
+    @Autowired
+    private Clock clock;
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
@@ -73,6 +77,7 @@ class ReportDatabaseIT {
         var decided = new CountDownLatch(1);
         var commitDecision = new CountDownLatch(1);
         var attemptingAction = new CountDownLatch(1);
+        var actionPid = new AtomicInteger();
 
         try (var workers = Executors.newFixedThreadPool(2)) {
             var dismissal = workers.submit(() -> new TransactionTemplate(transactions).executeWithoutResult(status -> {
@@ -82,11 +87,12 @@ class ReportDatabaseIT {
             }));
             try {
                 await(decided);
-                var action = workers.submit(() -> {
+                var action = workers.submit(() -> actionOutcome(secondAdmin, report, () -> {
+                    actionPid.set(jdbc.queryForObject("SELECT pg_backend_pid()", Integer.class));
                     attemptingAction.countDown();
-                    return actionOutcome(secondAdmin, report);
-                });
+                }));
                 await(attemptingAction);
+                awaitPostgresLock(actionPid.get());
                 commitDecision.countDown();
                 assertThat(action.get(5, SECONDS)).isEqualTo("dismissed");
             } finally {
@@ -109,16 +115,12 @@ class ReportDatabaseIT {
         var ready = new CountDownLatch(2);
 
         try (var workers = Executors.newFixedThreadPool(2)) {
-            var firstAction = workers.submit(() -> {
+            Runnable startTogether = () -> {
                 ready.countDown();
                 await(ready);
-                return actionOutcome(firstAdmin, first);
-            });
-            var secondAction = workers.submit(() -> {
-                ready.countDown();
-                await(ready);
-                return actionOutcome(secondAdmin, second);
-            });
+            };
+            var firstAction = workers.submit(() -> actionOutcome(firstAdmin, first, startTogether));
+            var secondAction = workers.submit(() -> actionOutcome(secondAdmin, second, startTogether));
             assertThat(List.of(firstAction.get(5, SECONDS), secondAction.get(5, SECONDS)))
                     .containsExactlyInAnyOrder("success", "actioned");
         }
@@ -155,7 +157,7 @@ class ReportDatabaseIT {
                 var original = postRepository.findVisible(post).orElseThrow();
                 loaded.countDown();
                 await(hidden);
-                original.edit(new PostContent("수정한 제목", "수정한 본문", null), Instant.now());
+                original.edit(new PostContent("수정한 제목", "수정한 본문", null), clock.instant());
             }));
             try {
                 await(loaded);
@@ -210,7 +212,7 @@ class ReportDatabaseIT {
         Long admin = user();
         moderation.changeReportState(admin, expired, "dismissed");
         moderation.changeReportState(admin, atCutoff, "dismissed");
-        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        Instant now = clock.instant().truncatedTo(ChronoUnit.SECONDS);
         Instant cutoff = now.minus(90, ChronoUnit.DAYS);
         jdbc.update("UPDATE koktelo.reports SET handled_at = ? WHERE id = ?",
                 Timestamp.from(cutoff.minusSeconds(1)), expired);
@@ -227,14 +229,29 @@ class ReportDatabaseIT {
         assertThat(moderation.reportDetail(stillOpen).snapshotStatus()).isEqualTo("captured");
     }
 
-    private String actionOutcome(Long admin, Long report) {
+    private String actionOutcome(Long admin, Long report, Runnable beforeDecision) {
         try {
-            moderation.changeReportState(admin, report, "actioned");
+            new TransactionTemplate(transactions).executeWithoutResult(status -> {
+                beforeDecision.run();
+                moderation.changeReportState(admin, report, "actioned");
+            });
             return "success";
         } catch (ApiException error) {
             assertThat(error.errorCode()).isEqualTo(ErrorCode.REPORT_ALREADY_HANDLED);
             return (String) error.properties().get("state");
         }
+    }
+
+    private void awaitPostgresLock(int pid) throws InterruptedException {
+        long deadline = System.nanoTime() + SECONDS.toNanos(3);
+        while (System.nanoTime() < deadline) {
+            if (Boolean.TRUE.equals(jdbc.queryForObject(
+                    "SELECT cardinality(pg_blocking_pids(?)) > 0", Boolean.class, pid))) {
+                return;
+            }
+            Thread.sleep(10);
+        }
+        throw new AssertionError("두 번째 신고 처리가 첫 번째 트랜잭션의 잠금을 기다리지 않았습니다.");
     }
 
     private boolean hidden(Long post) {
