@@ -51,7 +51,7 @@ class BoardReviewJobControllerTest {
     @Test
     void runsReviewThenOpinionsWithCorrectSecret() {
         CensorWorker.Summary summary = new CensorWorker.Summary(true, 3, 1, 0);
-        DailyHousekeeping.Summary cleanup = new DailyHousekeeping.Summary(2, 5, 0);
+        DailyHousekeeping.Summary cleanup = new DailyHousekeeping.Summary(2, 5, 0, 0);
         when(housekeeping.run()).thenReturn(cleanup);
         when(worker.run()).thenReturn(summary);
         when(opinions.classifyBatches(BoardReviewJobController.OPINION_BATCHES, clock)).thenReturn(20);

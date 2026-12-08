@@ -3,10 +3,11 @@ package com.koktelo.auth.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 import com.koktelo.auth.domain.PasswordResetToken;
 import com.koktelo.auth.repository.PasswordResetTokenRepository;
@@ -26,6 +27,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -43,61 +45,64 @@ class PasswordResetServiceTest {
     private PasswordResetTokenRepository tokenRepository;
 
     @Mock
-    private PasswordResetMailer mailer;
+    private ApplicationEventPublisher events;
 
     @Mock
     private RefreshTokenService refreshTokenService;
 
     private final PasswordEncoder encoder = PasswordEncoderFactories.createDelegatingPasswordEncoder();
+    private final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
     private PasswordResetRequestService requestService;
     private PasswordResetService service;
     private User user;
 
     @BeforeEach
     void setUp() {
-        PasswordResetProperties properties = new PasswordResetProperties(TTL, "http://localhost:3200", false);
-        Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
-        requestService = new PasswordResetRequestService(userRepository, tokenRepository, mailer, properties, clock);
-        service = new PasswordResetService(tokenRepository, encoder, refreshTokenService, clock);
+        PasswordResetProperties properties = new PasswordResetProperties(TTL, "http://localhost:3200", false, "", false);
+        requestService = new PasswordResetRequestService(userRepository, tokenRepository, events, properties, clock);
+        service = new PasswordResetService(tokenRepository, userRepository, encoder, refreshTokenService, clock);
         user = User.register("a@b.com", encoder.encode("oldpassword"), "칵테일러", UserRole.MEMBER, NOW);
         ReflectionTestUtils.setField(user, "id", 7L);
     }
 
     @Test
     void requestStoresOnlyHashAndSendsRawTokenInLink() {
-        given(userRepository.findByEmail("a@b.com")).willReturn(Optional.of(user));
+        given(userRepository.findByEmailForUpdate("a@b.com")).willReturn(Optional.of(user));
 
         requestService.request("  A@B.com ");
 
         ArgumentCaptor<PasswordResetToken> saved = ArgumentCaptor.forClass(PasswordResetToken.class);
-        ArgumentCaptor<String> link = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<PasswordResetMailRequested> event = ArgumentCaptor.forClass(PasswordResetMailRequested.class);
         verify(tokenRepository).deleteByUserAndUsedAtIsNull(user);
         verify(tokenRepository).save(saved.capture());
-        verify(mailer).send(eq("a@b.com"), link.capture());
-        assertThat(link.getValue()).startsWith("http://localhost:3200/password/reset?token=");
-        String rawToken = link.getValue().substring(link.getValue().indexOf("token=") + "token=".length());
+        verify(events).publishEvent(event.capture());
+        assertThat(event.getValue().email()).isEqualTo("a@b.com");
+        String link = event.getValue().link();
+        assertThat(link).startsWith("http://localhost:3200/password/reset?token=");
+        String rawToken = link.substring(link.indexOf("token=") + "token=".length());
         assertThat(saved.getValue().getTokenHash()).isEqualTo(OpaqueTokens.hash(rawToken)).isNotEqualTo(rawToken);
         assertThat(saved.getValue().getExpiresAt()).isEqualTo(NOW.plus(TTL));
     }
 
     @Test
     void unknownEmailLooksTheSameButDoesNothing() {
-        given(userRepository.findByEmail(any())).willReturn(Optional.empty());
+        given(userRepository.findByEmailForUpdate(any())).willReturn(Optional.empty());
 
         requestService.request("nobody@example.com");
 
-        verifyNoInteractions(tokenRepository, mailer);
+        verifyNoInteractions(tokenRepository, events);
     }
 
     @Test
     void validTokenChangesPasswordOnceAndLogsOutEverywhere() {
-        PasswordResetToken token = tokenExpiringAt(NOW.plus(TTL));
-        given(tokenRepository.findByTokenHash(OpaqueTokens.hash("raw-token"))).willReturn(Optional.of(token));
+        String hash = stubTokenOwner();
+        given(tokenRepository.markUsedIfUsable(hash, NOW)).willReturn(1, 0);
 
         service.reset("raw-token", "newpassword1");
 
         assertThat(encoder.matches("newpassword1", user.getPasswordHash())).isTrue();
-        assertThat(token.getUsedAt()).isEqualTo(NOW);
+        verify(tokenRepository).markUsedIfUsable(hash, NOW);
+        assertThat(user.getAuthVersion()).isEqualTo(1);
         verify(refreshTokenService).revokeAllFor(7L);
         assertThatThrownBy(() -> service.reset("raw-token", "another-pass1"))
                 .extracting(exception -> ((ApiException) exception).errorCode())
@@ -106,8 +111,8 @@ class PasswordResetServiceTest {
 
     @Test
     void expiredTokenIsRejectedAndPasswordStays() {
-        PasswordResetToken token = tokenExpiringAt(NOW.minusSeconds(1));
-        given(tokenRepository.findByTokenHash(OpaqueTokens.hash("raw-token"))).willReturn(Optional.of(token));
+        String hash = stubTokenOwner();
+        given(tokenRepository.markUsedIfUsable(hash, NOW)).willReturn(0);
 
         assertThatThrownBy(() -> service.reset("raw-token", "newpassword1"))
                 .extracting(exception -> ((ApiException) exception).errorCode())
@@ -116,7 +121,20 @@ class PasswordResetServiceTest {
         verifyNoInteractions(refreshTokenService);
     }
 
-    private PasswordResetToken tokenExpiringAt(Instant expiresAt) {
-        return PasswordResetToken.issue(user, OpaqueTokens.hash("raw-token"), expiresAt, NOW);
+    @Test
+    void encodingFailureDoesNotConsumeToken() {
+        PasswordEncoder brokenEncoder = mock(PasswordEncoder.class);
+        when(brokenEncoder.encode("newpassword1")).thenThrow(new IllegalStateException("encoding failed"));
+        var reset = new PasswordResetService(tokenRepository, userRepository, brokenEncoder, refreshTokenService, clock);
+
+        assertThatThrownBy(() -> reset.reset("raw-token", "newpassword1")).isInstanceOf(IllegalStateException.class);
+        verifyNoInteractions(tokenRepository, userRepository, refreshTokenService);
+    }
+
+    private String stubTokenOwner() {
+        String hash = OpaqueTokens.hash("raw-token");
+        given(tokenRepository.findUserIdByTokenHash(hash)).willReturn(Optional.of(7L));
+        given(userRepository.findByIdForUpdate(7L)).willReturn(Optional.of(user));
+        return hash;
     }
 }

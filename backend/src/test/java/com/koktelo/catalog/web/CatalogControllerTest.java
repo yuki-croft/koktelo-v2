@@ -168,7 +168,7 @@ class CatalogControllerTest {
         given(favoriteService.favoriteSlugs(eq(7L), anyCollection())).willReturn(Set.of("mojito"));
 
         mockMvc.perform(get("/api/v1/cocktails")
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessTokenIssuer.issue(7L)))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessTokenIssuer.issue(7L, 0)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].isFavorite").value(true))
                 .andExpect(jsonPath("$.totalElements").value(1))

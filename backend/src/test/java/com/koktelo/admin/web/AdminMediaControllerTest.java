@@ -46,7 +46,7 @@ class AdminMediaControllerTest {
         given(media.openForAdmin(19L)).willReturn(new MediaService.Opened(
                 new StoredPhoto(new ByteArrayInputStream(bytes), bytes.length), "image/png"));
 
-        mockMvc.perform(get("/api/v1/admin/media/19").header(HttpHeaders.AUTHORIZATION, "Bearer " + tokens.issue(8L)))
+        mockMvc.perform(get("/api/v1/admin/media/19").header(HttpHeaders.AUTHORIZATION, "Bearer " + tokens.issue(8L, 0)))
                 .andExpect(status().isOk())
                 .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-store"))
                 .andExpect(content().contentTypeCompatibleWith(MediaType.IMAGE_PNG))
@@ -56,7 +56,7 @@ class AdminMediaControllerTest {
     @Test
     void memberCannotReadAdminPhoto() throws Exception {
         TestUsers.active(users, 7L, UserRole.MEMBER);
-        mockMvc.perform(get("/api/v1/admin/media/19").header(HttpHeaders.AUTHORIZATION, "Bearer " + tokens.issue(7L)))
+        mockMvc.perform(get("/api/v1/admin/media/19").header(HttpHeaders.AUTHORIZATION, "Bearer " + tokens.issue(7L, 0)))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(media);
     }

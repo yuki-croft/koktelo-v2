@@ -55,8 +55,8 @@ class AdminSupportStatsControllerTest {
     void users() {
         TestUsers.active(userRepository, 7L, UserRole.MEMBER);
         TestUsers.active(userRepository, 8L, UserRole.ADMIN);
-        member = "Bearer " + accessTokenIssuer.issue(7L);
-        admin = "Bearer " + accessTokenIssuer.issue(8L);
+        member = "Bearer " + accessTokenIssuer.issue(7L, 0);
+        admin = "Bearer " + accessTokenIssuer.issue(8L, 0);
     }
 
     @Test

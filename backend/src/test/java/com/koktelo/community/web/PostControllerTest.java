@@ -73,7 +73,7 @@ class PostControllerTest {
     @BeforeEach
     void loggedIn() {
         TestUsers.activeMember(userRepository, 7L);
-        bearer = "Bearer " + accessTokenIssuer.issue(7L);
+        bearer = "Bearer " + accessTokenIssuer.issue(7L, 0);
     }
 
     @Test

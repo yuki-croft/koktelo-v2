@@ -21,13 +21,13 @@ public class AuthTokenService {
     }
 
     public IssuedTokens signIn(User user) {
-        return new IssuedTokens(user, accessTokenIssuer.issue(user.getId()), refreshTokenService.startFamily(user));
+        return new IssuedTokens(user, accessTokenIssuer.issue(user), refreshTokenService.startFamily(user));
     }
 
     public IssuedTokens refresh(String rawRefreshToken) {
         RefreshTokenService.Rotation rotation = refreshTokenService.rotate(rawRefreshToken);
         User user = rotation.user();
-        return new IssuedTokens(user, accessTokenIssuer.issue(user.getId()), rotation.refreshToken());
+        return new IssuedTokens(user, accessTokenIssuer.issue(user), rotation.refreshToken());
     }
 
     public void logout(String rawRefreshToken) {

@@ -53,6 +53,10 @@ public class RefreshTokenService {
                     repository.revokeFamily(current.getFamilyId(), now);
                     throw expired("blocked");
                 }
+                if (current.getAuthVersion() != user.getAuthVersion()) {
+                    repository.revokeFamily(current.getFamilyId(), now);
+                    throw expired("auth_version");
+                }
                 current.markRotated(now);
                 return new Rotation(user, issue(user, current.getFamilyId(), now));
             }

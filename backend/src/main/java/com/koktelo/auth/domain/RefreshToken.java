@@ -13,6 +13,7 @@ import jakarta.persistence.Table;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
+import org.hibernate.annotations.DynamicUpdate;
 
 /**
  * 갱신 토큰(ADR-002). 원문은 쿠키에만 있고 DB에는 SHA-256 해시만 둔다.
@@ -20,6 +21,7 @@ import java.util.UUID;
  */
 @Entity
 @Table(name = "refresh_tokens")
+@DynamicUpdate
 public class RefreshToken {
 
     private static final String TIMESTAMPTZ = "timestamptz";
@@ -37,6 +39,9 @@ public class RefreshToken {
 
     @Column(name = "token_hash", nullable = false, unique = true, updatable = false)
     private String tokenHash;
+
+    @Column(name = "auth_version", nullable = false, updatable = false)
+    private int authVersion;
 
     @Column(name = "expires_at", nullable = false, columnDefinition = TIMESTAMPTZ)
     private Instant expiresAt;
@@ -58,6 +63,7 @@ public class RefreshToken {
         token.user = user;
         token.familyId = familyId;
         token.tokenHash = tokenHash;
+        token.authVersion = user.getAuthVersion();
         token.expiresAt = expiresAt;
         token.createdAt = now;
         return token;
@@ -93,6 +99,10 @@ public class RefreshToken {
 
     public String getTokenHash() {
         return tokenHash;
+    }
+
+    public int getAuthVersion() {
+        return authVersion;
     }
 
     public Instant getRevokedAt() {

@@ -83,7 +83,7 @@ function useAuthMutation(mode: AuthMode, returnTo: string, token: string | null,
       }
       onNotice(
         mode === 'forgot'
-          ? '이 이메일로 가입한 계정이 있다면 비밀번호 재설정 메일을 보냈어요. 메일함과 스팸함을 확인해 주세요.'
+          ? '이 이메일로 가입한 계정이 있다면 몇 분 안에 재설정 메일이 도착해요. 메일이 오지 않으면 스팸함을 확인하고 다시 요청해 주세요. 다시 요청하면 이전 링크는 쓸 수 없어요.'
           : '비밀번호를 바꿨어요. 새 비밀번호로 로그인해 주세요.',
       )
     },
