@@ -4,6 +4,7 @@ import java.util.List;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 시연 레시피 사진 채우기의 DB 쪽(1-Pager 024). 사진이 없는 레시피 글마다 가장 비슷한 공식 칵테일을 고른다:
@@ -48,12 +49,15 @@ public class DemoPhotoStore {
     }
 
     /** 글에 사진을 붙인다(그사이 사진이 생겼으면 false). updated_at은 바꾸지 않는다 — AI 점검이 다시 돌지 않게. */
+    @Transactional
     public boolean attach(long postId, long mediaId) {
         MapSqlParameterSource params = new MapSqlParameterSource("post", postId).addValue("media", mediaId)
                 .addValue("url", MediaUrls.of(mediaId));
         int updated = jdbc.update("UPDATE koktelo.posts SET image_media_id = :media "
                 + "WHERE id = :post AND image_media_id IS NULL", params);
         if (updated > 0) {
+            jdbc.update("UPDATE koktelo.media SET state = 'attached', state_changed_at = now() WHERE id = :media",
+                    params);
             jdbc.update("UPDATE koktelo.cocktails SET image_url = :url, updated_at = now() WHERE recipe_post_id = :post",
                     params);
         }

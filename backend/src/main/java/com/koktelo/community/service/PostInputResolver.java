@@ -15,7 +15,6 @@ import com.koktelo.community.dto.PostInput;
 import com.koktelo.community.dto.PostInput.RecipeInput;
 import com.koktelo.community.dto.PostInput.RecipeLineInput;
 import com.koktelo.community.repository.BoardRepository;
-import com.koktelo.community.repository.PostViewerQuery;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -24,7 +23,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * PostInput → 저장할 값. 필드 하나로 판단할 수 없는 규칙을 여기서 검사한다(1-Pager 005 §2-C):
- * 게시판별 레시피 필수 · 금지, 분류 · 재료 slug 존재, 조주법 합친 길이, 본인 이미지. 글자는 1차 욕설 필터를 거친다.
+ * 게시판별 레시피 필수 · 금지, 분류 · 재료 slug 존재, 조주법 합친 길이. 글자는 1차 욕설 필터를 거친다.
  */
 @Component
 public class PostInputResolver {
@@ -34,16 +33,14 @@ public class PostInputResolver {
     private final BoardRepository boardRepository;
     private final CocktailCategoryRepository categoryRepository;
     private final IngredientRepository ingredientRepository;
-    private final PostViewerQuery viewerQuery;
     private final ProfanityFilter profanity;
 
     public PostInputResolver(BoardRepository boardRepository, CocktailCategoryRepository categoryRepository,
-            IngredientRepository ingredientRepository, PostViewerQuery viewerQuery, ProfanityFilter profanity) {
+            IngredientRepository ingredientRepository, ProfanityFilter profanity) {
         this.profanity = profanity;
         this.boardRepository = boardRepository;
         this.categoryRepository = categoryRepository;
         this.ingredientRepository = ingredientRepository;
-        this.viewerQuery = viewerQuery;
     }
 
     public Board board(String key) {
@@ -51,13 +48,9 @@ public class PostInputResolver {
                 .orElseThrow(() -> new ApiException(ErrorCode.BOARD_CLOSED));
     }
 
-    public PostContent content(PostInput input, Long authorId) {
-        Long mediaId = input.imageMediaIdValue();
-        if (mediaId != null && !viewerQuery.mediaOwnedBy(mediaId, authorId)) {
-            throw new ApiException(ErrorCode.MEDIA_INVALID);
-        }
+    public PostContent content(PostInput input) {
         // 1차 욕설 필터(1-Pager 022): 저장 전에 같은 길이의 *로 가린다
-        return new PostContent(profanity.mask(input.title()), profanity.mask(input.body()), mediaId);
+        return new PostContent(profanity.mask(input.title()), profanity.mask(input.body()), input.imageMediaIdValue());
     }
 
     /** 레시피 게시판이면 레시피를 해석해 돌려주고, 일반 게시판이면 null(레시피가 오면 거부). */

@@ -18,14 +18,14 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
- * 사진 API(1-Pager 020). 업로드는 로그인 필요, 조회는 공개(숨김 · 삭제 글의 사진 제외).
- * 조회는 GridFS 조각을 그대로 흘려 보낸다(스트리밍). 같은 ID의 내용은 바뀌지 않으므로 하루 동안 캐시한다.
+ * 사진 API(1-Pager 027). 업로드는 로그인 필요, 공개 조회는 공개 글에 첨부된 사진만 가능하다.
+ * 숨김은 원본 서버에 즉시, 이미 받은 브라우저에는 최대 5분 뒤 반영된다. 내려받은 파일은 회수할 수 없다.
  */
 @RestController
 @RequestMapping("/api/v1")
 public class MediaController {
 
-    static final Duration CACHE = Duration.ofDays(1);
+    static final Duration CACHE = Duration.ofMinutes(5);
 
     private final MediaService media;
 
@@ -46,7 +46,7 @@ public class MediaController {
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(opened.contentType()))
                 .contentLength(opened.photo().length())
-                .cacheControl(CacheControl.maxAge(CACHE).cachePublic())
+                .cacheControl(CacheControl.maxAge(CACHE).cachePrivate())
                 .eTag("m" + mediaId)
                 .body(new InputStreamResource(opened.photo().content()));
     }

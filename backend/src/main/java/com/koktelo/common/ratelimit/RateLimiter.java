@@ -66,17 +66,23 @@ public class RateLimiter {
     }
 
     @Scheduled(fixedDelayString = "${koktelo.rate-limit.cleanup-interval-ms:3600000}", initialDelayString = "300000")
-    public void cleanup() {
+    public void scheduledCleanup() {
+        cleanup();
+    }
+
+    public int cleanup() {
         if (!enabled) {
-            return;
+            return 0;
         }
         try {
             int removed = store.deleteBefore(clock.instant().minus(RETENTION));
             if (removed > 0) {
                 log.info("event=rate_limit.cleanup removed={}", removed);
             }
+            return removed;
         } catch (DataAccessException exception) {
             log.warn("event=rate_limit.cleanup_failed type={}", exception.getClass().getName());
+            return -1;
         }
     }
 

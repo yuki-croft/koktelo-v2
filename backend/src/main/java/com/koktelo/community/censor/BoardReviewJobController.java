@@ -2,6 +2,7 @@ package com.koktelo.community.censor;
 
 import com.koktelo.common.error.ApiException;
 import com.koktelo.common.error.ErrorCode;
+import com.koktelo.common.jobs.DailyHousekeeping;
 import com.koktelo.community.opinion.PostOpinionClassifier;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -25,13 +26,16 @@ public class BoardReviewJobController {
 
     private final CensorWorker worker;
     private final PostOpinionClassifier opinions;
+    private final DailyHousekeeping housekeeping;
     private final Clock clock;
     private final byte[] expected;
 
-    public BoardReviewJobController(CensorWorker worker, PostOpinionClassifier opinions, Clock clock,
+    public BoardReviewJobController(CensorWorker worker, PostOpinionClassifier opinions,
+            DailyHousekeeping housekeeping, Clock clock,
             @Value("${koktelo.jobs.cron-secret:}") String secret) {
         this.worker = worker;
         this.opinions = opinions;
+        this.housekeeping = housekeeping;
         this.clock = clock;
         this.expected = secret.isBlank() ? null : ("Bearer " + secret).getBytes(StandardCharsets.UTF_8);
     }
@@ -45,11 +49,12 @@ public class BoardReviewJobController {
         if (!MessageDigest.isEqual(expected, given)) {
             throw new ApiException(ErrorCode.UNAUTHORIZED);
         }
+        DailyHousekeeping.Summary cleanup = housekeeping.run();
         CensorWorker.Summary review = worker.run();
-        return new JobResult(review, opinions.classifyBatches(OPINION_BATCHES, clock));
+        return new JobResult(review, opinions.classifyBatches(OPINION_BATCHES, clock), cleanup);
     }
 
-    /** 욕설 점검 요약과 이번에 여론 분류한 글 수. */
-    public record JobResult(CensorWorker.Summary review, int opinionsClassified) {
+    /** 욕설 점검, 여론 분류, 일일 정리 결과. */
+    public record JobResult(CensorWorker.Summary review, int opinionsClassified, DailyHousekeeping.Summary housekeeping) {
     }
 }
