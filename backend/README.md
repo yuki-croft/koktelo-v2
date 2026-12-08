@@ -74,7 +74,7 @@ $env:SUPABASE_DB_PASSWORD = "<비밀번호>"
 - 프론트(`npm run dev`, 3200)는 `/api`를 8080으로 넘기므로 따로 CORS 설정이 필요 없다.
 - 다른 출처에서 직접 부르는 CORS 시연: `$env:KOKTELO_CORS_ALLOWED_ORIGINS = "http://localhost:3100"`
 - 최초 마스터 계정: `$env:KOKTELO_MASTER_EMAIL`, `$env:KOKTELO_MASTER_PASSWORD`(8자 이상)를 넣고 실행하면 계정이 없을 때 한 번 만든다. 닉네임은 `KOKTELO_MASTER_NICKNAME`(기본 "마스터").
-- 비밀번호 재설정 링크 확인(개발용): `$env:KOKTELO_PASSWORD_RESET_LOG_LINK = "true"`면 링크를 서버 로그에 남긴다. 토큰이 들어 있으므로 운영에서는 켜지 않는다. 실제 메일 발송은 아직 없다.
+- 비밀번호 재설정 링크 확인(개발용)은 `$env:KOKTELO_PASSWORD_RESET_LOG_LINK = "true"`로 켠다. SMTP 설정이 없고 링크 주소가 로컬일 때만 서버 로그에 링크를 남긴다.
 - **JWT 서명 키(필수):** `$env:KOKTELO_JWT_SECRET`에 32바이트 이상의 임의 문자열을 넣는다. 없거나 짧으면 서버가 시작되지 않는다. 생성 예: `[Convert]::ToBase64String((1..48 | % { Get-Random -Max 256 }))`
 - 로그인은 액세스 JWT(15분) + 갱신 쿠키(14일) 방식이다(ADR-002). 서버를 재시작해도 로그인이 유지된다.
 - 갱신 쿠키는 Secure다. Chrome · Edge · Firefox는 `127.0.0.1` · `localhost`의 http에서도 받는다. 다른 브라우저나 주소로 개발해 쿠키가 저장되지 않으면 `$env:KOKTELO_REFRESH_COOKIE_SECURE = "false"`(개발에서만).

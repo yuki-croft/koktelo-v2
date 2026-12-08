@@ -45,7 +45,7 @@
 | `KOKTELO_DEMO_PHOTOS` | Config | 시연 데이터를 넣은 직후 한 번만 `true` | 비움 | 사진 없는 시연 레시피에 공식 칵테일 사진을 채운다(1-Pager 024). 채운 뒤 지운다. |
 | `MONGODB_DATABASE` | Config | `koktelo` | `koktelo_preview` | Preview 사진이 운영 DB에 섞이지 않게 나눈다. |
 
-- **넣지 않는 변수:** `KOKTELO_PASSWORD_RESET_LOG_LINK`(로컬 개발 전용. 운영 주소에서 `true`면 서버가 시작하지 않는다), `KOKTELO_REFRESH_COOKIE_SECURE`(기본 true 유지), `KOKTELO_CORS_ALLOWED_ORIGINS`.
+- **넣지 않는 변수:** `KOKTELO_PASSWORD_RESET_LOG_LINK`(로컬 개발 전용. 운영 주소나 SMTP 설정이 있으면 무시되고 `event=password_reset.log_link_ignored` 경고가 남는다), `KOKTELO_REFRESH_COOKIE_SECURE`(기본 true 유지), `KOKTELO_CORS_ALLOWED_ORIGINS`.
 - **Origin 자동 허용:** Vercel 시스템 환경변수 `VERCEL_URL` · `VERCEL_BRANCH_URL` · `VERCEL_PROJECT_PRODUCTION_URL`을 `https://` 출처로 자동 허용한다. Settings → Environment Variables의 "Automatically expose System Environment Variables"가 켜져 있어야 한다(새 프로젝트는 기본으로 켜짐).
 
 - **Atlas 네트워크 접근:** Vercel은 고정 IP가 없으므로 Atlas → Network Access에 `0.0.0.0/0`을 넣어야 연결된다. 대신 DB 사용자는 이 DB에만 `readWrite` 권한을 주고 긴 무작위 비밀번호를 쓴다.
