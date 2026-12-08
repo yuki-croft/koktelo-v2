@@ -1,7 +1,7 @@
 # 1-Pager 029: 계정 복구 완성 (메일 발송 · 링크 1회 사용 · 즉시 로그아웃 · 토큰 정리)
 
 - 작성일: 2026-12-07
-- 상태: 설계 확정(구현 전)
+- 상태: 완료(수동 점검 대기)
 - 근거: 재점검 16 · 17 · 18 · 24, 기획 리뷰 2 · 3 · 6, 결정 1 · 2. [인계서](../../재점검-구현-인계서.md)
 - 브랜치: `fix/029-account-recovery` · 마이그레이션 `V21__auth_version.sql` · 선행 027(일일 정리)
 
@@ -357,4 +357,8 @@ class PasswordResetMailListener {
 
 ## 6. 검증 결과
 
-(구현 후 작성. 수동 점검: 날짜, 사용한 SMTP/테스트 메일함, 메일 도착 시간, 재설정 후 로그인 성공, 다른 브라우저의 기존 세션이 다음 요청에서 로그아웃되는지)
+- 2026-12-08 · [구현 커밋 CI](https://github.com/yuki-croft/koktelo-v2/actions/runs/48003496153)에서 `backend`·`frontend` 통과. [DB 통합 테스트 게이트](https://github.com/yuki-croft/koktelo-v2/actions/runs/48003496153/job/147264009480#step:7:1) 통과, 10개 클래스에서 테스트 35개 실행, 건너뜀 0.
+- 링크 동시 사용, 재발급과 사용 경합 20회, 토큰 소비 롤백, 이전 세션 무효화, 만료 토큰 정리를 PostgreSQL에서 확인했다.
+- 운영 주소에서 링크 로그를 켜면 시작이 실패하고, 로컬 주소에서 SMTP가 없을 때 개발 메일러를 선택하는 것을 확인했다. SMTP 실패를 두 번 기록할 때 링크·토큰·이메일은 로그에 남지 않았다.
+- [PR 최신 검사](https://github.com/yuki-croft/koktelo-v2/pull/6/checks)에서 검증 결과 기록 커밋의 CI를 확인할 수 있다.
+- 수동 점검 대기. 배포 전 SMTP 환경변수와 Production의 `KOKTELO_PASSWORD_RESET_LOG_LINK` 비활성화를 확인한다. 배포 후 날짜, SMTP 또는 테스트 메일함 종류, 메일 도착 시간, 재설정 후 로그인 결과와 다른 브라우저 세션의 무효화 결과를 기록한다.
