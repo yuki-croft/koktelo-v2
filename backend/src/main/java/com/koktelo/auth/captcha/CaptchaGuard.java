@@ -11,17 +11,21 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.HexFormat;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Component;
 
 /**
  * 가입 · 로그인 캡챠 규칙(1-Pager 025). 가입은 항상, 로그인은 같은 IP의 실패가 창 안에서 기준 이상일 때만 요구한다.
- * 실패 수는 요청 한도 테이블(V15)에 IP 해시 키로 센다. 저장소 오류면 캡챠를 요구하지 않는다(로그인 자체는 막지 않음).
+ * 실패 수 저장소 오류는 경고를 남기고 로그인을 진행한다. Turnstile 검증 서비스 오류는 503으로 요청을 거절한다.
  */
 @Component
 @EnableConfigurationProperties(CaptchaProperties.class)
 public class CaptchaGuard {
+
+    private static final Logger log = LoggerFactory.getLogger(CaptchaGuard.class);
 
     private final CaptchaProperties properties;
     private final TurnstileVerifier verifier;
@@ -56,8 +60,8 @@ public class CaptchaGuard {
         }
         try {
             failures.hit(key(request), windowStart());
-        } catch (DataAccessException ignored) {
-            // 실패 기록을 못 해도 로그인 응답(401)은 그대로 보낸다
+        } catch (DataAccessException exception) {
+            log.warn("event=captcha.counter_unavailable op=write type={}", exception.getClass().getSimpleName());
         }
     }
 
@@ -68,8 +72,10 @@ public class CaptchaGuard {
         if (token == null || token.isBlank()) {
             throw new ApiException(ErrorCode.CAPTCHA_REQUIRED);
         }
-        if (!verifier.verify(token, address.of(request))) {
-            throw new ApiException(ErrorCode.CAPTCHA_INVALID);
+        switch (verifier.verify(token, address.of(request))) {
+            case PASSED -> { }
+            case REJECTED -> throw new ApiException(ErrorCode.CAPTCHA_INVALID);
+            case UNAVAILABLE -> throw new ApiException(ErrorCode.CAPTCHA_UNAVAILABLE);
         }
     }
 
@@ -77,6 +83,7 @@ public class CaptchaGuard {
         try {
             return failures.count(key(request), windowStart());
         } catch (DataAccessException exception) {
+            log.warn("event=captcha.counter_unavailable op=read type={}", exception.getClass().getSimpleName());
             return 0;
         }
     }

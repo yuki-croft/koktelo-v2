@@ -118,7 +118,7 @@ function AuthForm({ mode }: { mode: AuthMode }) {
       form.querySelector<HTMLElement>(`[name="${problem.field}"]`)?.focus()
       return
     }
-    if (captcha.visible && !captcha.token) {
+    if (captcha.phase === 'loading' || captcha.phase === 'error' || (captcha.visible && !captcha.token)) {
       mutation.reset()
       setNotice('')
       captcha.setMissing(true)
@@ -152,9 +152,20 @@ function AuthForm({ mode }: { mode: AuthMode }) {
             }}
           />
         )}
-        {captcha.visible && captcha.siteKey && (
+        {captcha.phase === 'loading' && <p className="muted">보안 확인을 준비하는 중이에요…</p>}
+        {captcha.phase === 'error' && (
+          <div className="form-error" role="alert">
+            <p>보안 확인 설정을 불러오지 못했어요.</p>
+            <button type="button" className="button button-glass button-small" onClick={captcha.reloadConfig}>
+              다시 불러오기
+            </button>
+          </div>
+        )}
+        {(captcha.phase === 'ready' || (captcha.phase !== 'hidden' && captcha.missing)) && (
           <div className="field">
-            <Turnstile siteKey={captcha.siteKey} resetKey={captcha.resetKey} onToken={captcha.setToken} />
+            {captcha.phase === 'ready' && (
+              <Turnstile siteKey={captcha.siteKey} resetKey={captcha.resetKey} onToken={captcha.setToken} />
+            )}
             {captcha.missing && (
               <p className="form-error" role="alert">
                 보안 확인을 완료해 주세요.

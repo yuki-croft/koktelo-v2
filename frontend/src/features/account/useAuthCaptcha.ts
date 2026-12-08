@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ApiError } from '../../shared/api/client'
 import { useResource } from '../../shared/api/queries'
-import { type CaptchaConfig, captchaVisible, isCaptchaError } from '../../shared/captcha/captchaRule'
+import { type CaptchaConfig, captchaPhase, isCaptchaError } from '../../shared/captcha/captchaRule'
 
 /**
  * 가입 · 로그인 화면의 캡챠 상태(1-Pager 025). 가입은 켜져 있으면 항상, 로그인은 서버가 CAPTCHA_REQUIRED를
@@ -15,9 +15,12 @@ export function useAuthCaptcha(mode: string, error: unknown) {
   const requested = error instanceof ApiError && isCaptchaError(error.problem.code)
   const [askedBefore, setAskedBefore] = useState(false)
   if (requested && !askedBefore) setAskedBefore(true)
+  const phase = captchaPhase(mode, config, requested || askedBefore)
 
   return {
-    visible: captchaVisible(mode, config.data, requested || askedBefore),
+    phase,
+    visible: phase === 'ready',
+    reloadConfig: () => void config.refetch(),
     siteKey: config.data?.siteKey ?? '',
     token,
     resetKey,
