@@ -11,6 +11,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.koktelo.auth.service.AuthService;
+import com.koktelo.community.dto.PostInput;
+import com.koktelo.community.dto.PostInput.RecipeInput;
+import com.koktelo.community.dto.PostInput.RecipeLineInput;
+import com.koktelo.community.service.PostCommandService;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +39,12 @@ class CatalogDatabaseIT {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private AuthService auth;
+
+    @Autowired
+    private PostCommandService posts;
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
@@ -61,6 +75,22 @@ class CatalogDatabaseIT {
                 .andExpect(jsonPath("$.items[*].slug", hasItem("mojito")));
         // 재료 이름(화이트 럼)으로도 찾는다.
         mockMvc.perform(get("/api/v1/cocktails").param("q", "화이트 럼"))
+                .andExpect(jsonPath("$.items[*].slug", hasItem("mojito")));
+    }
+
+    @Test
+    void searchFindsByIngredientName() throws Exception {
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        Long author = auth.signup("search-" + suffix + "@example.test", "srch_" + suffix, "secret123").getId();
+        Long post = posts.create(author, new PostInput("recipes", "여름 음료", "재료로 찾는 레시피", null,
+                new RecipeInput("여름 한 잔", "cocktail", BigDecimal.TEN,
+                        List.of(new RecipeLineInput("light-rum", new BigDecimal("45"), "ml")), List.of("섞어요."))));
+
+        mockMvc.perform(get("/api/v1/cocktails").param("source", "community").param("q", "화이트 럼").param("size", "100"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[*].slug", hasItem("recipe-" + post)));
+        mockMvc.perform(get("/api/v1/cocktails").param("q", "화이트 럼").param("size", "100"))
+                .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[*].slug", hasItem("mojito")));
     }
 

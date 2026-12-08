@@ -18,6 +18,7 @@ export interface ProblemDetail {
   title?: string
   detail?: string
   code?: string
+  retryAfterSeconds?: number
   state?: string
   errors?: { field: string; message: string }[]
   /** ACCOUNT_SUSPENDED: 남은 날(올림)과 정지 종료 시각 (1-Pager 017) */

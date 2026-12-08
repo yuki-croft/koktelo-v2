@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.util.Optional;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.http.ProblemDetail;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -45,7 +46,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
         response.setStatus(code.status().value());
         response.setHeader(HttpHeaders.RETRY_AFTER, String.valueOf(retryAfter.get()));
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
-        objectMapper.writeValue(response.getOutputStream(), ProblemDetails.of(code));
+        ProblemDetail problem = ProblemDetails.of(code);
+        problem.setProperty("retryAfterSeconds", retryAfter.get());
+        objectMapper.writeValue(response.getOutputStream(), problem);
     }
 
     private String identity(HttpServletRequest request) {

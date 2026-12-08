@@ -5,6 +5,8 @@ import com.koktelo.catalog.domain.CocktailIngredient;
 import com.koktelo.catalog.domain.CocktailSource;
 import com.koktelo.catalog.domain.Ingredient;
 import com.koktelo.community.domain.Post;
+import com.koktelo.community.domain.PostRecipe;
+import com.koktelo.community.domain.RecipeLine;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Expression;
@@ -38,7 +40,8 @@ public final class CocktailSpecifications {
         return (root, query, cb) -> cb.or(
                 like(cb, root.get("nameKo"), pattern),
                 like(cb, root.get("nameEn"), pattern),
-                cb.exists(ingredientNameMatches(root, query, cb, pattern)));
+                cb.exists(ingredientNameMatches(root, query, cb, pattern)),
+                cb.exists(recipeIngredientNameMatches(root, query, cb, pattern)));
     }
 
     /** 유저 레시피는 원본 글이 공개 상태일 때만 보인다(숨김 · 삭제 글 제외, 1-Pager 005 §2-A). */
@@ -75,6 +78,18 @@ public final class CocktailSpecifications {
         Join<CocktailIngredient, Ingredient> ingredient = line.join("ingredient");
         return subquery.select(ingredient.<Long>get("id")).where(
                 cb.equal(line.get("cocktail"), cocktail),
+                cb.or(like(cb, ingredient.get("nameKo"), pattern), like(cb, ingredient.get("nameEn"), pattern)));
+    }
+
+    /** 유저 레시피는 원본 게시글의 레시피 줄을 검색한다. */
+    private static Subquery<Long> recipeIngredientNameMatches(
+            Root<Cocktail> cocktail, CriteriaQuery<?> query, CriteriaBuilder cb, String pattern) {
+        Subquery<Long> subquery = query.subquery(Long.class);
+        Root<PostRecipe> recipe = subquery.from(PostRecipe.class);
+        Join<PostRecipe, RecipeLine> line = recipe.join("lines");
+        Join<RecipeLine, Ingredient> ingredient = line.join("ingredient");
+        return subquery.select(recipe.<Long>get("postId")).where(
+                cb.equal(recipe.get("postId"), cocktail.get("recipePostId")),
                 cb.or(like(cb, ingredient.get("nameKo"), pattern), like(cb, ingredient.get("nameEn"), pattern)));
     }
 
