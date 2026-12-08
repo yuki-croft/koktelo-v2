@@ -1,7 +1,7 @@
 # 1-Pager 030: CAPTCHA 실패 구분 · 화면 복구
 
 - 작성일: 2026-12-07
-- 상태: 설계 확정(구현 전)
+- 상태: 완료(수동 점검 대기)
 - 근거: 재점검 03 · 04 · 05 · 06. [인계서](../../재점검-구현-인계서.md)
 - 브랜치: `fix/030-captcha-resilience` · 마이그레이션 없음 · 선행 026(`CaptchaProperties` 키 쌍 검사)
 
@@ -172,4 +172,8 @@ export function captchaPhase(mode: string, config: ConfigState, requested: boole
 
 ## 8. 검증 결과
 
-(구현 후 작성)
+- 2026-12-08 · [구현 커밋 CI](https://github.com/yuki-croft/koktelo-v2/actions/runs/48004591791)에서 `backend`·`frontend` 통과. [DB 통합 테스트 게이트](https://github.com/yuki-croft/koktelo-v2/actions/runs/48004591791/job/147267649799#step:7:1) 통과, 10개 클래스에서 테스트 35개 실행, 건너뜀 0.
+- 로컬 HTTP 서버 응답으로 토큰 거절과 검증 장애를 구분했다. 가입·로그인은 검증 장애를 503으로 응답하며, 실패 횟수 저장소 읽기·쓰기 오류는 경고를 남기고 로그인 흐름을 유지한다.
+- 프런트엔드 단위 테스트에서 가입·로그인별 설정 표시 상태와 `CAPTCHA_UNAVAILABLE` 분류를 확인했다.
+- [PR 최신 검사](https://github.com/yuki-croft/koktelo-v2/pull/7/checks)에서 검증 결과 기록 커밋의 CI를 확인할 수 있다.
+- 수동 점검 대기. 개발 환경 브라우저에서 Turnstile 스크립트를 차단했다가 해제한 뒤 입력값이 유지되고 가입이 완료되는지 확인한다. 날짜, 브라우저, 결과를 이 절에 기록한다.
