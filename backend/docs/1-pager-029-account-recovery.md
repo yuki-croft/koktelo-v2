@@ -221,10 +221,10 @@ koktelo:
 
 `PasswordResetProperties`에 `String mailFrom`, `boolean requireMail`을 추가한다.
 
-**메일러 선택** — 새 파일 `auth/service/PasswordResetMailConfig.java`. `LogPasswordResetMailer`는 `@Component`**만** 지운다.
+**메일러 선택** — `auth/service/PasswordResetMailConfig.java`에서 메일러를 등록한다. `LogPasswordResetMailer`는 설정에서 계산한 `boolean logLink`를 생성자로 받는다.
 
-- **`LogPasswordResetMailer.send()` 본문은 그대로 둔다.** `log-link=true`일 때 링크를 WARN으로 남기는 부분은 SMTP 없이 로컬에서 재설정을 확인하는 기존 개발 기능이다(`backend/README.md`, `backend/.env.example`). 기획서(재점검-수정-기획 §029)도 이 기능을 남기고 운영에서만 막기로 했다.
-- 대신 아래 설정에서 **로컬 주소가 아니면 `log-link`를 켤 수 없게** 막는다. 이 검사는 `require-mail` 값과 관계없이 항상 한다. 그래서 SMTP 환경변수를 넣기 전에 029를 배포해도 운영에서 링크가 로그에 남을 수 없다.
+- SMTP 발신기 없이 로컬에서 재설정을 확인할 때만 `log-link=true`가 링크를 WARN으로 남긴다. 로컬 호스트는 `localhost`·`127.0.0.1`·`[::1]`이다.
+- SMTP 발신기가 있거나 링크 주소가 로컬이 아니면 `log-link=true`를 무시하고 이유를 경고로 남긴다. `require-mail=true`에서 발신기나 발신 주소가 빠지면 시작에 실패한다.
 
 ```java
 @Configuration
@@ -234,24 +234,22 @@ class PasswordResetMailConfig {
 
     @Bean
     PasswordResetMailer passwordResetMailer(ObjectProvider<JavaMailSender> senders, PasswordResetProperties properties) {
-        if (properties.logLink() && !isLocal(properties.linkBaseUrl())) {
-            throw new IllegalStateException(
-                    "KOKTELO_PASSWORD_RESET_LOG_LINK는 재설정 링크 주소가 localhost·127.0.0.1일 때만 켤 수 있어요.");
-        }
         JavaMailSender sender = senders.getIfAvailable();
-        if (properties.requireMail()) {                       // 운영(Vercel)에서 KOKTELO_REQUIRE_MAIL=true
-            if (sender == null || properties.mailFrom().isBlank()) {
-                throw new IllegalStateException("KOKTELO_REQUIRE_MAIL=true면 SPRING_MAIL_HOST와 KOKTELO_MAIL_FROM이 필요해요.");
-            }
+        if (properties.requireMail() && (sender == null || properties.mailFrom().isBlank())) {
+            throw new IllegalStateException("KOKTELO_REQUIRE_MAIL=true면 SPRING_MAIL_HOST와 KOKTELO_MAIL_FROM이 필요해요.");
+        }
+        if (sender != null) {
             if (properties.logLink()) {
-                throw new IllegalStateException("운영에서는 KOKTELO_PASSWORD_RESET_LOG_LINK를 켤 수 없어요.");
+                log.warn("event=password_reset.log_link_ignored reason=smtp_enabled");
             }
+            return new SmtpPasswordResetMailer(sender, properties);
         }
-        if (sender == null) {
-            log.warn("event=password_reset.mailer_selected type=log note=재설정_메일이_발송되지_않음");
-            return new LogPasswordResetMailer(properties);
+        boolean logLink = properties.logLink() && isLocal(properties.linkBaseUrl());
+        if (properties.logLink() && !logLink) {
+            log.warn("event=password_reset.log_link_ignored reason=non_local_base_url");
         }
-        return new SmtpPasswordResetMailer(sender, properties);
+        log.warn("event=password_reset.mailer_selected type=log note=재설정_메일이_발송되지_않음");
+        return new LogPasswordResetMailer(logLink);
     }
 
     /** 링크 주소의 호스트가 localhost · 127.0.0.1 · [::1]이면 true. 주소를 해석할 수 없으면 false. */
@@ -266,7 +264,7 @@ class PasswordResetMailConfig {
 }
 ```
 
-- `link-base-url`의 기본값은 `http://127.0.0.1:3200`이다(`application.yml`). 운영은 `KOKTELO_WEB_BASE_URL`에 운영 주소가 들어가므로, 거기서 `log-link`를 켜면 서버가 시작하지 않는다.
+- `link-base-url`의 기본값은 `http://127.0.0.1:3200`이다(`application.yml`). 운영 주소는 `KOKTELO_WEB_BASE_URL`로 설정한다.
 
 **SMTP 메일러** — 새 파일 `auth/service/SmtpPasswordResetMailer.java`: `SimpleMailMessage`로 보낸다.
 
@@ -325,17 +323,17 @@ class PasswordResetMailListener {
 | `auth/service/RefreshTokenService.java`, `AuthTokenService.java` | 버전 검사, `issue(User)` |
 | `auth/token/AccessTokenIssuer.java`, `auth/security/UserJwtAuthenticationConverter.java` | `ver` |
 | `auth/service/PasswordResetMailConfig.java`, `SmtpPasswordResetMailer.java`, `PasswordResetMailListener.java`, `PasswordResetMailRequested.java` | 새 파일 |
-| `auth/service/LogPasswordResetMailer.java`, `PasswordResetProperties.java` | `@Component`만 제거(`send()` 본문은 유지), 속성 2개(`mailFrom`, `requireMail`) |
+| `auth/service/LogPasswordResetMailer.java`, `PasswordResetProperties.java` | `@Component` 제거 및 메일러의 `boolean logLink` 인자, 설정 속성 2개(`mailFrom`, `requireMail`) |
 | `common/config/AsyncConfig.java` | `mailExecutor` |
 | `common/jobs/DailyHousekeeping.java` | 토큰 정리 |
 | `backend/build.gradle.kts`, `application.yml` | 메일 의존성·설정 |
 | `frontend/src/features/account/AuthPage.tsx` | 안내 문구 |
 | `frontend/API-CONTRACT.md` | 재설정 후 즉시 로그아웃(모든 기기), 메일 안내·재요청 규칙, `ver` 클레임 |
-| `backend/docs/deploy-vercel.md` | 메일 환경변수 목록 |
+| `backend/docs/deploy-vercel.md`, `backend/README.md` | 메일 환경변수와 로컬 링크 로그 동작 |
 
 ## 4. 하지 말 것
 
-- 링크 원문이나 토큰을 DB·로그에 저장하지 않는다. **예외는 기존 개발 기능 하나뿐이다.** `LogPasswordResetMailer`가 `log-link=true`일 때 남기는 링크 로그이고, 2-7의 검사로 로컬 주소에서만 켜진다. 새로 만드는 코드(SMTP 메일러, 리스너, `PasswordResetMailRequested.toString`, 실패 로그)에는 링크·토큰·이메일을 남기지 않는다.
+- 링크 원문이나 토큰을 DB·로그에 저장하지 않는다. 예외는 SMTP 발신기 없이 로컬 주소에서 `log-link=true`로 개발할 때의 링크 로그다. SMTP 메일러·리스너·이벤트 문자열·실패 로그와 `log_link_ignored` 경고에는 링크·토큰·이메일을 남기지 않는다.
 - 요청 스레드에서 메일을 보내지 않는다.
 - `markUsedIfUsable`에 `clearAutomatically = true`를 붙이지 않는다.
 - 토큰 행을 사용자 행보다 먼저 잠그지 않는다.
@@ -351,7 +349,7 @@ class PasswordResetMailListener {
 | 같은 초 안에서 재설정 전 토큰은 거절, 재설정 후 토큰은 허용 | 단위(고정 시계) | `UserJwtAuthenticationConverterTest`: 같은 `Clock`으로 버전 0 토큰 발급 → 사용자 버전 1로 변경 → 버전 1 토큰 발급 → 앞 토큰 401, 뒤 토큰 통과. `ver` 없는 토큰 + 사용자 버전 0 → 통과 |
 | 갱신과 재설정이 겹쳐도 이전 세션이 살아나지 않음 | DB 통합 | `PasswordResetDatabaseIT.staleRefreshCannotRevive`: 로그인 → 재설정 → 버전 0인 갱신 토큰 행을 직접 넣어 겹친 경우를 재현 → `rotate`가 `SESSION_EXPIRED`, 그 family 폐기 |
 | 발송 실패에도 응답이 같음, 재시도 1번 | 단위 · 웹 | `PasswordResetMailListenerTest`: 메일러가 계속 예외 → 2번 시도, 예외가 밖으로 나가지 않음. 기존 forgot 웹 테스트(가입·미가입 같은 응답) 유지 |
-| 메일러 선택과 시작 검사 | 설정 | `PasswordResetMailConfigTest`(`ApplicationContextRunner`): 발신기 없음 → Log, 있음 → Smtp, `require-mail=true` + 발신기 없음 → 시작 실패, `require-mail=true` + `log-link=true` → 시작 실패, `log-link=true` + `link-base-url=https://koktelo.example` → 시작 실패(`require-mail=false`여도), `log-link=true` + `http://127.0.0.1:3200` + 발신기 없음 → Log로 시작 |
+| 메일러 선택과 링크 로그 정책 | 설정 | `PasswordResetMailConfigTest`: 발신기 없음 → Log, 있음 → Smtp, `require-mail=true` + 발신기 없음 → 시작 실패, SMTP + `log-link=true` → SMTP로 시작 및 `smtp_enabled` 경고, 운영 주소 + `log-link=true` + 발신기 없음 → Log로 시작 및 `non_local_base_url` 경고(토큰 미출력), 로컬 주소 + `log-link=true` + 발신기 없음 → Log로 시작 및 링크 출력 |
 | 만료 토큰 정리 | DB 통합 | `PasswordResetDatabaseIT.housekeepingRemovesExpiredTokens` |
 | 테스트 메일함에서 링크를 받아 비밀번호 변경 후 로그인, 다른 기기의 로그인 즉시 끊김 | **수동** | 아래 결과에 날짜·메일함 종류·결과 기록 |
 
@@ -359,6 +357,5 @@ class PasswordResetMailListener {
 
 - 2026-12-08 · [구현 커밋 CI](https://github.com/yuki-croft/koktelo-v2/actions/runs/48003496153)에서 `backend`·`frontend` 통과. [DB 통합 테스트 게이트](https://github.com/yuki-croft/koktelo-v2/actions/runs/48003496153/job/147264009480#step:7:1) 통과, 10개 클래스에서 테스트 35개 실행, 건너뜀 0.
 - 링크 동시 사용, 재발급과 사용 경합 20회, 토큰 소비 롤백, 이전 세션 무효화, 만료 토큰 정리를 PostgreSQL에서 확인했다.
-- 운영 주소에서 링크 로그를 켜면 시작이 실패하고, 로컬 주소에서 SMTP가 없을 때 개발 메일러를 선택하는 것을 확인했다. SMTP 실패를 두 번 기록할 때 링크·토큰·이메일은 로그에 남지 않았다.
-- [PR 최신 검사](https://github.com/yuki-croft/koktelo-v2/pull/6/checks)에서 검증 결과 기록 커밋의 CI를 확인할 수 있다.
-- 수동 점검 대기. 배포 전 SMTP 환경변수와 Production의 `KOKTELO_PASSWORD_RESET_LOG_LINK` 비활성화를 확인한다. 배포 후 날짜, SMTP 또는 테스트 메일함 종류, 메일 도착 시간, 재설정 후 로그인 결과와 다른 브라우저 세션의 무효화 결과를 기록한다.
+- 2026-12-08 · 로컬 `PasswordResetMailConfigTest` 통과. SMTP가 있거나 링크 주소가 운영일 때 서버가 시작하고 무시 사유를 경고하며, SMTP 없이 로컬에서만 링크를 남긴다. [변경 커밋 CI](https://github.com/yuki-croft/koktelo-v2/pull/6/checks)
+- 수동 점검 대기. 배포 전 SMTP 환경변수를 확인한다. 배포 후 날짜, SMTP 또는 테스트 메일함 종류, 메일 도착 시간, 재설정 후 로그인 결과와 다른 브라우저 세션의 무효화 결과를 기록한다.

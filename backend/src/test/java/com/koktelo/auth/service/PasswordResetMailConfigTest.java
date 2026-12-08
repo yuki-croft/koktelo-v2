@@ -47,29 +47,40 @@ class PasswordResetMailConfigTest {
     }
 
     @Test
-    void requireMailFailsWithLogLinkEvenForLocalAddress() {
+    void requiredSmtpStartsAndIgnoresLogLink(CapturedOutput output) {
         context.withBean(JavaMailSender.class, () -> mock(JavaMailSender.class))
                 .withPropertyValues("koktelo.password-reset.require-mail=true",
                         "koktelo.password-reset.mail-from=reset@example.test",
                         "koktelo.password-reset.log-link=true")
-                .run(ctx -> assertThat(ctx).hasFailed()
-                        .getFailure().hasRootCauseMessage("운영에서는 KOKTELO_PASSWORD_RESET_LOG_LINK를 켤 수 없어요."));
+                .run(ctx -> assertThat(ctx.getBean(PasswordResetMailer.class)).isInstanceOf(SmtpPasswordResetMailer.class));
+        assertThat(output).containsOnlyOnce("event=password_reset.log_link_ignored reason=smtp_enabled");
     }
 
     @Test
-    void productionLinkLoggingFailsWithoutRequireMail() {
+    void productionLinkLoggingIsIgnoredWithoutSmtp(CapturedOutput output) {
+        String link = "https://koktelo.example/password/reset?token=non-local-fixture";
         context.withPropertyValues("koktelo.password-reset.log-link=true",
                         "koktelo.password-reset.link-base-url=https://koktelo.example")
-                .run(ctx -> assertThat(ctx).hasFailed().getFailure()
-                        .hasRootCauseInstanceOf(IllegalStateException.class)
-                        .hasStackTraceContaining("KOKTELO_PASSWORD_RESET_LOG_LINK"));
+                .run(ctx -> {
+                    var mailer = ctx.getBean(PasswordResetMailer.class);
+                    assertThat(mailer).isInstanceOf(LogPasswordResetMailer.class);
+                    mailer.send("recipient@example.test", link);
+                });
+        assertThat(output).containsOnlyOnce("event=password_reset.log_link_ignored reason=non_local_base_url");
+        assertThat(output).doesNotContain("non-local-fixture");
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"http://localhost:3200", "http://127.0.0.1:3200", "http://[::1]:3200"})
-    void localLinkLoggingStartsWithLogMailer(String url) {
+    void localLinkLoggingStartsWithLogMailer(String url, CapturedOutput output) {
+        String link = url + "/password/reset?token=local-fixture";
         context.withPropertyValues("koktelo.password-reset.log-link=true",
                         "koktelo.password-reset.link-base-url=" + url)
-                .run(ctx -> assertThat(ctx.getBean(PasswordResetMailer.class)).isInstanceOf(LogPasswordResetMailer.class));
+                .run(ctx -> {
+                    var mailer = ctx.getBean(PasswordResetMailer.class);
+                    assertThat(mailer).isInstanceOf(LogPasswordResetMailer.class);
+                    mailer.send("recipient@example.test", link);
+                });
+        assertThat(output).contains(link);
     }
 }
