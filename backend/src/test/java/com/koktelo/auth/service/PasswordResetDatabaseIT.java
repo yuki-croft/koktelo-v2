@@ -29,6 +29,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.springframework.test.util.AopTestUtils;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -106,7 +107,8 @@ class PasswordResetDatabaseIT {
     void revocationFailureRollsBackTokenConsumption() {
         User user = user();
         String token = linkFor(user);
-        willThrow(new IllegalStateException("forced revocation failure")).given(refreshTokens).revokeAllFor(user.getId());
+        RefreshTokenService target = AopTestUtils.getUltimateTargetObject(refreshTokens);
+        willThrow(new IllegalStateException("forced revocation failure")).given(target).revokeAllFor(user.getId());
 
         assertThatThrownBy(() -> reset.reset(token, "newpassword1"))
                 .isInstanceOf(IllegalStateException.class).hasMessage("forced revocation failure");
