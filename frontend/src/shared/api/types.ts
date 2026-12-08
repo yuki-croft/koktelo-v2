@@ -32,6 +32,7 @@ export interface Me {
   email: string
   role: Role
   joinedAt: string
+  marketingAgreed: boolean
 }
 
 export interface AuthResponse {

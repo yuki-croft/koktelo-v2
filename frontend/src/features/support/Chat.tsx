@@ -50,12 +50,17 @@ export function ChatRoom() {
         {chat.data?.ticketId ? (
           <ChatLocked ticketId={chat.data.ticketId} />
         ) : (
-          <ChatComposer
-            value={talk.input}
-            busy={Boolean(talk.pending)}
-            onChange={talk.setInput}
-            onSend={(text) => void talk.send(text)}
-          />
+          <>
+            <small className="muted">
+              답변을 만들기 위해 질문과 이 상담의 대화 기록이 외부 AI(EXAONE)에 전달돼요. 개인정보는 적지 말아 주세요.
+            </small>
+            <ChatComposer
+              value={talk.input}
+              busy={Boolean(talk.pending)}
+              onChange={talk.setInput}
+              onSend={(text) => void talk.send(text)}
+            />
+          </>
         )}
         <FormError error={talk.error} />
         {talk.notice && <p className="muted" role="status">{talk.notice}</p>}

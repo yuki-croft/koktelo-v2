@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { Fragment, useState, type FormEvent } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { useQuality } from '../../design/quality/QualityContext'
@@ -34,7 +34,13 @@ export function SettingsPage({ theme, effective, changeTheme }: ThemeProps) {
         <ThemeSettings theme={theme} effective={effective} changeTheme={changeTheme} />
         <QualitySettings />
       </section>
-      {user && <ProfileSettings key={user.id} user={user} />}
+      {user && (
+        <Fragment key={user.id}>
+          <ProfileSettings user={user} />
+          <MarketingSettings user={user} />
+          <AccountClosing />
+        </Fragment>
+      )}
     </div>
   )
 }
@@ -155,5 +161,44 @@ function ProfileSettings({ user }: { user: Me }) {
         </Link>
       </div>
     </form>
+  )
+}
+
+function MarketingSettings({ user }: { user: Me }) {
+  const saved = useMutation({
+    mutationFn: (agreed: boolean) => api.patch<Me>('/me/marketing', { agreed }),
+    onSuccess: updateSessionUser,
+  })
+
+  return (
+    <section className="paper-form">
+      <h2>소식 받기</h2>
+      <label className="check-field">
+        <input
+          type="checkbox"
+          checked={user.marketingAgreed}
+          disabled={saved.isPending}
+          onChange={(event) => saved.mutate(event.target.checked)}
+        />{' '}
+        새 기능 · 이벤트 · 추천 레시피 소식을 이메일로 받기
+      </label>
+      <FormError error={saved.error} />
+    </section>
+  )
+}
+
+function AccountClosing() {
+  return (
+    <section className="paper-form">
+      <h2>회원 탈퇴</h2>
+      <p>
+        탈퇴는 고객 지원 문의로 요청해 주세요. 운영팀이 확인한 뒤 계정과 개인정보를 지우고 결과를 문의에 답해 드려요.
+        법령에 따라 보관해야 하는 정보는 그 기간 동안만 보관해요.
+      </p>
+      <Link className="button button-glass" to="/support/tickets/new"
+        state={{ title: '회원 탈퇴 요청', body: '회원 탈퇴를 요청해요.' }}>
+        탈퇴 요청하기
+      </Link>
+    </section>
   )
 }
