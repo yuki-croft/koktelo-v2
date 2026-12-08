@@ -38,6 +38,7 @@ public enum ErrorCode {
     UNKNOWN_INGREDIENT(HttpStatus.BAD_REQUEST, "알 수 없는 재료가 있어요."),
     CAPTCHA_REQUIRED(HttpStatus.BAD_REQUEST, "보안 확인을 완료해 주세요."),
     CAPTCHA_INVALID(HttpStatus.BAD_REQUEST, "보안 확인에 실패했어요. 다시 시도해 주세요."),
+    CAPTCHA_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "보안 확인 서비스에 잠시 문제가 있어요. 잠시 뒤 다시 시도해 주세요."),
     RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "요청이 너무 많아요. 잠시 뒤 다시 시도해 주세요."),
     MEDIA_INVALID(HttpStatus.BAD_REQUEST, "사용할 수 없는 이미지예요. 다시 올려 주세요."),
     MEDIA_TYPE_UNSUPPORTED(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "JPEG · PNG · WebP 사진만 올릴 수 있어요."),

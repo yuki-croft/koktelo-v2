@@ -1,5 +1,7 @@
 package com.koktelo.auth.captcha;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.net.URI;
@@ -9,8 +11,10 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
@@ -23,41 +27,77 @@ public class TurnstileVerifier {
     static final URI SITEVERIFY = URI.create("https://challenges.cloudflare.com/turnstile/v0/siteverify");
     static final int TOKEN_MAX = 2048;
     private static final Duration TIMEOUT = Duration.ofSeconds(5);
+    private static final Set<String> SERVICE_ERRORS =
+            Set.of("missing-input-secret", "invalid-input-secret", "internal-error");
     private static final Logger log = LoggerFactory.getLogger(TurnstileVerifier.class);
+
+    public enum VerifyResult { PASSED, REJECTED, UNAVAILABLE }
 
     private final CaptchaProperties properties;
     private final ObjectMapper json;
-    private final HttpClient http = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
+    private final URI siteverify;
+    private final Duration timeout;
+    private final HttpClient http;
 
+    @Autowired
     public TurnstileVerifier(CaptchaProperties properties, ObjectMapper json) {
-        this.properties = properties;
-        this.json = json;
+        this(properties, json, SITEVERIFY, TIMEOUT);
     }
 
-    public boolean verify(String token, String remoteIp) {
+    TurnstileVerifier(CaptchaProperties properties, ObjectMapper json, URI siteverify, Duration timeout) {
+        this.properties = properties;
+        this.json = json;
+        this.siteverify = siteverify;
+        this.timeout = timeout;
+        this.http = HttpClient.newBuilder().connectTimeout(timeout).build();
+    }
+
+    public VerifyResult verify(String token, String remoteIp) {
         if (!properties.enabled()) {
-            return true;
+            return VerifyResult.PASSED;
         }
         if (token == null || token.isBlank() || token.length() > TOKEN_MAX) {
-            return false;
+            return VerifyResult.REJECTED;
         }
         String form = "secret=" + encode(properties.secretKey()) + "&response=" + encode(token)
                 + (remoteIp == null ? "" : "&remoteip=" + encode(remoteIp));
-        HttpRequest request = HttpRequest.newBuilder(SITEVERIFY).timeout(TIMEOUT)
+        HttpRequest request = HttpRequest.newBuilder(siteverify).timeout(timeout)
                 .header("Content-Type", "application/x-www-form-urlencoded")
                 .POST(HttpRequest.BodyPublishers.ofString(form)).build();
         try {
             HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
-            boolean success = response.statusCode() == 200 && json.readTree(response.body()).path("success").asBoolean();
-            log.info("event=captcha.verified success={}", success);
-            return success;
+            if (response.statusCode() != 200) {
+                return unavailable("status_" + response.statusCode());
+            }
+            JsonNode body = json.readTree(response.body());
+            if (body.path("success").asBoolean()) {
+                log.info("event=captcha.verified result=passed");
+                return VerifyResult.PASSED;
+            }
+            for (JsonNode code : body.path("error-codes")) {
+                if (SERVICE_ERRORS.contains(code.asText())) {
+                    return unavailable(code.asText());
+                }
+            }
+            log.info("event=captcha.verified result=rejected");
+            return VerifyResult.REJECTED;
+        } catch (JsonProcessingException exception) {
+            return unavailable("bad_json");
         } catch (IOException exception) {
-            log.warn("event=captcha.verify_failed type={}", exception.getClass().getSimpleName());
-            return false;
+            return unavailable(exception.getClass().getSimpleName());
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
-            return false;
+            return unavailable("interrupted");
         }
+    }
+
+    private static VerifyResult unavailable(String reason) {
+        if ("invalid-input-secret".equals(reason)) {
+            log.error("event=captcha.unavailable reason={}", reason);
+        } else {
+            log.warn("event=captcha.unavailable reason={}", reason);
+        }
+        return VerifyResult.UNAVAILABLE;
     }
 
     private static String encode(String value) {

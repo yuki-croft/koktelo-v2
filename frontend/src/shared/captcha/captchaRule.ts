@@ -1,14 +1,19 @@
 /** 캡챠 표시 규칙(1-Pager 025). DOM 없이 계산만 한다(node --test로 검사). */
 
 export type CaptchaConfig = { provider: string; enabled: boolean; siteKey: string }
+export type CaptchaPhase = 'hidden' | 'loading' | 'error' | 'ready'
+export type ConfigState = { isPending: boolean; isError: boolean; data?: CaptchaConfig }
 
-const CAPTCHA_CODES = new Set(['CAPTCHA_REQUIRED', 'CAPTCHA_INVALID'])
+const CAPTCHA_CODES = new Set(['CAPTCHA_REQUIRED', 'CAPTCHA_INVALID', 'CAPTCHA_UNAVAILABLE'])
 
-/** 가입은 켜져 있으면 항상, 로그인은 서버가 캡챠를 요구한 뒤부터 보여 준다. 그 밖의 화면은 쓰지 않는다. */
-export function captchaVisible(mode: string, config: CaptchaConfig | undefined, requested: boolean): boolean {
-  if (!config?.enabled || !config.siteKey) return false
-  if (mode === 'signup') return true
-  return mode === 'login' && requested
+/** 가입과 캡챠가 필요한 로그인에서 설정 상태에 맞는 화면을 고른다. */
+export function captchaPhase(mode: string, config: ConfigState, requested: boolean): CaptchaPhase {
+  const needed = mode === 'signup' || (mode === 'login' && requested)
+  if (!needed) return 'hidden'
+  if (config.isError) return 'error'
+  if (config.isPending || !config.data) return 'loading'
+  if (!config.data.enabled || !config.data.siteKey) return 'hidden'
+  return 'ready'
 }
 
 /** 서버 오류 코드가 캡챠 요구인가 */
