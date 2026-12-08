@@ -1,7 +1,7 @@
 # 1-Pager 033: 마케팅 수신 철회 · 탈퇴 안내 · 상담 AI 고지
 
 - 작성일: 2026-12-07
-- 상태: 설계 확정(구현 전)
+- 상태: 완료
 - 근거: 재점검 23, 결정 8. [인계서](../../재점검-구현-인계서.md)
 - 브랜치: `fix/033-privacy-settings` · 마이그레이션 없음 · 선행 031(`/support/tickets/new` 화면)
 
@@ -127,4 +127,8 @@ function AccountClosing() {
 
 ## 8. 검증 결과
 
-(구현 후 작성)
+- 2026-12-08 · [구현 커밋 CI](https://github.com/yuki-croft/koktelo-v2/actions/runs/48022974703)에서 `backend`·`frontend` 통과. [DB 통합 테스트 게이트](https://github.com/yuki-croft/koktelo-v2/actions/runs/48022974703/job/147328444703#step:7:1) 통과, 10개 클래스에서 테스트 39개 실행, 건너뜀 0.
+- 단위·웹 테스트에서 수신 철회, 재동의, 같은 값으로 재요청할 때 동의 시각 유지, 로그인·가입·내 정보의 `marketingAgreed` 응답을 확인했다.
+- 2026-12-08 · ChatGPT 내장 브라우저에서 로컬 테스트 계정 응답으로 화면을 확인했다. 수신 철회·재동의 후 체크 상태가 바뀌었고, 탈퇴 문의 제목·본문이 자동 입력됐고, 상담 입력창 위에 외부 AI 전달 고지가 표시됐다.
+- 사용자 확인에 따라 약관 시행일 `2026-12-04`를 유지했다.
+- [PR 최신 검사](https://github.com/yuki-croft/koktelo-v2/pull/10/checks)
