@@ -5,9 +5,11 @@ import com.koktelo.helpdesk.dto.ChatDtos.ChatSummary;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.sql.Types;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -69,11 +71,28 @@ public class ChatStore {
     }
 
     public Long addMessage(Long chatId, String role, String content, Instant at) {
-        return jdbc.queryForObject("INSERT INTO koktelo.support_chat_messages (chat_id, role, content, created_at) "
-                        + "VALUES (:id, :role, :content, :at) RETURNING id",
+        return addMessage(chatId, role, content, at, null);
+    }
+
+    public Long addMessage(Long chatId, String role, String content, Instant at, UUID requestId) {
+        return jdbc.queryForObject("""
+                INSERT INTO koktelo.support_chat_messages (chat_id, role, content, created_at, request_id)
+                VALUES (:id, :role, :content, :at, :requestId) RETURNING id
+                """,
                 new MapSqlParameterSource("id", chatId).addValue("role", role).addValue("content", content)
-                        .addValue("at", Timestamp.from(at)),
+                        .addValue("at", Timestamp.from(at)).addValue("requestId", requestId, Types.OTHER),
                 Long.class);
+    }
+
+    public Optional<SavedTurnRow> findTurn(Long chatId, UUID requestId) {
+        return jdbc.query("""
+                SELECT q.id AS question_id,
+                    (SELECT a.id FROM koktelo.support_chat_messages a
+                     WHERE a.chat_id = q.chat_id AND a.role = 'assistant' AND a.id > q.id ORDER BY a.id LIMIT 1) AS answer_id
+                FROM koktelo.support_chat_messages q WHERE q.chat_id = :chatId AND q.request_id = :requestId
+                """, new MapSqlParameterSource("chatId", chatId).addValue("requestId", requestId, Types.OTHER),
+                (rs, rowNum) -> new SavedTurnRow(rs.getLong("question_id"), rs.getLong("answer_id")))
+                .stream().findFirst();
     }
 
     /** 질문 · 답 2개를 더한다. 첫 질문이면 제목도 바꾼다. */
@@ -116,5 +135,8 @@ public class ChatStore {
         public boolean escalated() {
             return ticketId != null;
         }
+    }
+
+    public record SavedTurnRow(long questionId, long answerId) {
     }
 }

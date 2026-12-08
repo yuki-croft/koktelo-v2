@@ -7,6 +7,7 @@ import type { Chat, ChatMessage } from '../../shared/api/types'
 import { errorText } from '../../shared/text'
 import { FormError, State } from '../../shared/ui'
 import { Bubble, ChatComposer, ChatLocked } from './ChatParts'
+import { answerSaved, requestIdFor, streamOutcome, type Outcome } from './chatOutcome'
 
 const suggestions = [
   '비밀번호를 잊어버렸어요',
@@ -49,26 +50,37 @@ export function ChatRoom() {
         {chat.data?.ticketId ? (
           <ChatLocked ticketId={chat.data.ticketId} />
         ) : (
-          <ChatComposer
-            value={talk.input}
-            busy={Boolean(talk.pending)}
-            onChange={talk.setInput}
-            onSend={(text) => void talk.send(text)}
-          />
+          <>
+            <small className="muted">
+              답변을 만들기 위해 질문과 이 상담의 대화 기록이 외부 AI(EXAONE)에 전달돼요. 개인정보는 적지 말아 주세요.
+            </small>
+            <ChatComposer
+              value={talk.input}
+              busy={Boolean(talk.pending)}
+              onChange={talk.setInput}
+              onSend={(text) => void talk.send(text)}
+            />
+          </>
         )}
         <FormError error={talk.error} />
+        {talk.notice && <p className="muted" role="status">{talk.notice}</p>}
+        <Link className="button button-glass" to="/support/tickets/new" state={{ question: talk.question }}>
+          운영팀에 직접 문의
+        </Link>
       </section>
     </div>
   )
 }
 
-/** 질문 보내기 · 스트림 읽기 · 운영팀 넘기기. 실패하면 질문을 입력창에 되돌린다(서버도 저장하지 않음). */
+/** 질문 보내기 · 완료 확인 · 운영팀 넘기기. 저장 여부가 불확실하면 기록에서 확인한다. */
 function useChatStream(chatId: string | undefined, setChatId: (id: string) => void, locked: boolean) {
   const { id } = useParams()
   const navigate = useNavigate()
   const [input, setInput] = useState('')
   const [pending, setPending] = useState<Pending | null>(null)
   const [error, setError] = useState<unknown>(null)
+  const [notice, setNotice] = useState('')
+  const [lastFailed, setLastFailed] = useState<{ question: string; requestId: string } | null>(null)
   const abortRef = useRef<AbortController | null>(null)
 
   useEffect(() => () => abortRef.current?.abort(), [])
@@ -76,16 +88,37 @@ function useChatStream(chatId: string | undefined, setChatId: (id: string) => vo
   async function send(text: string) {
     const question = text.trim()
     if (!question || pending || locked) return
+    const requestId = requestIdFor(question, lastFailed, () => crypto.randomUUID())
     setError(null)
+    setNotice('')
     setInput('')
     setPending({ question, answer: '', phase: 'waiting' })
     const controller = new AbortController()
     abortRef.current = controller
-    const result = await streamAnswer(chatId, question, setChatId, setPending, controller.signal)
+    const result = await streamAnswer(chatId, question, requestId, setChatId, setPending, controller.signal)
     if (controller.signal.aborted) return
-    if (result.failure) {
+    let saved = result.outcome === 'done'
+    if (result.outcome === 'unknown' && result.chatId) {
+      try {
+        const refreshed = await api.get<Chat>(`/support/chats/${segment(result.chatId)}`, controller.signal)
+        saved = answerSaved(refreshed.messages, question)
+      } catch {
+        saved = false
+      }
+    }
+    if (controller.signal.aborted) return
+    if (saved) {
+      setLastFailed(null)
+    } else {
+      setLastFailed({ question, requestId })
       setInput(question)
-      setError(result.failure)
+      if (result.outcome === 'unknown') {
+        setNotice('답을 만드는 중이에요. 잠시 뒤 새로 고치거나 같은 질문을 다시 보내 주세요(중복으로 저장되지 않아요).')
+      } else if (result.failure instanceof ApiError && result.failure.problem.code === 'CHAT_BUSY') {
+        setError(new ApiError({ ...result.failure.problem, detail: '아직 답을 만드는 중이에요. 잠시 뒤 다시 보내 주세요.' }))
+      } else {
+        setError(result.failure)
+      }
     }
     await invalidate(`/support/chats/${segment(result.chatId ?? '')}`, '/support/chats')
     setPending(null)
@@ -105,28 +138,34 @@ function useChatStream(chatId: string | undefined, setChatId: (id: string) => vo
     }
   }
 
-  return { input, setInput, pending, error, send, escalate }
+  return { input, setInput, pending, error, notice, question: pending?.question ?? lastFailed?.question ?? input, send, escalate }
 }
 
 /** 상담이 없으면 먼저 만들고, 메시지를 보내 SSE 이벤트를 화면 상태로 옮긴다. 실패는 돌려준다(던지지 않음). */
 async function streamAnswer(
   chatId: string | undefined,
   question: string,
+  requestId: string,
   setChatId: (id: string) => void,
   setPending: SetPending,
   signal: AbortSignal,
-): Promise<{ chatId?: string; failure: unknown }> {
+): Promise<{ chatId?: string; outcome: Outcome; failure: unknown }> {
   let target = chatId
   let failure: unknown = null
+  let sawDone = false
+  let errorCode: string | undefined
+  let threw = false
   const onEvent = (event: StreamEvent) => {
     if (event.event === 'thinking') setPending((p) => p && { ...p, phase: 'thinking' })
     if (event.event === 'delta') {
       const piece = (event.data as { text?: string }).text ?? ''
       setPending((p) => p && { ...p, phase: 'streaming', answer: p.answer + piece })
     }
+    if (event.event === 'done') sawDone = true
     if (event.event === 'error') {
       const data = event.data as { code?: string; detail?: string }
-      failure = new ApiError({ status: 409, code: data.code, detail: data.detail })
+      errorCode = data.code ?? 'AI_UNAVAILABLE'
+      failure = new ApiError({ status: 409, code: errorCode, detail: data.detail })
     }
   }
   try {
@@ -134,11 +173,12 @@ async function streamAnswer(
       target = (await api.post<{ id: string }>('/support/chats')).id
       setChatId(target)
     }
-    await api.stream(`/support/chats/${segment(target)}/messages`, { content: question }, onEvent, signal)
+    await api.stream(`/support/chats/${segment(target)}/messages`, { content: question, requestId }, onEvent, signal)
   } catch (caught) {
+    threw = true
     failure = caught
   }
-  return { chatId: target, failure }
+  return { chatId: target, outcome: streamOutcome({ sawDone, errorCode, threw }), failure }
 }
 
 function ChatHeader({

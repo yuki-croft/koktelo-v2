@@ -74,6 +74,18 @@ class ExaoneStreamClientTest {
     }
 
     @Test
+    void streamWithoutDoneIsIncompleteEvenAfterContent() throws Exception {
+        start(200, "data: {\"choices\":[{\"delta\":{\"content\":\"답변 일부\"}}]}\n\n",
+                new AtomicReference<>(), 0);
+
+        assertThatThrownBy(() -> client("key").stream(List.of(), listener(new ArrayList<>())))
+                .isInstanceOfSatisfying(AiStreamIncompleteException.class, error -> {
+                    assertThat(error.getMessage()).isEqualTo("exaone_incomplete");
+                    assertThat(error.retryable()).isTrue();
+                });
+    }
+
+    @Test
     void stalledStreamHitsTotalTimeout() throws Exception {
         start(200, "data: {\"choices\":[{\"delta\":{\"content\":\"안\"}}]}\n\n", new AtomicReference<>(), 3000);
 

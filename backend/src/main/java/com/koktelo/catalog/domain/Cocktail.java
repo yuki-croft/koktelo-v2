@@ -76,7 +76,7 @@ public class Cocktail {
         cocktail.slug = "recipe-" + postId;
         cocktail.source = CocktailSource.COMMUNITY;
         cocktail.recipePostId = postId;
-        cocktail.alcoholic = abv == null || abv.signum() > 0;
+        cocktail.alcoholic = alcoholicFor(abv);
         cocktail.syncSummary(name, category, abv, abvEstimated);
         return cocktail;
     }
@@ -87,6 +87,12 @@ public class Cocktail {
         this.category = category;
         this.abv = abv;
         this.abvEstimated = abvEstimated;
+        this.alcoholic = alcoholicFor(abv);
+    }
+
+    /** 도수를 모르면 알코올로 분류한다. 도수가 있는 AbvStore.complete 경로도 같은 비교를 한다. */
+    public static boolean alcoholicFor(BigDecimal abv) {
+        return abv == null || abv.signum() > 0;
     }
 
     /** 유저 레시피 도감 행의 사진: 원본 글의 사진 주소(/api/v1/media/{id})를 따른다(1-Pager 020). */

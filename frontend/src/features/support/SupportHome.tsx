@@ -30,9 +30,12 @@ export function SupportHome() {
         title="고객 지원"
         description="AI 상담사가 바로 답해 드려요. 해결이 어려우면 대화 내용 그대로 운영팀에 넘길 수 있어요."
         action={
-          <Link to="/support/new" className="button button-solid">
-            <Plus size={17} aria-hidden />새 상담
-          </Link>
+          <div className="actions">
+            <Link to="/support/new" className="button button-solid">
+              <Plus size={17} aria-hidden />새 상담
+            </Link>
+            <Link to="/support/tickets/new" className="button button-glass">운영팀에 직접 문의</Link>
+          </div>
         }
       />
       <DockSwitch

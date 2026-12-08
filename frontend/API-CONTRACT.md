@@ -42,9 +42,13 @@ access = PUBLIC은 비회원 허용, JWT는 유효한 액세스 JWT 필요, REFR
 
 SECTION AUTH_ACCOUNT_NOTIFICATIONS
 
+ROUTE GET /health
+access = PUBLIC
+response = DB 연결 정상 200 { status: "ok", db: "up" }, DB 연결 장애 503 { status: "ok", db: "down" }.
+
 ROUTE GET /auth/me
 access = JWT
-response = Me { id, nickname, email, role, joinedAt }. 토큰이 없거나 유효하지 않으면 401.
+response = Me { id, nickname, email, role, joinedAt, marketingAgreed }. marketingAgreed는 마케팅 수신 동의 여부(boolean)다. 토큰이 없거나 유효하지 않으면 401.
 
 ROUTE POST /auth/refresh
 access = REFRESH_COOKIE
@@ -79,6 +83,13 @@ ROUTE PATCH /me/profile
 access = JWT
 body = { nickname }
 response = 갱신된 Me
+
+ROUTE PATCH /me/marketing
+access = JWT
+body = { agreed }(필수 boolean)
+response = 갱신된 Me. 철회 시 동의 시각을 비우고, 이미 동의한 상태에 다시 true를 보내면 동의 시각을 유지한다.
+
+account_closing = 설정의 회원 탈퇴 요청은 /support/tickets/new에 제목과 내용을 미리 채운다. 운영팀 문의로 접수한다.
 
 ROUTE GET /me/posts
 access = JWT
@@ -181,7 +192,7 @@ errors = 409 REPORT_DUPLICATE(이미 신고한 글).
 
 profanity = 유저 게시판의 글(제목 · 본문 · 칵테일 이름 · 조주법)과 댓글만 대상이다. 공식 도감 칵테일 · 재료 이름(오리지널)은 글 안에 적혀도 가리지 않는다. 대상 글자는 저장 전에 욕설 사전(한국어 · 영어 · 영문 자판 한글)으로 같은 길이의 *로 가려진다. 하루 2번(03:00 · 15:00 KST) AI가 바뀐 글 · 댓글을 다시 점검해 가린다. 요청은 거부되지 않는다 (1-Pager 022).
 
-rate_limit = 로그인 · 가입 · 비밀번호 재설정 · 토큰 갱신 · 업로드 · AI 상담 · 문의 · 글 · 댓글 · 신고 쓰기에 요청 한도가 있다. 넘으면 429 RATE_LIMITED와 Retry-After(초). 규칙은 백엔드 common.ratelimit.RateRules (1-Pager 021).
+rate_limit = 로그인 · 가입 · 비밀번호 재설정 · 토큰 갱신 · 업로드 · AI 상담 · 문의 · 글 · 댓글 · 신고 쓰기에 요청 한도가 있다. 넘으면 429 RATE_LIMITED와 Retry-After 헤더(초), 응답 본문의 retryAfterSeconds(초)를 반환한다. 규칙은 백엔드 common.ratelimit.RateRules (1-Pager 021 · 032).
 
 ROUTE GET /admin/community/opinions
 access = ADMIN, MASTER
@@ -258,8 +269,8 @@ response = 작성자 본인의 Page<TicketSummary>
 ROUTE POST /support/tickets
 access = JWT
 body = { title, body }
-response = 문의를 저장한 뒤 { id }
-effect = EXAONE 자동 답변 작업 시작.
+response = 문의를 저장한 뒤 201 { id }. EXAONE 답변이 실패해도 접수된 문의는 관리자 목록에서 확인할 수 있다.
+effect = 문의를 먼저 저장하고 EXAONE 자동 답변 작업을 시작한다. 프론트의 /support/tickets/new는 문의 내용이 답변을 위해 외부 AI(EXAONE)에 전달된다고 안내한다.
 
 ROUTE GET /support/tickets/:id
 access = OWNER
@@ -280,8 +291,11 @@ response = Chat { id, title, ticketId|null, messages: [{ id, role(user|assistant
 
 ROUTE POST /support/chats/:id/messages
 access = OWNER
-body = { content }(앞뒤 공백 제거 1~2000자)
-response = text/event-stream. event thinking {} → delta { text }(여러 번) → done { userMessageId, messageId, title } 또는 error { code, detail }. 스트림을 열기 전 오류(400 · 404 · 409 CHAT_BUSY · CHAT_ESCALATED · CHAT_LIMIT, 503 CHAT_SERVER_BUSY)는 일반 problem+json이다. 질문과 답은 답이 끝난 뒤 함께 저장되고, 실패하면 둘 다 저장되지 않는다.
+body = { content, requestId? }. content는 앞뒤 공백 제거 후 1~2000자이며, requestId는 선택 UUID다.
+response = text/event-stream. event thinking {} → delta { text }(여러 번) → done { userMessageId, messageId, title } 또는 error { code, detail }. 스트림을 열기 전 오류(400 · 404 · 409 CHAT_BUSY · CHAT_ESCALATED · CHAT_LIMIT, 503 CHAT_SERVER_BUSY)는 일반 problem+json이다.
+stream_completion = EXAONE의 [DONE]을 받은 경우에만 질문과 답을 함께 저장한다. 완료 신호 없이 EXAONE 스트림이 끝나면 AI_INCOMPLETE 오류 이벤트를 보낸다. 브라우저가 done 또는 error를 받기 전에 연결이 끝나면 상담 기록을 다시 읽는다.
+stream_retry = 같은 상담에서 저장된 requestId로 다시 보내면 AI를 호출하지 않고 저장된 답의 done을 보낸다. 서버가 처리 중이면 409 CHAT_BUSY를 반환한다. 프론트는 실패한 질문을 그대로 다시 보낼 때 같은 requestId를 사용한다.
+chat_ai_disclosure = 상담 입력창 옆에서 질문과 해당 상담 대화 기록이 답변 생성을 위해 외부 AI(EXAONE)에 전달된다고 안내한다.
 
 ROUTE POST /support/chats/:id/escalate
 access = OWNER
@@ -390,7 +404,7 @@ body = { role }에서 role은 member 또는 admin.
 effect = 일반 관리자 권한 부여 또는 회수.
 
 stats_rules = AI는 유사한 문의를 그룹화하고 요약한다. 건수는 서버에 기록된 고유 문의 ID로 계산한다. 문의는 여러 그룹에 들어갈 수 있고, 그룹 내에서는 같은 문의를 한 번만 센다. totalTickets는 기간 내 전체 고유 문의 수, unclassifiedCount는 아직 그룹에 포함되지 않은 문의 수다. 통계와 근거 문의는 같은 기간 기준을 쓴다.
-current_admin_scope = 기존 게시판 설정 변경, 글 숨김·복원, 신고 처리, 유저 상태 변경, 일반 관리자 부여·회수. 관리자용 숨김 글 본문 상세와 게시판 신설·삭제는 현재 프론트 호출에 없다.
+current_admin_scope = 기존 게시판 설정 변경, 글 숨김·복원, 신고 처리, 유저 상태 변경, 일반 관리자 부여·회수. 게시판 신설은 관리 화면(AdminBoards)이 POST /admin/boards로 호출한다. 게시판 삭제와 관리자용 숨김 글 현재 본문 상세는 없다.
 
 ROUTE GET /internal/jobs/board-review
 access = CRON_SECRET Bearer 인증

@@ -92,7 +92,7 @@ class SecurityWebTest {
     void validTokenPassesAndCreatesNoSession() throws Exception {
         givenUser(UserStatus.ACTIVE);
         given(profileService.changeNickname(anyLong(), anyString()))
-                .willReturn(new MeResponse("7", "바텐더", "a@b.com", "member", "2026-12-04T00:00:00Z"));
+                .willReturn(new MeResponse("7", "바텐더", "a@b.com", "member", "2026-12-04T00:00:00Z", false));
 
         mockMvc.perform(patch("/api/v1/me/profile").header(HttpHeaders.AUTHORIZATION, bearer(accessTokenIssuer.issue(7L, 0)))
                         .contentType(MediaType.APPLICATION_JSON).content(PROFILE_JSON))

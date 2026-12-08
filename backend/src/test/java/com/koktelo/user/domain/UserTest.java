@@ -33,4 +33,18 @@ class UserTest {
     void banAlwaysBlocks() {
         assertThat(userWith(UserStatus.BANNED, null).isLoginBlocked(NOW)).isTrue();
     }
+
+    @Test
+    void changeMarketing() {
+        User user = userWith(UserStatus.ACTIVE, null);
+        user.agreeTerms("2026-12-04", true, NOW);
+        user.changeMarketing(false, NOW.plusSeconds(1));
+        assertThat(user.getMarketingAgreedAt()).isNull();
+
+        Instant newConsent = NOW.plusSeconds(2);
+        user.changeMarketing(true, newConsent);
+        assertThat(user.getMarketingAgreedAt()).isEqualTo(newConsent);
+        user.changeMarketing(true, NOW.plusSeconds(3));
+        assertThat(user.getMarketingAgreedAt()).isEqualTo(newConsent);
+    }
 }

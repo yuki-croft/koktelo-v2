@@ -44,6 +44,12 @@ public class ProfileService {
         return MeResponse.from(user);
     }
 
+    public MeResponse changeMarketing(Long userId, boolean agreed) {
+        User user = load(userId);
+        user.changeMarketing(agreed, clock.instant());
+        return MeResponse.from(user);
+    }
+
     /** 세션은 남아 있지만 계정이 지워진 경우는 비로그인으로 본다. */
     private User load(Long userId) {
         return userRepository.findById(userId).orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED));

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.startsWith;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -102,12 +103,13 @@ class SupportChatControllerTest {
         send("{\"content\":\"   \"}").andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0].field").value("content"));
         send("{\"content\":\"" + "가".repeat(2001) + "\"}").andExpect(status().isBadRequest());
-        verify(streamService, never()).start(anyLong(), anyLong(), anyString());
+        send("{\"content\":\"질문\",\"requestId\":\"invalid\"}").andExpect(status().isBadRequest());
+        verify(streamService, never()).start(anyLong(), anyLong(), anyString(), any());
     }
 
     @Test
     void busyOrEscalatedChatIsJsonErrorNotStream() throws Exception {
-        given(streamService.start(7L, 3L, "안녕")).willThrow(new ApiException(ErrorCode.CHAT_BUSY));
+        given(streamService.start(7L, 3L, "안녕", null)).willThrow(new ApiException(ErrorCode.CHAT_BUSY));
 
         send("{\"content\":\" 안녕 \"}")
                 .andExpect(status().isConflict())
@@ -122,7 +124,7 @@ class SupportChatControllerTest {
         emitter.send(SseEmitter.event().name("delta").data(Map.of("text", "안녕하세요"), MediaType.APPLICATION_JSON));
         emitter.send(SseEmitter.event().name("done").data(Map.of("messageId", "11"), MediaType.APPLICATION_JSON));
         emitter.complete();
-        given(streamService.start(7L, 3L, "안녕")).willReturn(emitter);
+        given(streamService.start(7L, 3L, "안녕", null)).willReturn(emitter);
 
         MvcResult started = send("{\"content\":\"안녕\"}").andExpect(request().asyncStarted()).andReturn();
 

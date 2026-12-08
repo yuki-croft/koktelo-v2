@@ -1,4 +1,5 @@
 import { readEvents, type StreamEvent } from './sse'
+import { parseRetryAfter } from './retryAfter'
 import type { AuthResponse, Me, ProblemDetail } from './types'
 
 export type { StreamEvent } from './sse'
@@ -77,7 +78,11 @@ async function fetchJson<T>(method: string, path: string, options: RequestOption
   const isJson = response.headers.get('content-type')?.includes('json')
   if (!response.ok) {
     const problem: Partial<ProblemDetail> = isJson ? await response.json().catch(() => ({})) : {}
-    throw new ApiError({ ...problem, status: response.status })
+    throw new ApiError({
+      ...problem,
+      retryAfterSeconds: problem?.retryAfterSeconds ?? parseRetryAfter(response.headers.get('Retry-After')),
+      status: response.status,
+    })
   }
 
   if (responseType === 'blob') return (await response.blob()) as T
@@ -218,7 +223,11 @@ async function openStream(path: string, body: unknown, token: string | undefined
   if (!response.ok || !response.body) {
     const isJson = response.headers.get('content-type')?.includes('json')
     const problem: Partial<ProblemDetail> = isJson ? await response.json().catch(() => ({})) : {}
-    throw new ApiError({ ...problem, status: response.status })
+    throw new ApiError({
+      ...problem,
+      retryAfterSeconds: problem?.retryAfterSeconds ?? parseRetryAfter(response.headers.get('Retry-After')),
+      status: response.status,
+    })
   }
   return response
 }

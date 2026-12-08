@@ -11,6 +11,7 @@ import jakarta.servlet.FilterChain;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -19,7 +20,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 class RateLimitFilterTest {
 
     private final RateLimiter limiter = mock(RateLimiter.class);
-    private final RateLimitFilter filter = new RateLimitFilter(limiter, new ClientAddress(false), new ObjectMapper());
+    private final ObjectMapper json = Jackson2ObjectMapperBuilder.json().build();
+    private final RateLimitFilter filter = new RateLimitFilter(limiter, new ClientAddress(false), json);
     private final FilterChain chain = mock(FilterChain.class);
 
     @AfterEach
@@ -44,6 +46,7 @@ class RateLimitFilterTest {
         assertThat(response.getHeader("Retry-After")).isEqualTo("20");
         assertThat(response.getContentType()).isEqualTo("application/problem+json");
         assertThat(response.getContentAsString()).contains("RATE_LIMITED");
+        assertThat(json.readTree(response.getContentAsByteArray()).path("retryAfterSeconds").asLong()).isEqualTo(20L);
     }
 
     @Test

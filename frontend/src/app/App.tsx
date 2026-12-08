@@ -38,6 +38,9 @@ const SupportHome = lazy(() =>
 const ChatRoom = lazy(() =>
   import('../features/support/Chat').then((module) => ({ default: module.ChatRoom })),
 )
+const TicketNew = lazy(() =>
+  import('../features/support/TicketNew').then((module) => ({ default: module.TicketNew })),
+)
 const TicketDetail = lazy(() =>
   import('../features/support/Support').then((module) => ({ default: module.TicketDetail })),
 )
@@ -117,6 +120,7 @@ export function App() {
             <Route path="support" element={<SupportHome />} />
             <Route path="support/new" element={<ChatRoom />} />
             <Route path="support/chats/:id" element={<ChatRoom />} />
+            <Route path="support/tickets/new" element={<TicketNew />} />
             <Route path="support/:id" element={<TicketDetail />} />
           </Route>
           <Route path="*" element={<NotFound />} />

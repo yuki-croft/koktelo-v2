@@ -20,6 +20,8 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
@@ -29,6 +31,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class ExaoneStreamClient {
 
+    private static final Logger log = LoggerFactory.getLogger(ExaoneStreamClient.class);
     static final Duration HEADER_TIMEOUT = Duration.ofSeconds(30);
     static final Duration TOTAL_TIMEOUT = Duration.ofSeconds(240);
     static final int MAX_ANSWER_CHARS = 8000;
@@ -143,7 +146,8 @@ public class ExaoneStreamClient {
                 }
             }
         }
-        return finish(answer);
+        log.warn("event=exaone.stream_incomplete chars={}", answer.length());
+        throw new AiStreamIncompleteException();
     }
 
     private static String finish(StringBuilder answer) {
