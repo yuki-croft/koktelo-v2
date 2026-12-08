@@ -94,7 +94,7 @@ class SecurityWebTest {
         given(profileService.changeNickname(anyLong(), anyString()))
                 .willReturn(new MeResponse("7", "바텐더", "a@b.com", "member", "2026-12-04T00:00:00Z"));
 
-        mockMvc.perform(patch("/api/v1/me/profile").header(HttpHeaders.AUTHORIZATION, bearer(accessTokenIssuer.issue(7L)))
+        mockMvc.perform(patch("/api/v1/me/profile").header(HttpHeaders.AUTHORIZATION, bearer(accessTokenIssuer.issue(7L, 0)))
                         .contentType(MediaType.APPLICATION_JSON).content(PROFILE_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nickname").value("바텐더"))
@@ -104,7 +104,7 @@ class SecurityWebTest {
     @Test
     void tamperedTokenIs401() throws Exception {
         givenUser(UserStatus.ACTIVE);
-        String token = accessTokenIssuer.issue(7L);
+        String token = accessTokenIssuer.issue(7L, 0);
         String tampered = token.substring(0, token.length() - 2) + (token.endsWith("AA") ? "BB" : "AA");
 
         expect401(tampered);
@@ -128,7 +128,7 @@ class SecurityWebTest {
     @Test
     void suspendedUserTokenIs401SoRefreshIsTried() throws Exception {
         givenUser(UserStatus.BANNED);
-        expect401(accessTokenIssuer.issue(7L));
+        expect401(accessTokenIssuer.issue(7L, 0));
     }
 
     @Test

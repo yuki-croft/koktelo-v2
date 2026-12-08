@@ -7,6 +7,7 @@ import com.koktelo.user.repository.UserRepository;
 import com.koktelo.user.service.AccountInputs;
 import java.time.Clock;
 import java.time.Instant;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,25 +21,25 @@ public class PasswordResetRequestService {
 
     private final UserRepository userRepository;
     private final PasswordResetTokenRepository tokenRepository;
-    private final PasswordResetMailer mailer;
+    private final ApplicationEventPublisher events;
     private final PasswordResetProperties properties;
     private final Clock clock;
 
     public PasswordResetRequestService(
             UserRepository userRepository,
             PasswordResetTokenRepository tokenRepository,
-            PasswordResetMailer mailer,
+            ApplicationEventPublisher events,
             PasswordResetProperties properties,
             Clock clock) {
         this.userRepository = userRepository;
         this.tokenRepository = tokenRepository;
-        this.mailer = mailer;
+        this.events = events;
         this.properties = properties;
         this.clock = clock;
     }
 
     public void request(String rawEmail) {
-        userRepository.findByEmail(AccountInputs.normalizeEmail(rawEmail)).ifPresent(this::issue);
+        userRepository.findByEmailForUpdate(AccountInputs.normalizeEmail(rawEmail)).ifPresent(this::issue);
     }
 
     private void issue(User user) {
@@ -47,6 +48,6 @@ public class PasswordResetRequestService {
         String rawToken = OpaqueTokens.generate();
         tokenRepository.save(PasswordResetToken.issue(user, OpaqueTokens.hash(rawToken),
                 now.plus(properties.tokenTtl()), now));
-        mailer.send(user.getEmail(), properties.linkFor(rawToken));
+        events.publishEvent(new PasswordResetMailRequested(user.getEmail(), properties.linkFor(rawToken)));
     }
 }

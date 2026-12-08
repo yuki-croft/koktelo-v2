@@ -28,6 +28,9 @@ public class User {
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
+    @Column(name = "auth_version", nullable = false)
+    private int authVersion;
+
     @Column(nullable = false)
     private String nickname;
 
@@ -100,6 +103,11 @@ public class User {
     public void changePasswordHash(String passwordHash, Instant now) {
         this.passwordHash = passwordHash;
         this.updatedAt = now;
+        this.authVersion++;
+    }
+
+    public int getAuthVersion() {
+        return authVersion;
     }
 
     /** 관리자 조치(1-Pager 011). 정지가 아니면 종료 시각을 비운다. */

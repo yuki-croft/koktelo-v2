@@ -32,6 +32,7 @@ error_payload = application/problem+json. 키는 status, title, detail, code 및
 http_errors = 비로그인 요청은 401, 권한 부족은 403, 없는 자원은 404다. 비공개 자원의 존재 노출을 막기 위한 404 여부는 서버 정책에서 확정한다. API 오류에 HTML 로그인 페이지나 리다이렉트를 반환하지 않는다.
 auth_rollout = 이 절은 JWT 인증 계약이다. 백엔드 구현은 2026-12-04 HANDOFF_LOG REPORT(JWT)를 따른다. 결정 근거는 backend/docs/adr-002-jwt-auth.md다.
 access_token = 액세스 토큰은 서버가 서명한 JWT다. 프론트는 메모리에 보관하고 API에 Authorization: Bearer <accessToken>을 보낸다. 일반 API와 비밀번호 재설정 요청은 credentials: omit으로 호출한다.
+auth_version = JWT의 ver는 인증 버전이다. ver가 없는 기존 JWT는 0으로 처리한다. 현재 사용자 버전과 다른 액세스 JWT와 갱신 토큰은 401로 거절한다.
 refresh_cookie = 가입·로그인·갱신·로그아웃만 같은 출처의 쿠키를 허용한다. 갱신 토큰은 서버가 Secure; HttpOnly; SameSite=Strict; Path=/api/v1/auth인 호스트 전용 쿠키로 설정한다. JSON에는 액세스 JWT와 사용자 정보만 포함한다.
 auth_origin = 쿠키를 사용하는 네 POST 요청의 Origin을 서버에서 허용된 웹 출처와 대조한다. 실제 배포는 HTTPS를 사용하고 /api를 같은 출처로 제공한다.
 auth_cache = 가입·로그인·갱신 응답은 Cache-Control: no-store를 반환한다. 프론트는 JWT의 클레임을 권한 판정에 사용하지 않는다. 사용자 화면에 사용하는 역할은 서버가 반환한 user.role 또는 GET /auth/me의 role이다.
@@ -67,12 +68,12 @@ effect = 갱신 토큰을 폐기하고 쿠키를 만료시킨다. 액세스 JWT�
 ROUTE POST /auth/password-reset-requests
 access = PUBLIC
 body = { email }
-effect = 재설정 접수. 가입 여부와 관계없이 동일 응답 형식. 이메일 링크 경로는 /password/reset?token=...
+effect = 재설정 접수(204). 가입 여부와 메일 발송 결과에 관계없이 응답은 같다. 가입된 계정에는 이메일로 /password/reset?token=... 링크를 보낸다. 링크는 30분 동안 한 번만 쓸 수 있고, 다시 요청하면 기존 미사용 링크가 무효화된다.
 
 ROUTE POST /auth/password-resets
 access = PUBLIC
 body = { token, password }
-effect = 비밀번호 변경. 만료되거나 사용된 토큰은 거부.
+effect = 비밀번호 변경. 만료되거나 사용된 토큰은 거부한다. 성공하면 기존 액세스 JWT와 갱신 토큰이 모두 무효화되므로 다른 기기도 다음 요청부터 로그아웃된다.
 
 ROUTE PATCH /me/profile
 access = JWT

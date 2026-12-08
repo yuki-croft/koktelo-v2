@@ -29,6 +29,10 @@
 | `DB_POOL_SIZE` | Config | `2` | `2` | 인스턴스마다 풀이 생긴다. 인스턴스 수 × 풀 크기가 Supabase 풀러의 연결 한도를 넘지 않게 한다. |
 | `KOKTELO_WEB_ORIGINS` | Config | `https://<운영 도메인>` | 비움 | 커스텀 도메인을 쓸 때만 넣는다. `*.vercel.app` 주소는 아래 자동 허용으로 처리된다. |
 | `KOKTELO_WEB_BASE_URL` | Config | `https://<운영 도메인>` | Preview 주소 또는 비움 | 비밀번호 재설정 링크의 주소 |
+| `SPRING_MAIL_HOST` · `SPRING_MAIL_PORT` | Config | SMTP 호스트와 포트 | 테스트 SMTP 또는 비움 | STARTTLS를 지원하는 SMTP를 사용한다. |
+| `SPRING_MAIL_USERNAME` · `SPRING_MAIL_PASSWORD` | Secret | SMTP 계정 | 테스트 계정 또는 비움 | 저장소에 올리지 않는다. |
+| `KOKTELO_MAIL_FROM` | Config | SMTP 발신 주소 | 테스트 발신 주소 또는 비움 | SMTP 계정에서 허용하는 발신 주소를 사용한다. |
+| `KOKTELO_REQUIRE_MAIL` | Config | `true` | 테스트 SMTP에 맞춰 설정 | SMTP 환경변수들과 함께 켠다. 발신기 또는 발신 주소가 없으면 시작에 실패한다. |
 | `KOKTELO_MASTER_EMAIL` · `KOKTELO_MASTER_PASSWORD` | Secret | 첫 배포에만 | 필요하면 | 계정이 만들어진 뒤 삭제한다. |
 | `EXAONE_API_KEY` | Secret | 운영 키 | 테스트 키 또는 비움 | AI 상담 · 문의 답변 · 레시피 도수 · 욕설 검열. 비우면 AI 기능만 꺼진다. |
 | `EXAONE_BASE_URL` · `EXAONE_MODEL` | Config | 기본값 | 기본값 | 바꿀 때만 넣는다. |
@@ -41,7 +45,7 @@
 | `KOKTELO_DEMO_PHOTOS` | Config | 시연 데이터를 넣은 직후 한 번만 `true` | 비움 | 사진 없는 시연 레시피에 공식 칵테일 사진을 채운다(1-Pager 024). 채운 뒤 지운다. |
 | `MONGODB_DATABASE` | Config | `koktelo` | `koktelo_preview` | Preview 사진이 운영 DB에 섞이지 않게 나눈다. |
 
-- **넣지 않는 변수:** `KOKTELO_PASSWORD_RESET_LOG_LINK`(재설정 토큰이 로그에 남음), `KOKTELO_REFRESH_COOKIE_SECURE`(기본 true 유지), `KOKTELO_CORS_ALLOWED_ORIGINS`.
+- **넣지 않는 변수:** `KOKTELO_PASSWORD_RESET_LOG_LINK`(로컬 개발 전용. 운영 주소나 SMTP 설정이 있으면 무시되고 `event=password_reset.log_link_ignored` 경고가 남는다), `KOKTELO_REFRESH_COOKIE_SECURE`(기본 true 유지), `KOKTELO_CORS_ALLOWED_ORIGINS`.
 - **Origin 자동 허용:** Vercel 시스템 환경변수 `VERCEL_URL` · `VERCEL_BRANCH_URL` · `VERCEL_PROJECT_PRODUCTION_URL`을 `https://` 출처로 자동 허용한다. Settings → Environment Variables의 "Automatically expose System Environment Variables"가 켜져 있어야 한다(새 프로젝트는 기본으로 켜짐).
 
 - **Atlas 네트워크 접근:** Vercel은 고정 IP가 없으므로 Atlas → Network Access에 `0.0.0.0/0`을 넣어야 연결된다. 대신 DB 사용자는 이 DB에만 `readWrite` 권한을 주고 긴 무작위 비밀번호를 쓴다.

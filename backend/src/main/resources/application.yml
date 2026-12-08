@@ -2,6 +2,13 @@
 spring:
   application:
     name: koktelo-api
+  mail:
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
   config:
     # 로컬 개발: backend/.env(git 제외)가 있으면 읽는다. 실제 환경변수가 항상 우선한다(배포 환경에는 이 파일이 없다).
     import: optional:file:.env[.properties]
@@ -74,6 +81,8 @@ koktelo:
     link-base-url: ${KOKTELO_WEB_BASE_URL:http://127.0.0.1:3200}
     # 개발용: true면 재설정 링크(토큰 포함)를 서버 로그에 남긴다. 운영에서는 false.
     log-link: ${KOKTELO_PASSWORD_RESET_LOG_LINK:false}
+    mail-from: ${KOKTELO_MAIL_FROM:}
+    require-mail: ${KOKTELO_REQUIRE_MAIL:false}
   master:
     # 값이 있으면 서버 시작 시 마스터 계정이 없을 때 한 번 만든다.
     email: ${KOKTELO_MASTER_EMAIL:}

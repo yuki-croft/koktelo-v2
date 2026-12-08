@@ -1,5 +1,7 @@
 package com.koktelo.common.jobs;
 
+import com.koktelo.auth.repository.PasswordResetTokenRepository;
+import com.koktelo.auth.repository.RefreshTokenRepository;
 import com.koktelo.common.ratelimit.RateLimiter;
 import com.koktelo.community.repository.ReportStore;
 import com.koktelo.media.MediaCleanup;
@@ -18,16 +20,23 @@ public class DailyHousekeeping {
     private static final Logger log = LoggerFactory.getLogger(DailyHousekeeping.class);
     static final int MEDIA_ROUNDS = 4;
     static final Duration SNAPSHOT_RETENTION = Duration.ofDays(90);
+    private static final Duration REFRESH_TOKEN_RETENTION = Duration.ofDays(7);
+    private static final Duration RESET_TOKEN_RETENTION = Duration.ofDays(1);
 
     private final MediaCleanup media;
     private final RateLimiter rateLimiter;
     private final ReportStore reportStore;
+    private final RefreshTokenRepository refreshTokens;
+    private final PasswordResetTokenRepository resetTokens;
     private final Clock clock;
 
-    public DailyHousekeeping(MediaCleanup media, RateLimiter rateLimiter, ReportStore reportStore, Clock clock) {
+    public DailyHousekeeping(MediaCleanup media, RateLimiter rateLimiter, ReportStore reportStore,
+            RefreshTokenRepository refreshTokens, PasswordResetTokenRepository resetTokens, Clock clock) {
         this.media = media;
         this.rateLimiter = rateLimiter;
         this.reportStore = reportStore;
+        this.refreshTokens = refreshTokens;
+        this.resetTokens = resetTokens;
         this.clock = clock;
     }
 
@@ -36,7 +45,9 @@ public class DailyHousekeeping {
         int rateLimitRows = step("rate_limit", rateLimiter::cleanup);
         Instant now = clock.instant();
         int snapshotsPurged = step("report_snapshot", () -> reportStore.purgeSnapshots(now.minus(SNAPSHOT_RETENTION), now));
-        return new Summary(mediaRemoved, rateLimitRows, snapshotsPurged);
+        int tokensRemoved = step("auth_tokens", () -> refreshTokens.deleteExpiredBefore(now.minus(REFRESH_TOKEN_RETENTION))
+                + resetTokens.deleteExpiredBefore(now.minus(RESET_TOKEN_RETENTION)));
+        return new Summary(mediaRemoved, rateLimitRows, snapshotsPurged, tokensRemoved);
     }
 
     private int step(String name, IntSupplier work) {
@@ -48,6 +59,6 @@ public class DailyHousekeeping {
         }
     }
 
-    public record Summary(int mediaRemoved, int rateLimitRows, int snapshotsPurged) {
+    public record Summary(int mediaRemoved, int rateLimitRows, int snapshotsPurged, int tokensRemoved) {
     }
 }

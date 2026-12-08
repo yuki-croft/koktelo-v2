@@ -57,9 +57,9 @@ class AdminUserControllerTest {
         TestUsers.active(userRepository, 7L, UserRole.MEMBER);
         TestUsers.active(userRepository, 8L, UserRole.ADMIN);
         TestUsers.active(userRepository, 9L, UserRole.MASTER);
-        member = "Bearer " + accessTokenIssuer.issue(7L);
-        admin = "Bearer " + accessTokenIssuer.issue(8L);
-        master = "Bearer " + accessTokenIssuer.issue(9L);
+        member = "Bearer " + accessTokenIssuer.issue(7L, 0);
+        admin = "Bearer " + accessTokenIssuer.issue(8L, 0);
+        master = "Bearer " + accessTokenIssuer.issue(9L, 0);
     }
 
     @Test

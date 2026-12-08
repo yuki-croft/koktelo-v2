@@ -33,12 +33,21 @@ public class UserJwtAuthenticationConverter implements Converter<Jwt, AbstractAu
         Instant now = clock.instant();
         Long userId = userId(jwt.getSubject());
         User user = userId == null ? null : userRepository.findById(userId).orElse(null);
-        if (user == null || user.isLoginBlocked(now)) {
+        if (user == null || user.isLoginBlocked(now) || versionOf(jwt) != user.getAuthVersion()) {
             throw new InvalidBearerTokenException("사용할 수 없는 계정의 토큰");
         }
         AuthenticatedUser principal = AuthenticatedUser.from(user, now);
         principal.eraseCredentials();
         return UsernamePasswordAuthenticationToken.authenticated(principal, null, principal.getAuthorities());
+    }
+
+    /** 배포 이전 토큰의 버전은 0이다. 숫자가 아닌 값은 거절한다. */
+    private static int versionOf(Jwt jwt) {
+        Object value = jwt.getClaims().get("ver");
+        if (value == null) {
+            return 0;
+        }
+        return value instanceof Number number ? number.intValue() : -1;
     }
 
     private static Long userId(String subject) {
