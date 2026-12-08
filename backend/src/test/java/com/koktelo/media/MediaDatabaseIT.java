@@ -10,6 +10,7 @@ import com.koktelo.common.error.ErrorCode;
 import com.koktelo.community.dto.PostInput;
 import com.koktelo.community.service.CommunityModerationService;
 import com.koktelo.community.service.PostCommandService;
+import com.koktelo.community.service.ReportService;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -39,6 +40,8 @@ class MediaDatabaseIT {
     private PostCommandService posts;
     @Autowired
     private CommunityModerationService moderation;
+    @Autowired
+    private ReportService reports;
     @Autowired
     private AuthService auth;
     @Autowired
@@ -143,6 +146,25 @@ class MediaDatabaseIT {
         assertThat(claimCleanup()).extracting(MediaStore.Claimed::id).containsExactly(photo);
         assertThat(claimCleanup()).isEmpty();
         assertThat(store.deleteClaimed(photo)).isTrue();
+    }
+
+    @Test
+    void snapshotPhotoIsKept() {
+        Long author = author();
+        Long original = photo(author);
+        Long post = posts.create(author, input(original));
+        reports.report(author(), post, "사진 신고");
+        posts.update(author, post, input(photo(author)));
+        assertThat(state(original)).isEqualTo("pending");
+        Instant now = CLEANUP_TIME.minus(7, ChronoUnit.DAYS);
+        jdbc.update("UPDATE koktelo.media SET state_changed_at = ? WHERE id = ?",
+                Timestamp.from(now.minus(2, ChronoUnit.DAYS)), original);
+
+        assertThat(store.claimForCleanup(now.minus(MediaCleanup.GRACE),
+                now.minus(MediaCleanup.STALE_CLAIM), now, MediaCleanup.BATCH))
+                .extracting(MediaStore.Claimed::id).doesNotContain(original);
+        assertThat(state(original)).isEqualTo("pending");
+        jdbc.update("UPDATE koktelo.media SET state_changed_at = CURRENT_TIMESTAMP WHERE id = ?", original);
     }
 
     private Long author() {

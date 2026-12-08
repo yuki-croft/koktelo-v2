@@ -1,5 +1,7 @@
 package com.koktelo.community.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.koktelo.catalog.domain.Cocktail;
 import com.koktelo.catalog.repository.CocktailRepository;
 import com.koktelo.catalog.repository.LikePattern;
@@ -8,10 +10,14 @@ import com.koktelo.common.error.ErrorCode;
 import com.koktelo.common.web.PageResponse;
 import com.koktelo.community.domain.Post;
 import com.koktelo.community.dto.ModerationDtos.AdminReport;
+import com.koktelo.community.dto.ModerationDtos.AdminReportDetail;
 import com.koktelo.community.dto.ModerationDtos.ManagedPost;
+import com.koktelo.community.dto.ModerationDtos.ReportSnapshot;
+import com.koktelo.community.repository.PostModerationStore;
 import com.koktelo.community.repository.PostRepository;
 import com.koktelo.community.repository.ReportStore;
 import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -33,13 +39,17 @@ public class CommunityModerationService {
     private final PostRepository postRepository;
     private final CocktailRepository cocktailRepository;
     private final ReportStore reportStore;
+    private final PostModerationStore moderationStore;
+    private final ObjectMapper objectMapper;
     private final Clock clock;
 
     public CommunityModerationService(PostRepository postRepository, CocktailRepository cocktailRepository,
-            ReportStore reportStore, Clock clock) {
+            ReportStore reportStore, PostModerationStore moderationStore, ObjectMapper objectMapper, Clock clock) {
         this.postRepository = postRepository;
         this.cocktailRepository = cocktailRepository;
         this.reportStore = reportStore;
+        this.moderationStore = moderationStore;
+        this.objectMapper = objectMapper;
         this.clock = clock;
     }
 
@@ -57,9 +67,9 @@ public class CommunityModerationService {
 
     @Transactional
     public void setHidden(Long postId, boolean hidden) {
-        postRepository.findNotDeleted(postId)
-                .orElseThrow(() -> new ApiException(ErrorCode.POST_NOT_FOUND))
-                .moderate(hidden);
+        if (!moderationStore.setHidden(postId, hidden)) {
+            throw new ApiException(ErrorCode.POST_NOT_FOUND);
+        }
     }
 
     @Transactional(readOnly = true)
@@ -70,12 +80,40 @@ public class CommunityModerationService {
         return new PageResponse<>(items, page, size, total, totalPages);
     }
 
+    @Transactional(readOnly = true)
+    public AdminReportDetail reportDetail(Long reportId) {
+        var row = reportStore.detail(reportId).orElseThrow(() -> new ApiException(ErrorCode.REPORT_NOT_FOUND));
+        String postStatus = row.deletedAt() != null ? "deleted" : row.hidden() ? "hidden" : "visible";
+        String snapshotStatus = row.snapshot() != null ? "captured" : row.snapshotPurgedAt() != null ? "purged" : "missing";
+        return new AdminReportDetail(String.valueOf(row.id()), String.valueOf(row.postId()), row.reason(), row.state(),
+                row.createdAt().toString(), row.handledAt() == null ? null : row.handledAt().toString(),
+                postStatus, row.currentTitle(), snapshotStatus,
+                row.snapshot() == null ? null : readSnapshot(row.snapshot()));
+    }
+
     @Transactional
     public void changeReportState(Long adminId, Long reportId, String state) {
-        Long postId = reportStore.changeState(reportId, state, adminId, clock.instant())
+        Long postId = reportStore.postIdOf(reportId)
                 .orElseThrow(() -> new ApiException(ErrorCode.REPORT_NOT_FOUND));
+        moderationStore.lock(postId);
+        Instant now = clock.instant();
+        if (!reportStore.decide(reportId, state, adminId, now)) {
+            String current = reportStore.stateOf(reportId)
+                    .orElseThrow(() -> new ApiException(ErrorCode.REPORT_NOT_FOUND));
+            throw new ApiException(ErrorCode.REPORT_ALREADY_HANDLED,
+                    ErrorCode.REPORT_ALREADY_HANDLED.message(), Map.of("state", current));
+        }
         if ("actioned".equals(state)) {
-            postRepository.findById(postId).ifPresent(post -> post.moderate(true));
+            moderationStore.setHidden(postId, true);
+            reportStore.closeOpenFor(postId, adminId, now);
+        }
+    }
+
+    private ReportSnapshot readSnapshot(String json) {
+        try {
+            return objectMapper.readValue(json, ReportSnapshot.class);
+        } catch (JsonProcessingException error) {
+            throw new IllegalStateException("신고 스냅샷을 읽을 수 없습니다.", error);
         }
     }
 }

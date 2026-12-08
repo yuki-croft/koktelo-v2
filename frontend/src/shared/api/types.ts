@@ -18,6 +18,7 @@ export interface ProblemDetail {
   title?: string
   detail?: string
   code?: string
+  state?: string
   errors?: { field: string; message: string }[]
   /** ACCOUNT_SUSPENDED: 남은 날(올림)과 정지 종료 시각 (1-Pager 017) */
   remainingDays?: number
@@ -229,6 +230,25 @@ export interface Report {
   reason: string
   createdAt: string
   state: 'open' | 'dismissed' | 'actioned'
+}
+
+export interface AdminReportDetail {
+  id: string
+  postId: string
+  reason: string
+  state: Report['state']
+  createdAt: string
+  handledAt: string | null
+  postStatus: 'visible' | 'hidden' | 'deleted'
+  currentTitle: string
+  snapshotStatus: 'captured' | 'missing' | 'purged'
+  snapshot: {
+    title: string
+    body: string
+    imageMediaId: string | null
+    recipe: PostDetail['recipe']
+    capturedAt: string
+  } | null
 }
 
 export interface ManagedPost extends PostSummary {

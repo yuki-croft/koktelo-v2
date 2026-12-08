@@ -11,7 +11,8 @@ import static org.mockito.Mockito.verify;
 import com.koktelo.catalog.repository.CocktailRepository;
 import com.koktelo.common.error.ApiException;
 import com.koktelo.common.error.ErrorCode;
-import com.koktelo.community.domain.Post;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.koktelo.community.repository.PostModerationStore;
 import com.koktelo.community.repository.PostRepository;
 import com.koktelo.community.repository.ReportStore;
 import java.time.Clock;
@@ -42,44 +43,48 @@ class CommunityModerationServiceTest {
     @Mock
     private ReportStore reportStore;
 
+    @Mock
+    private PostModerationStore moderationStore;
+
     private CommunityModerationService service;
 
     @BeforeEach
     void setUp() {
-        service = new CommunityModerationService(postRepository, cocktailRepository, reportStore,
+        service = new CommunityModerationService(postRepository, cocktailRepository, reportStore, moderationStore,
+                new ObjectMapper(),
                 Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     @Test
     void actionedReportHidesPost() {
-        Post post = Mockito.mock(Post.class);
-        given(reportStore.changeState(31L, "actioned", 8L, NOW)).willReturn(Optional.of(5L));
-        given(postRepository.findById(5L)).willReturn(Optional.of(post));
+        given(reportStore.postIdOf(31L)).willReturn(Optional.of(5L));
+        given(reportStore.decide(31L, "actioned", 8L, NOW)).willReturn(true);
 
         service.changeReportState(8L, 31L, "actioned");
 
-        verify(post).moderate(true);
+        verify(moderationStore).setHidden(5L, true);
     }
 
     @Test
     void dismissedReportLeavesPostAlone() {
-        given(reportStore.changeState(31L, "dismissed", 8L, NOW)).willReturn(Optional.of(5L));
+        given(reportStore.postIdOf(31L)).willReturn(Optional.of(5L));
+        given(reportStore.decide(31L, "dismissed", 8L, NOW)).willReturn(true);
 
         service.changeReportState(8L, 31L, "dismissed");
 
-        verify(postRepository, never()).findById(anyLong());
+        verify(moderationStore, never()).setHidden(anyLong(), Mockito.anyBoolean());
     }
 
     @Test
     void missingReportIs404() {
-        given(reportStore.changeState(99L, "open", 8L, NOW)).willReturn(Optional.empty());
+        given(reportStore.postIdOf(99L)).willReturn(Optional.empty());
 
         assertError(() -> service.changeReportState(8L, 99L, "open"), ErrorCode.REPORT_NOT_FOUND);
     }
 
     @Test
     void hidingDeletedPostIs404() {
-        given(postRepository.findNotDeleted(5L)).willReturn(Optional.empty());
+        given(moderationStore.setHidden(5L, true)).willReturn(false);
 
         assertError(() -> service.setHidden(5L, true), ErrorCode.POST_NOT_FOUND);
     }

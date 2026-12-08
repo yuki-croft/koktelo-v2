@@ -75,8 +75,9 @@ public class MediaStore {
                         UPDATE koktelo.media m SET state = 'deleting', state_changed_at = :now
                         WHERE m.id IN (
                                 SELECT c.id FROM koktelo.media c
-                                WHERE (c.state = 'pending' AND c.state_changed_at < :pendingBefore)
-                                   OR (c.state = 'deleting' AND c.state_changed_at < :deletingBefore)
+                                WHERE ((c.state = 'pending' AND c.state_changed_at < :pendingBefore)
+                                    OR (c.state = 'deleting' AND c.state_changed_at < :deletingBefore))
+                                  AND NOT EXISTS (SELECT 1 FROM koktelo.reports r WHERE r.snapshot_media_id = c.id)
                                 ORDER BY c.state_changed_at
                                 LIMIT :limit
                                 FOR UPDATE SKIP LOCKED)

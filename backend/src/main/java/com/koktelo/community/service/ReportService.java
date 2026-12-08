@@ -1,10 +1,16 @@
 package com.koktelo.community.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.koktelo.common.error.ApiException;
 import com.koktelo.common.error.ErrorCode;
 import com.koktelo.community.domain.Post;
+import com.koktelo.community.dto.CommunityResponses.RecipeView;
+import com.koktelo.community.dto.ModerationDtos.ReportSnapshot;
+import com.koktelo.community.repository.PostRecipeRepository;
 import com.koktelo.community.repository.PostRepository;
 import com.koktelo.community.repository.ReportStore;
+import java.time.Clock;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,11 +19,18 @@ import org.springframework.transaction.annotation.Transactional;
 public class ReportService {
 
     private final PostRepository postRepository;
+    private final PostRecipeRepository recipeRepository;
     private final ReportStore store;
+    private final ObjectMapper objectMapper;
+    private final Clock clock;
 
-    public ReportService(PostRepository postRepository, ReportStore store) {
+    public ReportService(PostRepository postRepository, PostRecipeRepository recipeRepository, ReportStore store,
+            ObjectMapper objectMapper, Clock clock) {
         this.postRepository = postRepository;
+        this.recipeRepository = recipeRepository;
         this.store = store;
+        this.objectMapper = objectMapper;
+        this.clock = clock;
     }
 
     @Transactional
@@ -26,7 +39,19 @@ public class ReportService {
         if (post.isWrittenBy(reporterId)) {
             throw new ApiException(ErrorCode.REPORT_OWN_POST);
         }
-        return store.add(postId, reporterId, reason)
+        RecipeView recipe = recipeRepository.findById(postId).map(PostMapper::recipe).orElse(null);
+        Long mediaId = post.getImageMediaId();
+        ReportSnapshot snapshot = new ReportSnapshot(post.getTitle(), post.getBody(),
+                mediaId == null ? null : String.valueOf(mediaId), recipe, clock.instant().toString());
+        return store.add(postId, reporterId, reason, toJson(snapshot), mediaId)
                 .orElseThrow(() -> new ApiException(ErrorCode.REPORT_DUPLICATE));
+    }
+
+    private String toJson(ReportSnapshot snapshot) {
+        try {
+            return objectMapper.writeValueAsString(snapshot);
+        } catch (JsonProcessingException error) {
+            throw new IllegalStateException("신고 스냅샷을 기록할 수 없습니다.", error);
+        }
     }
 }

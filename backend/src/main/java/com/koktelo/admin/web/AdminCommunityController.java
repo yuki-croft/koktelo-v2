@@ -6,6 +6,7 @@ import com.koktelo.common.web.PageResponse;
 import com.koktelo.community.dto.CommunityResponses.BoardResponse;
 import com.koktelo.community.dto.ModerationDtos;
 import com.koktelo.community.dto.ModerationDtos.AdminReport;
+import com.koktelo.community.dto.ModerationDtos.AdminReportDetail;
 import com.koktelo.community.dto.ModerationDtos.BoardCreateInput;
 import com.koktelo.community.dto.ModerationDtos.BoardInput;
 import com.koktelo.community.dto.ModerationDtos.HiddenInput;
@@ -58,6 +59,11 @@ public class AdminCommunityController {
     @GetMapping("/reports")
     public PageResponse<AdminReport> reports(@Valid @ModelAttribute AdminQuery query) {
         return moderationService.reports(query.stateOrNull(), query.pageOrDefault(), query.sizeOrDefault());
+    }
+
+    @GetMapping("/reports/{id}")
+    public AdminReportDetail reportDetail(@PathVariable Long id) {
+        return moderationService.reportDetail(id);
     }
 
     @PatchMapping("/reports/{id}")

@@ -33,6 +33,7 @@ type RequestOptions = {
   signal?: AbortSignal
   token?: string
   sendCookies?: boolean
+  responseType?: 'json' | 'blob'
 }
 
 /**
@@ -46,8 +47,10 @@ const API_BASE = `${API_ORIGIN}/api/v1`
 const COOKIE_MODE: RequestCredentials = API_ORIGIN ? 'include' : 'same-origin'
 
 async function fetchJson<T>(method: string, path: string, options: RequestOptions = {}) {
-  const { body, signal, token, sendCookies } = options
-  const headers = new Headers({ Accept: 'application/json, application/problem+json' })
+  const { body, signal, token, sendCookies, responseType } = options
+  const headers = new Headers({
+    Accept: responseType === 'blob' ? 'image/*, application/problem+json' : 'application/json, application/problem+json',
+  })
   const form = body instanceof FormData
 
   if (body !== undefined && !form) headers.set('Content-Type', 'application/json')
@@ -77,6 +80,7 @@ async function fetchJson<T>(method: string, path: string, options: RequestOption
     throw new ApiError({ ...problem, status: response.status })
   }
 
+  if (responseType === 'blob') return (await response.blob()) as T
   if (response.status === 204) return undefined as T
   if (!isJson) {
     throw new ApiError({
@@ -162,11 +166,13 @@ function signIn(path: '/auth/login' | '/auth/signup', body: unknown) {
   })
 }
 
-async function request<T>(method: string, path: string, body?: unknown, signal?: AbortSignal) {
+async function request<T>(
+  method: string, path: string, body?: unknown, signal?: AbortSignal, responseType?: RequestOptions['responseType'],
+) {
   const token = accessToken
   const version = authVersion
   try {
-    return await fetchJson<T>(method, path, { body, signal, token })
+    return await fetchJson<T>(method, path, { body, signal, token, responseType })
   } catch (error) {
     if (!token || !isUnauthorized(error) || signal?.aborted || version !== authVersion) throw error
 
@@ -176,7 +182,7 @@ async function request<T>(method: string, path: string, body?: unknown, signal?:
 
     const retryToken = accessToken
     try {
-      return await fetchJson<T>(method, path, { body, signal, token: retryToken })
+      return await fetchJson<T>(method, path, { body, signal, token: retryToken, responseType })
     } catch (retryError) {
       if (isUnauthorized(retryError) && version === authVersion && retryToken === accessToken) {
         expireSession()
@@ -242,6 +248,7 @@ async function stream(
 
 export const api = {
   stream,
+  blob: (path: string, signal?: AbortSignal) => request<Blob>('GET', path, undefined, signal, 'blob'),
   get: <T>(path: string, signal?: AbortSignal) => request<T>('GET', path, undefined, signal),
   post: <T = void>(path: string, body?: unknown) => request<T>('POST', path, body),
   patch: <T = void>(path: string, body?: unknown) => request<T>('PATCH', path, body),
