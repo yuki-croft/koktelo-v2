@@ -1,7 +1,7 @@
 # 1-Pager 031: AI 상담 장애 경로
 
 - 작성일: 2026-12-07
-- 상태: 설계 확정(구현 전)
+- 상태: 완료(수동 점검 대기)
 - 근거: 재점검 27 · 28 · 33 · 29(보류), 기획 리뷰 7 · 8, 결정 6. [인계서](../../재점검-구현-인계서.md)
 - 브랜치: `fix/031-ai-chat-reliability` · 마이그레이션 `V22__chat_request_id.sql` · 선행 026
 
@@ -189,4 +189,7 @@ export function requestIdFor(question: string, lastFailed: { question: string; r
 
 ## 7. 검증 결과
 
-(구현 후 작성)
+- 2026-12-08 · [구현 커밋 CI](https://github.com/yuki-croft/koktelo-v2/actions/runs/48020291106)에서 `backend`·`frontend` 통과. [DB 통합 테스트 게이트](https://github.com/yuki-croft/koktelo-v2/actions/runs/48020291106/job/147319402820#step:7:1) 통과, 10개 클래스에서 테스트 36개 실행, 건너뜀 0.
+- 단위·웹 테스트에서 `[DONE]` 없는 상담을 저장하지 않고 `AI_INCOMPLETE`를 보내는 동작, 저장된 요청 ID의 `done` 반환, 자동 답변 오류가 있는 직접 문의의 접수·관리자 조회를 확인했다. PostgreSQL에서 같은 요청 ID는 질문·답을 한 쌍만 저장했다.
+- 수동 점검 대기. 개발 환경에서 실제 EXAONE 상담을 열어 `data: [DONE]` 수신 및 답변 저장을 확인하고 날짜와 결과를 기록한다.
+- [PR 최신 검사](https://github.com/yuki-croft/koktelo-v2/pull/8/checks)
