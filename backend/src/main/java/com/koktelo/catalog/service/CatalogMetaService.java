@@ -3,6 +3,8 @@ package com.koktelo.catalog.service;
 import com.koktelo.catalog.dto.CatalogDtos.CatalogFilters;
 import com.koktelo.catalog.repository.CocktailCategoryRepository;
 import com.koktelo.catalog.repository.IngredientCategoryRepository;
+import com.koktelo.common.config.CacheConfig;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +23,8 @@ public class CatalogMetaService {
         this.ingredientCategoryRepository = ingredientCategoryRepository;
     }
 
+    /** 분류는 마이그레이션으로만 바뀐다(1-Pager 034). */
+    @Cacheable(CacheConfig.CATALOG_FILTERS)
     public CatalogFilters filters() {
         return new CatalogFilters(
                 cocktailCategoryRepository.findAllByOrderBySortOrderAsc().stream()

@@ -26,6 +26,9 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
     implementation("org.springframework.boot:spring-boot-starter-aop")
     implementation("org.springframework.boot:spring-boot-starter-mail")
+    implementation("org.springframework.boot:spring-boot-starter-cache")
+    // 바뀌지 않는 조회 데이터의 메모리 캐시(1-Pager 034). 버전은 Boot BOM이 관리한다.
+    implementation("com.github.ben-manes.caffeine:caffeine")
     // 사진 원본 저장(MongoDB Atlas · GridFS, 1-Pager 020). 버전은 Boot BOM이 관리한다.
     implementation("org.springframework.boot:spring-boot-starter-data-mongodb")
     implementation("org.flywaydb:flyway-core")
