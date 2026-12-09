@@ -2,6 +2,7 @@ package com.koktelo.community.service;
 
 import com.koktelo.catalog.domain.Cocktail;
 import com.koktelo.catalog.repository.CocktailRepository;
+import com.koktelo.common.config.CacheConfig;
 import com.koktelo.common.error.ApiException;
 import com.koktelo.common.error.ErrorCode;
 import com.koktelo.common.web.PageResponse;
@@ -18,6 +19,7 @@ import com.koktelo.community.service.PostMapper.ViewerState;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -48,6 +50,8 @@ public class PostQueryService {
         this.viewerQuery = viewerQuery;
     }
 
+    /** 운영자만 바꾸는 목록이라 캐시한다. 바꾸면 BoardAdminService가 비우고, 다른 인스턴스는 5분 뒤 만료된다(1-Pager 034). */
+    @Cacheable(CacheConfig.BOARDS)
     public List<BoardResponse> boards() {
         return boardRepository.findAllByOrderBySortOrderAsc().stream()
                 .map(BoardResponse::from)

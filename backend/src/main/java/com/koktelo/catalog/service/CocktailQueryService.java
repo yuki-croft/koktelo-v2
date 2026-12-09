@@ -6,6 +6,7 @@ import com.koktelo.catalog.dto.CatalogDtos.CocktailDetail;
 import com.koktelo.catalog.dto.CatalogDtos.CocktailSummary;
 import com.koktelo.catalog.repository.CocktailRepository;
 import com.koktelo.catalog.repository.CocktailSpecifications;
+import com.koktelo.common.config.CacheConfig;
 import com.koktelo.common.error.ApiException;
 import com.koktelo.common.error.ErrorCode;
 import com.koktelo.common.web.PageResponse;
@@ -14,13 +15,18 @@ import com.koktelo.community.repository.PostRecipeRepository;
 import com.koktelo.community.repository.PostRepository;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 도감 목록 · 상세 조회. 유저 레시피는 원본 글이 공개일 때만 보이고, 본문은 post_recipes에서 읽는다. */
+/**
+ * 도감 목록 · 상세 조회. 유저 레시피는 원본 글이 공개일 때만 보이고, 본문은 post_recipes에서 읽는다.
+ * 공식 칵테일은 마이그레이션으로만 바뀌므로 캐시하고, 유저 레시피는 글을 숨기거나 지우면 바로 사라져야 하므로
+ * 매번 DB에서 읽는다(1-Pager 034).
+ */
 @Service
 @Transactional(readOnly = true)
 public class CocktailQueryService {
@@ -37,12 +43,16 @@ public class CocktailQueryService {
         this.recipeRepository = recipeRepository;
     }
 
+    @Cacheable(cacheNames = CacheConfig.OFFICIAL_COCKTAIL_SEARCH,
+            condition = "#condition.source() == T(com.koktelo.catalog.domain.CocktailSource).OFFICIAL")
     public PageResponse<CocktailSummary> search(CocktailSearchCondition condition, int page, int size) {
         PageRequest pageRequest = PageRequest.of(page, size, LIST_ORDER);
         return PageResponse.from(cocktailRepository.findAll(toSpecification(condition), pageRequest),
                 CatalogMapper::summary);
     }
 
+    /** 캐시를 먼저 보고, 없으면 읽은 뒤 공식 칵테일일 때만 저장한다. 유저 레시피 slug는 저장되지 않는다. */
+    @Cacheable(cacheNames = CacheConfig.OFFICIAL_COCKTAIL_DETAIL, unless = "#result.source() != 'official'")
     public CocktailDetail detail(String slug) {
         Cocktail cocktail = cocktailRepository.findBySlug(slug)
                 .orElseThrow(() -> new ApiException(ErrorCode.COCKTAIL_NOT_FOUND));
